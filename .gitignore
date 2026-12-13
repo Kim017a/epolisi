@@ -1,0 +1,14 @@
+# Data runtime & rahsia — JANGAN commit
+storage/app.key
+storage/installed.lock
+storage/migrations.json
+storage/i18n_missing.log
+storage/policies/*
+!storage/policies/.gitkeep
+
+# Sistem / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

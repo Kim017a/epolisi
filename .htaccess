@@ -1,0 +1,11 @@
+# ePolisi — konfigurasi Apache
+Options -Indexes
+DirectoryIndex index.php
+
+# Sekat akses terus ke folder sensitif (lapisan kedua; setiap folder juga ada .htaccess sendiri)
+RedirectMatch 403 (?i)/(app|config|database|storage)(/|$)
+
+# Sekat jenis fail sensitif
+<FilesMatch "(?i)\.(sql|ini|log|lock|key|md|bak)$">
+    Require all denied
+</FilesMatch>

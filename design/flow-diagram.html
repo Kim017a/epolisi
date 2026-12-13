@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ePolisi · Flow Diagram Canvas (UI/UX)</title>
+<style>
+:root{
+  --navy:#0B2545;--navy2:#13315C;--accent:#8DA9C4;--accent2:#E6F0FA;--blue:#2F80ED;
+  --bg:#EEF1F5;--text:#2B2F36;--muted:#6B7280;--line:#DCE3EC;
+  --green:#1E9E61;--orange:#E8890C;--red:#D64545;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);background:var(--bg)}
+button{font-family:inherit}
+
+/* ---------- Top bar ---------- */
+#bar{position:fixed;top:0;left:0;right:0;height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px;z-index:20;box-shadow:0 1px 6px rgba(11,37,69,.05)}
+.brand{display:flex;align-items:center;gap:10px;min-width:220px}
+.brand .lg{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.5px}
+.brand b{display:block;font-size:14.5px;color:var(--navy)}
+.brand span{font-size:11.5px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;color:var(--navy2);cursor:pointer;white-space:nowrap;font-weight:600}
+.chip:hover{background:var(--accent2);border-color:#c9d9ec}
+.chip em{font-style:normal;color:var(--muted);font-weight:500;margin-right:4px}
+.tools{display:flex;align-items:center;gap:6px}
+.tbtn{height:32px;min-width:32px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--navy2);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{background:var(--accent2)}
+.tbtn.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+#zoomLbl{min-width:52px;text-align:center;font-size:12.5px;font-weight:600;color:var(--navy2)}
+#search{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12.5px;width:170px;outline:none;font-family:inherit}
+#search:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,128,237,.15)}
+.sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+
+/* ---------- Canvas ---------- */
+#viewport{position:fixed;top:58px;left:0;right:0;bottom:0;overflow:hidden;cursor:grab;
+  background-color:var(--bg);
+  background-image:radial-gradient(#c9d2de 1px,transparent 1px);background-size:22px 22px}
+#viewport.panning{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#edges{position:absolute;left:0;top:0;width:4000px;height:3000px;overflow:visible;pointer-events:none}
+
+/* frames */
+.frame{position:absolute;background:rgba(255,255,255,.55);border:1.5px solid #d3dbe6;border-radius:18px}
+.frame .fname{position:absolute;top:-26px;left:4px;font-size:13px;font-weight:600;color:#7a8799;white-space:nowrap}
+.fhead{position:absolute;top:18px;left:22px;display:flex;align-items:center;gap:12px;pointer-events:none}
+.fno{width:40px;height:40px;border-radius:11px;background:var(--fc,#13315C);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.fhead h2{margin:0;font-size:19px;color:var(--navy)}
+.fhead p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+
+/* nodes */
+.node{position:absolute;user-select:none;cursor:pointer;transition:box-shadow .15s}
+.node.sel{outline:2.5px solid var(--blue);outline-offset:3px}
+.node.hit{animation:hit 1.2s ease 2}
+@keyframes hit{50%{outline:4px solid #F2C94C;outline-offset:6px}}
+
+.screen{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(11,37,69,.10),0 1px 3px rgba(11,37,69,.08);display:flex;flex-direction:column;overflow:hidden;border:1px solid #e1e7ef}
+.screen:hover{box-shadow:0 10px 28px rgba(11,37,69,.16)}
+.chrome{height:28px;flex:none;background:#F5F7FA;border-bottom:1px solid #e6ebf1;display:flex;align-items:center;gap:8px;padding:0 10px}
+.dots{display:flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:#d5dbe3}
+.dots i:first-child{background:#f1a6a6}.dots i:nth-child(2){background:#f3d38b}.dots i:nth-child(3){background:#9fd6b4}
+.chrome b{font-size:11.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.chrome .mod{font-size:9.5px;font-weight:700;color:var(--blue);background:var(--accent2);padding:2px 6px;border-radius:5px}
+.sbody{flex:1;overflow:hidden;position:relative;background:#F7F9FC}
+.route{flex:none;height:22px;font-size:10px;color:#64748b;font-family:Consolas,monospace;padding:4px 10px;border-top:1px solid #edf1f5;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.process{background:#fff;border:1.5px solid var(--navy2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 3px 10px rgba(11,37,69,.07)}
+.process .tag{font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--blue);margin-bottom:3px}
+.process .t{font-size:12.5px;font-weight:650;color:var(--navy);line-height:1.25}
+.process .s{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+.process.err{border-color:var(--red);background:#FFF6F6}.process.err .tag{color:var(--red)}
+.process.warn{border-color:var(--orange);background:#FFFAF2}.process.warn .tag{color:var(--orange)}
+.process.ok{border-color:var(--green);background:#F3FBF6}.process.ok .tag{color:var(--green)}
+
+.decision{display:grid;place-items:center}
+.decision svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.decision polygon{fill:#FFF8E8;stroke:#D99A1E;stroke-width:1.6}
+.decision span{position:relative;font-size:11.5px;font-weight:650;color:#7a4b00;text-align:center;padding:0 30px;line-height:1.25}
+
+.start{background:var(--navy);color:#fff;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(11,37,69,.25)}
+.start b{font-size:13px}.start small{font-size:10px;opacity:.8}
+
+.link{background:var(--accent2);border:1.5px dashed var(--blue);border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#1858b8;font-size:12px;font-weight:650}
+.link:hover{background:#d8e8fb}
+.link .ar{font-size:15px}
+
+.note{background:#fff;border-radius:12px;border:1px solid #e1e7ef;border-left:4px solid var(--accent);padding:12px 14px;box-shadow:0 3px 10px rgba(11,37,69,.06)}
+.note h4{margin:0 0 6px;font-size:12.5px;color:var(--navy)}
+.note ul{margin:0;padding-left:16px;font-size:11px;line-height:1.55;color:#475569}
+.note .lg-row{display:flex;align-items:center;gap:10px;font-size:11px;margin:7px 0;color:#475569}
+.lg-sw{width:34px;height:20px;flex:none;border-radius:5px;border:1.5px solid var(--navy2);background:#fff}
+
+.db{background:#fff;border-radius:10px;border:1px solid #d9e1ec;box-shadow:0 3px 10px rgba(11,37,69,.07);overflow:hidden}
+.dbh{background:var(--navy2);color:#fff;font-size:12px;font-weight:650;padding:8px 10px;display:flex;justify-content:space-between;font-family:Consolas,monospace}
+.dbh small{opacity:.7;font-family:"Segoe UI",sans-serif;font-weight:500}
+.dbr{display:flex;align-items:center;gap:6px;padding:2.5px 10px;font-size:10.5px;font-family:Consolas,monospace;border-bottom:1px solid #f0f3f7;color:#334155}
+.dbr:last-child{border-bottom:0;padding-bottom:6px}
+.dbr .k{font-size:8.5px;font-weight:700;width:26px;text-align:center;border-radius:3px;padding:1px 0;font-family:"Segoe UI",sans-serif}
+.k.pk{background:#FFF1C2;color:#8a6200}.k.fk{background:#E3EEFF;color:#1858b8}.k.uq{background:#F3E8FF;color:#7c3aed}.k.no{visibility:hidden}
+.dbr em{margin-left:auto;font-style:normal;color:#94a3b8;font-size:9.5px}
+
+/* edges */
+path.e{fill:none;stroke-width:1.8;stroke:#13315C;transition:opacity .15s}
+path.e.no{stroke:var(--red);stroke-dasharray:6 5}
+path.e.alt{stroke:#7a8799;stroke-dasharray:6 5}
+path.e.cross{stroke:var(--blue);stroke-dasharray:7 5}
+path.e.data{stroke:#94A3B8;stroke-dasharray:2 5;stroke-width:1.5;stroke-linecap:round}
+path.e.hl{stroke:var(--blue);stroke-width:2.8;opacity:1}
+path.e.dim,g.el.dim{opacity:.18}
+g.el rect{fill:#fff;stroke:#cbd5e1}
+g.el text{font-size:10.5px;text-anchor:middle;fill:#334155;font-weight:600;font-family:"Segoe UI",sans-serif}
+g.el.no rect{stroke:#f2b8b8}g.el.no text{fill:var(--red)}
+g.el.data text{fill:#64748b;font-family:Consolas,monospace;font-size:9.5px}
+g.el.cross text{fill:#1858b8}
+
+/* ---------- Wireframe kit ---------- */
+.wf{padding:10px;font-size:10px;color:#475569;height:100%}
+.wf-center{display:flex;flex-direction:column;justify-content:center;padding:14px 22px}
+.wf-logo{width:34px;height:34px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;margin:0 auto 6px}
+.wf-h{font-size:14px;font-weight:700;color:var(--navy);text-align:center}
+.wf-s{font-size:9.5px;color:var(--muted);text-align:center;margin-bottom:8px}
+.wf-h2{font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.wf-sec{font-size:9.5px;font-weight:700;color:var(--navy2);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.wf-input{height:22px;border:1px solid #cfd8e3;border-radius:5px;background:#fff;margin:5px 0;font-size:9px;color:#98a2b3;padding:0 7px;display:flex;align-items:center;justify-content:space-between}
+.wf-lbl{font-size:8.5px;font-weight:600;color:#64748b;margin-top:5px}
+.wf-btn{height:24px;background:var(--navy2);color:#fff;border-radius:5px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;letter-spacing:.3px;padding:0 8px}
+.wf-btn.dis{background:#c5cfdc}
+.wf-btn.ghost{background:#fff;color:var(--navy2);border:1px solid #cfd8e3}
+.wf-btn.sm{height:19px;font-size:8.5px;display:inline-flex}
+.wf-btn.grn{background:var(--green)}
+.wf-row{display:flex;align-items:center;gap:6px}.wf-row.sb{justify-content:space-between}
+.wf-chk{display:inline-flex;align-items:center;gap:5px;font-size:9px}
+.wf-chk i{width:11px;height:11px;border:1.5px solid #94a3b8;border-radius:3px;background:#fff;flex:none}
+.wf-chk i.on{background:var(--navy2);border-color:var(--navy2)}
+.wf-rad i{border-radius:50%}
+.wf-link{color:var(--blue);font-size:9px}
+.wf-foot{font-size:8.5px;color:#94a3b8;text-align:center;margin-top:8px}
+.wf-app{display:flex;height:100%}
+.wf-sb{width:34px;background:var(--navy);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px;flex:none}
+.wf-sb i{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.22)}
+.wf-sb i.on{background:var(--accent)}
+.wf-main{flex:1;padding:9px;overflow:hidden}
+.wf-cards{display:grid;gap:5px}
+.c3{grid-template-columns:repeat(3,1fr)}.c5{grid-template-columns:repeat(5,1fr)}.c2{grid-template-columns:1fr 1fr}
+.wf-card{background:#fff;border:1px solid #e3e8ef;border-radius:6px;padding:5px 6px;border-top:2.5px solid var(--navy2)}
+.wf-card b{display:block;font-size:13px;color:var(--navy)}
+.wf-card span{font-size:8px;color:var(--muted)}
+.wf-card.g{border-top-color:var(--green)}.wf-card.o{border-top-color:var(--orange)}.wf-card.b{border-top-color:var(--blue)}
+.c5 .wf-card b{font-size:11px}.c5 .wf-card span{font-size:7px}
+.wf-prog{height:6px;background:#e3e8ef;border-radius:3px;overflow:hidden;margin-top:7px}
+.wf-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--blue))}
+.wf-li{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e8edf3;border-radius:5px;padding:4px 6px;margin:3px 0;font-size:9px;gap:6px}
+.wf-li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf-li small{color:#94a3b8;font-size:8px;white-space:nowrap}
+.pill{font-style:normal;font-size:7.5px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.pill.g{background:#DDF4E7;color:var(--green)}.pill.o{background:#FDEBD3;color:#b86a00}.pill.b{background:#DCEAFD;color:#1858b8}.pill.x{background:#eceff3;color:#64748b}.pill.r{background:#fde2e2;color:var(--red)}
+.wf-line{height:5px;background:#dfe5ee;border-radius:3px;margin:4px 0}
+.wf-tabs{display:flex;gap:4px;margin-bottom:5px}
+.wf-tabs span{font-size:8.5px;padding:3px 7px;border-radius:5px;background:#fff;border:1px solid #e3e8ef}
+.wf-tabs span.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.wf-meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;background:#fff;border:1px solid #e3e8ef;border-radius:6px;padding:6px;font-size:8.5px}
+.wf-meta b{color:var(--navy);font-weight:600}
+.wf-pdf{background:#5b6573;border-radius:6px;padding:6px;margin:6px 0}
+.wf-pdfbar{display:flex;justify-content:space-between;color:#e2e8f0;font-size:8px;margin-bottom:5px}
+.wf-page{background:#fff;border-radius:3px;padding:7px 9px}
+.wf-page .wf-line{height:4px;margin:3.5px 0}
+.wf-decl{background:#F0F6FF;border:1px solid #cfe0f7;border-left:3px solid var(--navy2);border-radius:5px;padding:5px 7px;font-size:8px;font-style:italic;color:#334155;line-height:1.35}
+.wf-chart{display:flex;align-items:flex-end;gap:5px;height:56px;background:#fff;border:1px solid #e3e8ef;border-radius:6px;padding:6px}
+.wf-chart i{flex:1;background:var(--navy2);border-radius:2px 2px 0 0}
+.wf-chart i:nth-child(even){background:var(--accent)}
+.wf-drop{border:1.5px dashed #9fb4cc;border-radius:6px;background:#F5F9FE;text-align:center;padding:8px 4px;font-size:8.5px;color:#55708f;margin:5px 0}
+.wf-toggle{width:20px;height:11px;border-radius:999px;background:var(--green);position:relative;display:inline-block}
+.wf-toggle:after{content:"";position:absolute;right:1.5px;top:1.5px;width:8px;height:8px;border-radius:50%;background:#fff}
+.wf-tbl{background:#fff;border:1px solid #e3e8ef;border-radius:6px;overflow:hidden}
+.wf-tr{display:grid;grid-template-columns:var(--cols);gap:4px;padding:4px 6px;font-size:8.5px;border-bottom:1px solid #f0f3f7;align-items:center}
+.wf-tr:last-child{border-bottom:0}
+.wf-tr.h{background:#F5F7FA;font-weight:700;color:var(--navy2);font-size:8px}
+.wf-tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf-ok{width:46px;height:46px;border-radius:50%;background:#DDF4E7;color:var(--green);display:grid;place-items:center;font-size:24px;font-weight:700;margin:4px auto 6px}
+.wf-donut{width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--green) 0 78%,var(--orange) 78% 100%);display:grid;place-items:center;flex:none}
+.wf-donut b{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:9.5px;color:var(--navy)}
+
+/* ---------- Inspector ---------- */
+#insp{position:fixed;top:70px;right:12px;width:340px;max-height:calc(100% - 82px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(11,37,69,.18);z-index:30;padding:18px 18px 14px;transform:translateX(380px);transition:transform .22s ease}
+#insp.open{transform:none}
+#insp .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;background:#f1f4f8;border-radius:8px;cursor:pointer;font-size:16px;color:#475569}
+#insp .itype{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--blue);background:var(--accent2);padding:3px 8px;border-radius:6px}
+#insp h3{margin:8px 0 10px;font-size:17px;color:var(--navy);padding-right:26px}
+.imeta{display:grid;grid-template-columns:78px 1fr;gap:6px 10px;font-size:12px;margin-bottom:6px}
+.imeta span{color:var(--muted)}
+.imeta code{font-family:Consolas,monospace;font-size:11.5px;background:#f4f6f9;padding:1px 5px;border-radius:4px;color:#334155;word-break:break-all}
+#insp h4{margin:14px 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy2)}
+#insp ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6;color:#374151}
+.conn{display:flex;flex-direction:column;gap:5px}
+.conn button{text-align:left;border:1px solid var(--line);background:#fafbfd;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer;color:var(--navy2)}
+.conn button:hover{background:var(--accent2)}
+.conn button small{color:var(--muted)}
+
+/* ---------- Minimap & hint ---------- */
+#mini{position:fixed;right:12px;bottom:12px;width:230px;height:150px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(11,37,69,.12);z-index:15;overflow:hidden;cursor:pointer}
+#mini svg{width:100%;height:100%}
+#hint{position:fixed;left:12px;bottom:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:11.5px;color:#475569;z-index:15;box-shadow:0 4px 12px rgba(11,37,69,.08)}
+#hint kbd{font-family:inherit;background:#f1f4f8;border:1px solid #dbe2ea;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:10.5px}
+@media (max-width:900px){.chips,#hint,.brand span{display:none}.brand{min-width:auto}#search{width:110px}}
+</style>
+</head>
+<body>
+
+<header id="bar">
+  <div class="brand"><div class="lg">eP</div><div><b>ePolisi · Flow Canvas</b><span>Aliran sistem &amp; reka bentuk UI/UX</span></div></div>
+  <nav class="chips" id="chips"></nav>
+  <div class="tools">
+    <input id="search" placeholder="Cari nod… (Enter)" autocomplete="off">
+    <div class="sep"></div>
+    <button class="tbtn on" id="tData" title="Tunjuk/sorok aliran data ke pangkalan data">Aliran data</button>
+    <button class="tbtn on" id="tLbl" title="Tunjuk/sorok label anak panah">Label</button>
+    <button class="tbtn" id="tReset" title="Kembalikan kedudukan asal semua nod">Reset susun atur</button>
+    <div class="sep"></div>
+    <button class="tbtn" id="zOut" title="Zoom keluar (-)">−</button>
+    <span id="zoomLbl">100%</span>
+    <button class="tbtn" id="zIn" title="Zoom masuk (+)">+</button>
+    <button class="tbtn" id="zFit" title="Muat semua (F)">Muat</button>
+  </div>
+</header>
+
+<div id="viewport"><div id="world"></div></div>
+
+<aside id="insp" aria-live="polite"></aside>
+<div id="mini"><svg id="miniSvg"></svg></div>
+<div id="hint">Seret latar = pan · <kbd>Scroll</kbd> = zoom · Seret nod = susun · Klik nod = butiran · <kbd>F</kbd> muat · <kbd>1</kbd>–<kbd>5</kbd> bahagian · <kbd>Esc</kbd></div>
+
+<script>
+/* =========================================================
+   DATA — Bahagian (frames)
+   ========================================================= */
+const FRAMES = [
+  {id:'fA', no:'01', x:0,    y:0,    w:2600, h:520,  color:'#13315C', title:'Log Masuk & Pengesahan', sub:'M1 Login & Authentication · sesi · kawalan akses berasaskan peranan (RBAC)'},
+  {id:'fB', no:'02', x:0,    y:620,  w:2600, h:700,  color:'#1E9E61', title:'Aliran Staf — Pengakuan Polisi', sub:'M3 Staff Dashboard · M5 PDF Viewer · M6 Policy Acknowledgement · M11 Notifikasi · M12 Profil'},
+  {id:'fC', no:'03', x:0,    y:1420, w:2600, h:780,  color:'#2F80ED', title:'Aliran Admin — Pengurusan & Pemantauan', sub:'M2 Admin Dashboard · M4 Policy Mgmt · M7 Staf · M8 Jabatan · M9 Rekod · M10 Laporan'},
+  {id:'fD', no:'04', x:2750, y:620,  w:720,  h:1060, color:'#0B2545', title:'Lapisan Data (MySQL)', sub:'8 jadual hubungan · PK / FK / UNIQUE · cap masa'},
+  {id:'fE', no:'05', x:2750, y:0,    w:720,  h:520,  color:'#8DA9C4', title:'Petunjuk & Prinsip', sub:'Legenda simbol · status · keselamatan'},
+];
+
+/* =========================================================
+   Wireframes
+   ========================================================= */
+const W = {
+login:`<div class="wf wf-center">
+  <div class="wf-logo">eP</div><div class="wf-h">ePolisi</div><div class="wf-s">Sistem Pengakuan Polisi Digital</div>
+  <div class="wf-lbl">No. Staf / E-mel</div><div class="wf-input">cth: S10234</div>
+  <div class="wf-lbl">Kata laluan</div><div class="wf-input">••••••••<span>👁</span></div>
+  <div class="wf-row sb" style="margin:6px 0 9px"><span class="wf-chk"><i></i>Ingat saya</span><span class="wf-link">Lupa kata laluan?</span></div>
+  <div class="wf-btn">LOG MASUK</div>
+  <div class="wf-foot">Dilindungi token CSRF · sesi selamat</div></div>`,
+
+stfDash:`<div class="wf-app"><div class="wf-sb"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="wf-main">
+  <div class="wf-row sb"><div class="wf-h2">Selamat datang, Aisyah</div><span class="pill b">3 notifikasi</span></div>
+  <div class="wf-cards c3"><div class="wf-card b"><b>12</b><span>Diagihkan</span></div><div class="wf-card g"><b>9</b><span>Selesai</span></div><div class="wf-card o"><b>3</b><span>Belum</span></div></div>
+  <div class="wf-prog"><i style="width:75%"></i></div><div style="font-size:8px;margin-top:3px;color:#64748b">Kemajuan pengakuan: 75%</div>
+  <div class="wf-sec">Perlu pengakuan</div>
+  <div class="wf-li"><span>Polisi Keselamatan ICT v2.1</span><em class="pill b">Baru</em></div>
+  <div class="wf-li"><span>Kod Etika &amp; Integriti</span><em class="pill o">Belum</em></div>
+  <div class="wf-li"><span>Perlindungan Data Peribadi</span><em class="pill o">Belum</em></div>
+  <div class="wf-sec">Pengumuman terkini</div>
+  <div class="wf-line" style="width:92%"></div><div class="wf-line" style="width:70%"></div></div></div>`,
+
+stfList:`<div class="wf"><div class="wf-h2">Polisi Saya</div>
+  <div class="wf-tabs"><span class="on">Semua (12)</span><span>Belum (3)</span><span>Selesai (9)</span></div>
+  <div class="wf-input">Cari tajuk / no. rujukan…<span>⌕</span></div>
+  <div class="wf-li"><span>EP/ICT/2026/004 · Keselamatan ICT</span><em class="pill b">Baru</em></div>
+  <div class="wf-li"><span>EP/HR/2025/011 · Kod Etika</span><em class="pill o">Belum</em></div>
+  <div class="wf-li"><span>EP/ICT/2025/002 · Data Peribadi</span><em class="pill o">Belum</em></div>
+  <div class="wf-li"><span>EP/FIN/2025/007 · Perolehan</span><em class="pill g">Selesai</em></div>
+  <div class="wf-li"><span>EP/HR/2024/003 · Kehadiran</span><em class="pill g">Selesai</em></div>
+  <div class="wf-li"><span>EP/GEN/2024/001 · Pakaian</span><em class="pill g">Selesai</em></div></div>`,
+
+stfView:`<div class="wf">
+  <div class="wf-row sb"><div class="wf-h2" style="margin:0">Polisi Keselamatan ICT</div><span class="pill b">Baru</span></div>
+  <div class="wf-meta" style="margin-top:5px"><span>Rujukan: <b>EP/ICT/2026/004</b></span><span>Kategori: <b>ICT</b></span><span>Versi: <b>2.1</b></span><span>Berkuat kuasa: <b>01/01/2027</b></span></div>
+  <div class="wf-pdf"><div class="wf-pdfbar"><span>PDF · Hlm 1 / 12</span><span>− 100% + · ⤓ Muat turun</span></div>
+   <div class="wf-page"><div class="wf-line" style="width:55%;background:#b8c4d4"></div><div class="wf-line"></div><div class="wf-line" style="width:94%"></div><div class="wf-line" style="width:88%"></div><div class="wf-line"></div><div class="wf-line" style="width:76%"></div><div class="wf-line" style="width:90%"></div><div class="wf-line" style="width:60%"></div></div></div>
+  <div class="wf-decl">“I hereby confirm that I have read, understood and agreed to comply with all the terms, conditions, rules and regulations stated in this policy document.”</div>
+  <div class="wf-chk" style="margin:7px 0"><i></i>I have read, understood and agree to the contents of this document.</div>
+  <div class="wf-btn dis">SUBMIT ACKNOWLEDGEMENT</div></div>`,
+
+success:`<div class="wf wf-center" style="text-align:center">
+  <div class="wf-ok">✓</div><div class="wf-h" style="font-size:12px">Pengakuan Berjaya Dihantar</div>
+  <div class="wf-meta" style="margin:8px 0;text-align:left"><span>Polisi: <b>Keselamatan ICT</b></span><span>Versi: <b>2.1</b></span><span>Tarikh: <b>13/12/2026</b></span><span>Masa: <b>10:42:07</b></span></div>
+  <div style="font-size:8.5px;color:#64748b;margin-bottom:7px">No. rujukan: ACK-2026-000128</div>
+  <div class="wf-btn">Kembali ke Dashboard</div></div>`,
+
+hist:`<div class="wf"><div class="wf-h2">Sejarah Pengakuan</div>
+  <div class="wf-tbl" style="--cols:1.6fr .5fr 1fr .8fr">
+   <div class="wf-tr h"><span>Polisi</span><span>Versi</span><span>Tarikh &amp; masa</span><span>Status</span></div>
+   <div class="wf-tr"><span>Keselamatan ICT</span><span>2.1</span><span>13/12/26 10:42</span><span><em class="pill g">Selesai</em></span></div>
+   <div class="wf-tr"><span>Perolehan</span><span>1.3</span><span>02/11/26 09:15</span><span><em class="pill g">Selesai</em></span></div>
+   <div class="wf-tr"><span>Kehadiran</span><span>3.0</span><span>14/08/26 16:03</span><span><em class="pill g">Selesai</em></span></div>
+   <div class="wf-tr"><span>Pakaian</span><span>1.0</span><span>05/03/26 11:27</span><span><em class="pill g">Selesai</em></span></div>
+  </div>
+  <div style="font-size:8px;color:#94a3b8;margin-top:6px">🔒 Rekod baca sahaja — tidak boleh disunting oleh staf</div></div>`,
+
+notif:`<div class="wf"><div class="wf-h2">Notifikasi</div>
+  <div class="wf-li"><span><b style="color:#1858b8">●</b> Polisi baharu: Keselamatan ICT v2.1</span><small>2j lalu</small></div>
+  <div class="wf-li"><span><b style="color:#b86a00">●</b> Peringatan: Kod Etika belum diakui</span><small>1h lalu</small></div>
+  <div class="wf-li"><span style="color:#94a3b8">Pengakuan Perolehan direkodkan</span><small>6m lalu</small></div></div>`,
+
+profile:`<div class="wf"><div class="wf-h2">Profil &amp; Tetapan</div>
+  <div class="wf-row" style="margin-bottom:5px"><div style="width:26px;height:26px;border-radius:50%;background:#8DA9C4"></div><div><b style="font-size:9.5px;color:#0B2545">Aisyah Rahman</b><div style="font-size:8px">S10234 · Jabatan ICT</div></div></div>
+  <div class="wf-input">Kata laluan semasa</div><div class="wf-input">Kata laluan baharu</div></div>`,
+
+admDash:`<div class="wf-app"><div class="wf-sb"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><div class="wf-main">
+  <div class="wf-h2">Dashboard Pentadbir</div>
+  <div class="wf-cards c5"><div class="wf-card"><b>248</b><span>Jumlah Staf</span></div><div class="wf-card b"><b>18</b><span>Polisi</span></div><div class="wf-card g"><b>3,912</b><span>Selesai</span></div><div class="wf-card o"><b>552</b><span>Belum</span></div><div class="wf-card g"><b>87.6%</b><span>Peratus</span></div></div>
+  <div class="wf-sec">Pengakuan mengikut polisi</div>
+  <div class="wf-chart"><i style="height:92%"></i><i style="height:70%"></i><i style="height:84%"></i><i style="height:55%"></i><i style="height:96%"></i><i style="height:40%"></i><i style="height:78%"></i></div>
+  <div class="wf-sec">Aktiviti terkini</div>
+  <div class="wf-li"><span>Daniel Lim · Keselamatan ICT</span><small>10:42</small></div>
+  <div class="wf-li"><span>Nurul Huda · Kod Etika</span><small>10:31</small></div>
+  <div class="wf-li"><span>Kumar Raj · Data Peribadi</span><small>09:58</small></div></div></div>`,
+
+admPol:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">Pengurusan Polisi</div><span class="wf-btn sm">+ Tambah Polisi</span></div>
+  <div class="wf-row" style="margin:5px 0"><div class="wf-input" style="flex:1;margin:0">Cari…</div><div class="wf-input" style="width:70px;margin:0">Kategori ▾</div></div>
+  <div class="wf-tbl" style="--cols:1fr 1.5fr .5fr .7fr .8fr">
+   <div class="wf-tr h"><span>Rujukan</span><span>Tajuk</span><span>Versi</span><span>Status</span><span>Tindakan</span></div>
+   <div class="wf-tr"><span>ICT/004</span><span>Keselamatan ICT</span><span>2.1</span><span><em class="pill g">Aktif</em></span><span class="wf-link">Edit · Padam</span></div>
+   <div class="wf-tr"><span>HR/011</span><span>Kod Etika</span><span>1.4</span><span><em class="pill g">Aktif</em></span><span class="wf-link">Edit · Padam</span></div>
+   <div class="wf-tr"><span>FIN/009</span><span>Tuntutan Perjalanan</span><span>0.9</span><span><em class="pill x">Draf</em></span><span class="wf-link">Edit · Padam</span></div>
+   <div class="wf-tr"><span>ICT/004</span><span>Keselamatan ICT</span><span>2.0</span><span><em class="pill x">Arkib</em></span><span class="wf-link">Lihat</span></div>
+  </div></div>`,
+
+admForm:`<div class="wf"><div class="wf-h2">Tambah / Edit Polisi</div>
+  <div class="wf-lbl">Tajuk polisi</div><div class="wf-input">Polisi Keselamatan ICT</div>
+  <div class="wf-cards c2" style="gap:6px"><div><div class="wf-lbl">No. rujukan</div><div class="wf-input">EP/ICT/2026/004</div></div><div><div class="wf-lbl">Kategori</div><div class="wf-input">ICT ▾</div></div>
+  <div><div class="wf-lbl">Versi</div><div class="wf-input">2.1</div></div><div><div class="wf-lbl">Tarikh berkuat kuasa</div><div class="wf-input">01/01/2027 📅</div></div></div>
+  <div class="wf-drop">⤒ Seret fail PDF ke sini atau klik untuk pilih<br><b>PDF sahaja · maks 10 MB</b></div>
+  <div class="wf-row sb" style="font-size:9px;margin:4px 0 7px"><span>Benarkan staf muat turun PDF</span><span class="wf-toggle"></span></div>
+  <div class="wf-row"><div class="wf-btn" style="flex:1">Simpan</div><div class="wf-btn ghost" style="flex:1">Batal</div></div></div>`,
+
+admAssign:`<div class="wf"><div class="wf-h2">Agihan Polisi</div>
+  <div style="font-size:8.5px;margin-bottom:5px">Keselamatan ICT · v2.1</div>
+  <div class="wf-chk wf-rad" style="display:flex;margin:4px 0"><i></i>Semua staf (248)</div>
+  <div class="wf-chk wf-rad" style="display:flex;margin:4px 0"><i class="on"></i>Jabatan terpilih</div>
+  <div style="padding-left:14px">
+   <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>ICT (32)</div>
+   <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>Kewangan (41)</div>
+   <div class="wf-chk" style="display:flex;margin:3px 0"><i></i>Sumber Manusia (18)</div>
+   <div class="wf-chk" style="display:flex;margin:3px 0"><i></i>Kejuruteraan (77)</div></div>
+  <div class="wf-lbl">Tarikh akhir pengakuan</div><div class="wf-input">31/01/2027 📅</div>
+  <div class="wf-btn" style="margin-top:6px">Agih &amp; Hantar Notifikasi</div></div>`,
+
+admStaff:`<div class="wf"><div class="wf-row sb"><div class="wf-tabs" style="margin:0"><span class="on">Staf</span><span>Jabatan</span></div><span class="wf-btn sm">+ Tambah Staf</span></div>
+  <div class="wf-tbl" style="--cols:.7fr 1.3fr 1fr .7fr .7fr;margin-top:6px">
+   <div class="wf-tr h"><span>No.</span><span>Nama</span><span>Jabatan</span><span>Peranan</span><span>Status</span></div>
+   <div class="wf-tr"><span>S10234</span><span>Aisyah Rahman</span><span>ICT</span><span>Staf</span><span><em class="pill g">Aktif</em></span></div>
+   <div class="wf-tr"><span>S10511</span><span>Daniel Lim</span><span>Kewangan</span><span>Staf</span><span><em class="pill g">Aktif</em></span></div>
+   <div class="wf-tr"><span>S10022</span><span>Faizal Hakim</span><span>Pentadbiran</span><span>Admin</span><span><em class="pill g">Aktif</em></span></div>
+   <div class="wf-tr"><span>S10398</span><span>Kumar Raj</span><span>Kejuruteraan</span><span>Staf</span><span><em class="pill x">Tidak aktif</em></span></div>
+  </div></div>`,
+
+admRec:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">Rekod Pengakuan</div><span class="wf-btn sm grn">Hantar peringatan</span></div>
+  <div class="wf-row" style="margin:5px 0"><div class="wf-input" style="flex:1;margin:0">Polisi ▾</div><div class="wf-input" style="flex:1;margin:0">Jabatan ▾</div><div class="wf-input" style="flex:1;margin:0">Status ▾</div></div>
+  <div class="wf-tbl" style="--cols:1.2fr .9fr .5fr 1fr .8fr">
+   <div class="wf-tr h"><span>Staf</span><span>Jabatan</span><span>Versi</span><span>Tarikh</span><span>Status</span></div>
+   <div class="wf-tr"><span>Daniel Lim</span><span>Kewangan</span><span>2.1</span><span>13/12 10:42</span><span><em class="pill g">Selesai</em></span></div>
+   <div class="wf-tr"><span>Nurul Huda</span><span>ICT</span><span>2.1</span><span>13/12 10:31</span><span><em class="pill g">Selesai</em></span></div>
+   <div class="wf-tr"><span>Kumar Raj</span><span>ICT</span><span>2.1</span><span>—</span><span><em class="pill o">Belum</em></span></div>
+  </div></div>`,
+
+admRep:`<div class="wf"><div class="wf-h2">Laporan &amp; Analitik</div>
+  <div class="wf-row" style="gap:10px"><div class="wf-donut"><b>87.6%</b></div>
+   <div style="flex:1"><div class="wf-chart" style="height:58px"><i style="height:95%"></i><i style="height:82%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:71%"></i></div><div style="font-size:7.5px;color:#94a3b8;margin-top:2px">Mengikut jabatan</div></div></div>
+  <div class="wf-row" style="margin-top:8px"><div class="wf-input" style="flex:1;margin:0">Julat tarikh</div><div class="wf-input" style="flex:1;margin:0">Polisi ▾</div></div>
+  <div class="wf-row" style="margin-top:7px"><span class="wf-btn sm">⤓ PDF</span><span class="wf-btn sm">⤓ Excel</span><span class="wf-btn sm ghost">⤓ CSV</span></div></div>`,
+};
+
+/* =========================================================
+   DATA — Nod
+   type: start | screen | process | decision | link | note | db
+   ========================================================= */
+const NODES = [
+ /* ---------- 01 AUTH ---------- */
+ {id:'start', type:'start', x:40, y:232, w:150, h:56, t:'Mula', sub:'Pengguna buka ePolisi', role:'Semua',
+  desc:['Pengguna akses URL sistem (cth. http://epolisi.test).','Jika sesi aktif wujud → terus ke dashboard mengikut peranan.']},
+ {id:'scr_login', type:'screen', x:240, y:95, w:250, h:330, t:'Log Masuk', mod:'M1', route:'/login', role:'Semua', wf:'login',
+  desc:['Medan No. Staf / E-mel dan kata laluan.','Pilihan “Ingat saya” dan pautan “Lupa kata laluan”.','Butang LOG MASUK menghantar POST bersama token CSRF.'],
+  sec:['Token CSRF tersembunyi dalam borang.','Kata laluan tidak pernah dipaparkan semula.']},
+ {id:'p_forgot', type:'process', x:560, y:62, w:210, h:84, tag:'PROSES', t:'Lupa kata laluan', s:'Pautan reset bertoken (sah 30 min) dihantar ke e-mel', role:'Semua',
+  desc:['Pengguna masukkan e-mel berdaftar.','Token rawak disimpan (hash) dengan masa luput.','Pautan satu-kali untuk tetapkan kata laluan baharu.'],
+  sec:['Mesej generik — tidak dedahkan sama ada e-mel wujud.']},
+ {id:'p_validate', type:'process', x:560, y:220, w:200, h:80, tag:'PROSES', t:'Validasi input & token CSRF', s:'Sanitasi · semak medan wajib',
+  desc:['Semak medan tidak kosong & format sah.','Sahkan token CSRF sepadan dengan sesi.'],
+  sec:['Prepared statement untuk carian pengguna.','Had kadar: 5 percubaan gagal → kunci 15 minit.']},
+ {id:'d_cred', type:'decision', x:830, y:195, w:150, h:130, t:'Kredensial sah?',
+  desc:['password_verify() terhadap password_hash dalam jadual users.','Akaun mesti berstatus Aktif.']},
+ {id:'e_error', type:'process', variant:'err', x:815, y:405, w:180, h:80, tag:'RALAT', t:'Papar ralat & log percubaan gagal', s:'Kembali ke borang log masuk',
+  desc:['Mesej: “No. staf atau kata laluan tidak sah.”','Kiraan percubaan gagal ditambah.'], sec:['Rekod ke activity_logs (IP, masa).']},
+ {id:'p_session', type:'process', x:1050, y:215, w:210, h:90, tag:'PROSES', t:'Cipta sesi selamat', s:'session_regenerate_id() · simpan user_id, role · log aktiviti',
+  desc:['Jana semula ID sesi untuk elak session fixation.','Simpan user_id, nama, role, department_id dalam $_SESSION.','Kemas kini last_login.'],
+  sec:['Cookie: HttpOnly, SameSite=Lax.','Log “LOGIN” ke activity_logs.']},
+ {id:'d_role', type:'decision', x:1330, y:195, w:150, h:130, t:'Peranan pengguna?', desc:['role = admin → Admin Dashboard','role = staff → Staff Dashboard']},
+ {id:'go_staff', type:'link', x:1570, y:150, w:230, h:56, t:'Ke Staff Dashboard', target:'stf_dash'},
+ {id:'go_admin', type:'link', x:1570, y:314, w:230, h:56, t:'Ke Admin Dashboard', target:'adm_dash'},
+ {id:'note_rbac', type:'note', x:1880, y:100, w:330, h:200, t:'Kawalan Akses — setiap permintaan',
+  list:['Middleware semak sesi aktif; jika tiada → /login','Semak peranan: laluan /admin/* hanya untuk admin','Akses tanpa kebenaran → 403 + direkod','Sesi tamat selepas 30 min tidak aktif','Semua POST wajib token CSRF sah']},
+ {id:'note_logout', type:'note', x:2240, y:100, w:310, h:160, t:'Log Keluar',
+  list:['Klik “Log keluar” di menu profil','session_destroy() + padam cookie sesi','Log “LOGOUT” ke activity_logs','Redirect ke /login dengan mesej berjaya']},
+
+ /* ---------- 02 STAFF ---------- */
+ {id:'stf_dash', type:'screen', x:40, y:700, w:280, h:360, t:'Staff Dashboard', mod:'M3', route:'/staff/dashboard', role:'Staf', wf:'stfDash',
+  desc:['Mesej selamat datang.','Kad: jumlah diagihkan, selesai, belum.','Bar kemajuan peratus selesai.','Senarai polisi perlu pengakuan + pengumuman terkini.'],
+  sec:['Data ditapis mengikut user_id sesi sahaja.'], status:true},
+ {id:'stf_notif', type:'screen', x:40, y:1100, w:280, h:170, t:'Notifikasi', mod:'M11', route:'/staff/notifications', role:'Staf', wf:'notif',
+  desc:['Polisi baharu diagihkan, peringatan tarikh akhir, pengesahan pengakuan.','Klik notifikasi → buka polisi & tanda dibaca.']},
+ {id:'stf_list', type:'screen', x:400, y:710, w:260, h:340, t:'Polisi Saya', mod:'M4', route:'/staff/policies', role:'Staf', wf:'stfList',
+  desc:['Tab: Semua / Belum / Selesai.','Carian tajuk atau no. rujukan.','Lencana status: Baru (biru), Belum (oren), Selesai (hijau).'], status:true},
+ {id:'stf_profile', type:'screen', x:400, y:1100, w:260, h:170, t:'Profil & Tetapan', mod:'M12', route:'/profile', role:'Semua', wf:'profile',
+  desc:['Lihat maklumat peribadi & jabatan.','Tukar kata laluan (perlu kata laluan semasa).'], sec:['Kata laluan baharu: min 8 aksara, di-hash dengan password_hash().']},
+ {id:'stf_view', type:'screen', x:740, y:680, w:310, h:430, t:'Halaman Pengakuan Polisi', mod:'M5 · M6', route:'/staff/policy/view?id=12', role:'Staf', wf:'stfView',
+  desc:['Paparan: tajuk, no. rujukan, kategori, versi, tarikh berkuat kuasa.','PDF viewer terbenam (zoom, halaman, muat turun jika dibenarkan).','Kenyataan pengakuan di bahagian bawah dokumen.','Checkbox persetujuan + butang SUBMIT ACKNOWLEDGEMENT.'],
+  sec:['Butang disabled sehingga checkbox ditanda (JS + semakan server).','PDF dihidang melalui skrip berpengesahan, bukan URL awam.']},
+ {id:'d_tick', type:'decision', x:1120, y:825, w:150, h:130, t:'Checkbox ditanda?'},
+ {id:'n_disabled', type:'process', variant:'warn', x:1105, y:1035, w:180, h:80, tag:'UI STATE', t:'Butang SUBMIT kekal disabled', s:'Staf perlu baca & tanda dahulu'},
+ {id:'p_submit', type:'process', x:1340, y:850, w:190, h:80, tag:'PROSES', t:'POST pengakuan ke server', s:'policy_id · version · token CSRF',
+  sec:['Semak CSRF, sesi & polisi memang diagihkan kepada staf ini.','Semak semula checkbox di sisi server.']},
+ {id:'d_dup', type:'decision', x:1600, y:825, w:150, h:130, t:'Sudah akui versi ini?',
+  desc:['SELECT pada acknowledgements WHERE user_id, policy_id, policy_version.','Dikuatkuasa juga oleh indeks UNIQUE di MySQL.']},
+ {id:'n_already', type:'process', variant:'warn', x:1585, y:1035, w:190, h:84, tag:'MAKLUMAN', t:'“Polisi ini telah diakui”', s:'Tiada rekod pendua dicipta'},
+ {id:'p_save', type:'process', variant:'ok', x:1830, y:830, w:240, h:120, tag:'SIMPAN REKOD', t:'Status → COMPLETED', s:'Simpan staff_id, policy_id, versi, tarikh & masa, IP. Tulis jejak audit + notifikasi pengesahan.',
+  desc:['Transaksi: INSERT acknowledgements + INSERT activity_logs.','Notifikasi pengesahan kepada staf.'], sec:['Rekod tidak boleh disunting/dipadam oleh staf.','Cap masa dari server (NOW()), bukan dari pelayar.']},
+ {id:'scr_success', type:'screen', x:2140, y:700, w:250, h:250, t:'Pengesahan Berjaya', mod:'M6', route:'modal · /staff/policy/view', role:'Staf', wf:'success',
+  desc:['Mesej berjaya + ringkasan: polisi, versi, tarikh, masa, no. rujukan.','Halaman polisi kini papar lencana Selesai & checkbox dikunci.']},
+ {id:'stf_hist', type:'screen', x:2140, y:995, w:250, h:270, t:'Sejarah Pengakuan', mod:'M9', route:'/staff/history', role:'Staf', wf:'hist',
+  desc:['Senarai semua pengakuan staf dengan versi & cap masa.'], sec:['Baca sahaja.']},
+
+ /* ---------- 03 ADMIN ---------- */
+ {id:'adm_dash', type:'screen', x:40, y:1500, w:300, h:380, t:'Admin Dashboard', mod:'M2', route:'/admin/dashboard', role:'Admin', wf:'admDash',
+  desc:['Kad: Jumlah Staf, Jumlah Polisi, Selesai, Belum, Peratus Selesai.','Carta pengakuan mengikut polisi.','Aktiviti terkini, senarai belum selesai, gambaran status polisi.']},
+ {id:'adm_staff', type:'screen', x:40, y:1915, w:300, h:240, t:'Pengurusan Staf & Jabatan', mod:'M7 · M8', route:'/admin/staff · /admin/departments', role:'Admin', wf:'admStaff',
+  desc:['Tambah, edit, nyahaktif staf; tetapkan peranan & jabatan.','Urus senarai jabatan (kod, nama, status).'], sec:['Kata laluan awal di-hash; staf dipaksa tukar semasa log masuk pertama.','Padam = nyahaktif (soft delete) supaya rekod pengakuan kekal.']},
+ {id:'adm_pol', type:'screen', x:420, y:1500, w:280, h:300, t:'Pengurusan Polisi', mod:'M4', route:'/admin/policies', role:'Admin', wf:'admPol',
+  desc:['Senarai polisi dengan versi & status (Aktif / Draf / Arkib).','Tambah, Edit, Padam (dengan dialog pengesahan).','Lihat sejarah versi setiap polisi.']},
+ {id:'adm_form', type:'screen', x:780, y:1480, w:280, h:360, t:'Borang Polisi & Muat Naik PDF', mod:'M4', route:'/admin/policies/create', role:'Admin', wf:'admForm',
+  desc:['Tajuk, no. rujukan, kategori, versi, tarikh berkuat kuasa.','Muat naik PDF + togol benarkan muat turun.'], sec:['Validasi sisi server untuk semua medan.']},
+ {id:'d_file', type:'decision', x:1140, y:1595, w:150, h:130, t:'Fail PDF sah?',
+  desc:['Sambungan .pdf & MIME application/pdf (finfo).','Saiz ≤ 10 MB.'], sec:['Nama fail dijana semula (rawak), disimpan di luar web root.']},
+ {id:'n_reject', type:'process', variant:'err', x:1125, y:1790, w:180, h:80, tag:'RALAT', t:'Tolak muat naik', s:'Papar mesej ralat pada borang'},
+ {id:'p_version', type:'process', x:1370, y:1615, w:210, h:90, tag:'PROSES', t:'Simpan polisi / versi baharu', s:'Versi lama diarkib · staf perlu akui semula versi baharu',
+  desc:['Edit kandungan utama = versi baharu; versi lama ditukar ke status Arkib.','Rekod pengakuan versi lama kekal untuk audit.']},
+ {id:'adm_assign', type:'screen', x:1660, y:1510, w:260, h:300, t:'Agihan Polisi', mod:'M4', route:'/admin/policies/12/assign', role:'Admin', wf:'admAssign',
+  desc:['Agih kepada semua staf atau jabatan terpilih.','Tetapkan tarikh akhir pengakuan.']},
+ {id:'p_notify', type:'process', x:2000, y:1615, w:220, h:90, tag:'PROSES', t:'Jana agihan & hantar notifikasi', s:'policy_assignments + notifications kepada staf berkenaan'},
+ {id:'go_staff2', type:'link', x:2290, y:1632, w:250, h:56, t:'Staf terima notifikasi', target:'stf_notif'},
+ {id:'adm_records', type:'screen', x:420, y:1915, w:280, h:240, t:'Rekod Pengakuan', mod:'M9', route:'/admin/acknowledgements', role:'Admin', wf:'admRec',
+  desc:['Tapis mengikut polisi, jabatan, status.','Jejak Selesai vs Belum; lihat sejarah pengakuan.','Hantar peringatan kepada staf yang belum.']},
+ {id:'adm_reports', type:'screen', x:780, y:1915, w:280, h:240, t:'Laporan & Analitik', mod:'M10', route:'/admin/reports', role:'Admin', wf:'admRep',
+  desc:['Peratus selesai keseluruhan & mengikut jabatan.','Tapis julat tarikh & polisi.']},
+ {id:'p_export', type:'process', x:1140, y:1995, w:210, h:84, tag:'PROSES', t:'Jana & muat turun laporan', s:'PDF · Excel · CSV', sec:['Eksport direkod dalam activity_logs.']},
+
+ /* ---------- 04 DATA ---------- */
+ {id:'t_users', type:'db', x:2790, y:700, w:300, t:'users', cols:[['pk','id','INT'],['uq','staff_no','VARCHAR(20)'],['no','name','VARCHAR(120)'],['uq','email','VARCHAR(150)'],['no','password_hash','VARCHAR(255)'],['no','role','ENUM(admin,staff)'],['fk','department_id','INT'],['no','status','ENUM'],['no','last_login','DATETIME'],['no','created_at / updated_at','TIMESTAMP']]},
+ {id:'t_dept', type:'db', x:2790, y:990, w:300, t:'departments', cols:[['pk','id','INT'],['uq','code','VARCHAR(10)'],['no','name','VARCHAR(120)'],['no','status','ENUM'],['no','created_at','TIMESTAMP']]},
+ {id:'t_cat', type:'db', x:2790, y:1170, w:300, t:'policy_categories', cols:[['pk','id','INT'],['no','name','VARCHAR(100)'],['no','description','TEXT'],['no','created_at','TIMESTAMP']]},
+ {id:'t_policies', type:'db', x:2790, y:1340, w:300, t:'policies', cols:[['pk','id','INT'],['no','ref_no','VARCHAR(40)'],['no','title','VARCHAR(200)'],['fk','category_id','INT'],['no','version','VARCHAR(10)'],['no','effective_date','DATE'],['no','file_path','VARCHAR(255)'],['no','allow_download','TINYINT(1)'],['no','status','ENUM(draft,active,archived)'],['fk','parent_id','INT (versi asal)'],['fk','created_by','INT'],['no','created_at / updated_at','TIMESTAMP']]},
+ {id:'t_assign', type:'db', x:3130, y:700, w:300, t:'policy_assignments', cols:[['pk','id','INT'],['fk','policy_id','INT'],['no','target_type','ENUM(all,department)'],['fk','department_id','INT NULL'],['no','due_date','DATE'],['fk','assigned_by','INT'],['no','assigned_at','TIMESTAMP']]},
+ {id:'t_ack', type:'db', x:3130, y:920, w:300, t:'acknowledgements', cols:[['pk','id','INT'],['fk','user_id','INT'],['fk','policy_id','INT'],['no','policy_version','VARCHAR(10)'],['no','status','ENUM(completed)'],['no','acknowledged_at','DATETIME'],['no','ip_address','VARCHAR(45)'],['no','user_agent','VARCHAR(255)'],['uq','UNIQUE(user_id, policy_id, policy_version)','']]},
+ {id:'t_notif', type:'db', x:3130, y:1190, w:300, t:'notifications', cols:[['pk','id','INT'],['fk','user_id','INT'],['no','title','VARCHAR(150)'],['no','message','TEXT'],['no','link','VARCHAR(255)'],['no','is_read','TINYINT(1)'],['no','created_at','TIMESTAMP']]},
+ {id:'t_activity', type:'db', x:3130, y:1420, w:300, t:'activity_logs', cols:[['pk','id','INT'],['fk','user_id','INT NULL'],['no','action','VARCHAR(50)'],['no','module','VARCHAR(50)'],['no','description','TEXT'],['no','ip_address','VARCHAR(45)'],['no','created_at','TIMESTAMP']]},
+
+ /* ---------- 05 LEGEND ---------- */
+ {id:'legend', type:'note', x:2790, y:90, w:310, h:400, t:'Legenda Simbol', legend:true},
+ {id:'note_sec', type:'note', x:3130, y:90, w:310, h:400, t:'Prinsip Keselamatan & UX',
+  list:['password_hash() / password_verify()','Prepared statements (PDO) — elak SQL injection','Token CSRF pada setiap borang POST','RBAC: Admin vs Staf, disemak di server','Validasi fail: jenis MIME, saiz, nama rawak','Rekod pengakuan tidak boleh disunting staf','Jejak audit untuk setiap pengakuan','UNIQUE index elak pengakuan pendua','Responsif: desktop · tablet · mudah alih','Palet: Navy #0B2545 · Putih · Biru muda #8DA9C4 · Kelabu #EEF1F5']},
+];
+
+/* =========================================================
+   DATA — Sambungan  [dari, ke, label, gaya]
+   gaya: ok (utama) | no (gagal/tidak) | alt (pilihan) | cross (rentas bahagian) | data (ke DB)
+   ========================================================= */
+const EDGES = [
+ ['start','scr_login','Buka'],
+ ['scr_login','p_forgot','Lupa kata laluan','alt'],
+ ['scr_login','p_validate','Hantar'],
+ ['p_validate','d_cred'],
+ ['d_cred','e_error','Tidak','no'],
+ ['e_error','scr_login','Cuba semula','no'],
+ ['d_cred','p_session','Ya'],
+ ['p_session','d_role'],
+ ['d_role','go_staff','Staf'],
+ ['d_role','go_admin','Admin'],
+
+ ['stf_dash','stf_list','Lihat polisi'],
+ ['stf_dash','stf_notif','Loceng','alt'],
+ ['stf_dash','stf_profile','Profil','alt'],
+ ['stf_notif','stf_view','Buka dari notifikasi','alt'],
+ ['stf_list','stf_view','Buka polisi'],
+ ['stf_view','d_tick','Baca & tanda'],
+ ['d_tick','n_disabled','Tidak','no'],
+ ['n_disabled','stf_view','','no'],
+ ['d_tick','p_submit','Ya'],
+ ['p_submit','d_dup'],
+ ['d_dup','n_already','Sudah','no'],
+ ['d_dup','p_save','Belum'],
+ ['p_save','scr_success'],
+ ['scr_success','stf_hist','Lihat sejarah'],
+ ['n_already','stf_hist','','alt'],
+
+ ['adm_dash','adm_pol','Urus polisi'],
+ ['adm_dash','adm_staff','Urus staf','alt'],
+ ['adm_dash','adm_records','Pantau','alt'],
+ ['adm_pol','adm_form','Tambah / Edit'],
+ ['adm_form','d_file','Simpan'],
+ ['d_file','n_reject','Tidak','no'],
+ ['n_reject','adm_form','','no'],
+ ['d_file','p_version','Ya'],
+ ['p_version','adm_assign'],
+ ['adm_assign','p_notify','Agih'],
+ ['p_notify','go_staff2','','cross'],
+ ['adm_records','adm_reports','Analisis'],
+ ['adm_reports','p_export','Eksport'],
+
+ ['d_cred','t_users','SELECT','data'],
+ ['p_session','t_activity','INSERT log','data'],
+ ['p_save','t_ack','INSERT','data'],
+ ['p_version','t_policies','INSERT / UPDATE','data'],
+ ['p_notify','t_assign','INSERT','data'],
+ ['p_notify','t_notif','INSERT','data'],
+ ['adm_records','t_ack','SELECT','data'],
+];
+
+/* =========================================================
+   Render
+   ========================================================= */
+const KEY = 'epolisi-flow-pos-v1';
+const S = {tx:0, ty:0, s:1, sel:null, showData:true, showLabels:true};
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+const els = {};
+let pos = {};
+try { pos = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { pos = {}; }
+
+const viewport = document.getElementById('viewport');
+const world = document.getElementById('world');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TYPE_LABEL = {start:'TITIK MULA', screen:'SKRIN UI', process:'PROSES', decision:'KEPUTUSAN', link:'PAUTAN RENTAS', note:'NOTA', db:'JADUAL MYSQL'};
+
+function nodeHTML(n){
+  switch(n.type){
+    case 'start': return `<b>${esc(n.t)}</b><small>${esc(n.sub||'')}</small>`;
+    case 'screen': return `<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><b>${esc(n.t)}</b><span class="mod">${esc(n.mod||'')}</span></div><div class="sbody">${W[n.wf]||''}</div><div class="route">${esc(n.route||'')}</div>`;
+    case 'process': return `<div class="tag">${esc(n.tag||'PROSES')}</div><div class="t">${esc(n.t)}</div>${n.s?`<div class="s">${esc(n.s)}</div>`:''}`;
+    case 'decision': return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,50 50,99 1,50" vector-effect="non-scaling-stroke"/></svg><span>${esc(n.t)}</span>`;
+    case 'link': return `<span>${esc(n.t)}</span><span class="ar">↗</span>`;
+    case 'note':
+      if(n.legend) return `<h4>${esc(n.t)}</h4>
+        <div class="lg-row"><span class="lg-sw" style="border-color:#e1e7ef;box-shadow:0 2px 6px rgba(0,0,0,.08)"></span>Skrin UI (wireframe halaman)</div>
+        <div class="lg-row"><span class="lg-sw"></span>Proses sistem / server</div>
+        <div class="lg-row"><svg width="34" height="22"><polygon points="17,1 33,11 17,21 1,11" fill="#FFF8E8" stroke="#D99A1E" stroke-width="1.5"/></svg>Keputusan (Ya / Tidak)</div>
+        <div class="lg-row"><span class="lg-sw" style="border-radius:999px;background:#E6F0FA;border:1.5px dashed #2F80ED"></span>Pautan ke bahagian lain (klik)</div>
+        <div class="lg-row"><span class="lg-sw" style="background:#13315C;border:0"></span>Jadual pangkalan data</div>
+        <div class="lg-row"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#13315C" stroke-width="2"/></svg>Aliran utama</div>
+        <div class="lg-row"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#D64545" stroke-width="2" stroke-dasharray="5 4"/></svg>Gagal / ditolak</div>
+        <div class="lg-row"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#7a8799" stroke-width="2" stroke-dasharray="5 4"/></svg>Laluan pilihan</div>
+        <div class="lg-row"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#94A3B8" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/></svg>Aliran data ke MySQL</div>
+        <div class="lg-row" style="margin-top:10px"><em class="pill g">Selesai</em><em class="pill o">Belum</em><em class="pill b">Polisi Baru</em></div>`;
+      return `<h4>${esc(n.t)}</h4><ul>${(n.list||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+    case 'db': return `<div class="dbh">${esc(n.t)}<small>jadual</small></div>${n.cols.map(([k,c,t])=>`<div class="dbr"><span class="k ${k}">${k==='no'?'':k.toUpperCase()}</span>${esc(c)}<em>${esc(t)}</em></div>`).join('')}`;
+  }
+  return '';
+}
+
+let svg, edgeLayer;
+function build(){
+  FRAMES.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'frame';
+    d.style.cssText = `left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;--fc:${f.color}`;
+    d.innerHTML = `<div class="fname">${f.no} — ${esc(f.title)}</div><div class="fhead"><span class="fno">${f.no}</span><div><h2>${esc(f.title)}</h2><p>${esc(f.sub)}</p></div></div>`;
+    world.appendChild(d);
+  });
+  svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.id = 'edges';
+  const mk = (id,col) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
+  svg.innerHTML = `<defs>${mk('m-ok','#13315C')}${mk('m-no','#D64545')}${mk('m-alt','#7a8799')}${mk('m-cross','#2F80ED')}${mk('m-data','#94A3B8')}${mk('m-hl','#2F80ED')}</defs><g id="edgeLayer"></g>`;
+  world.appendChild(svg);
+  edgeLayer = svg.querySelector('#edgeLayer');
+
+  NODES.forEach(n => {
+    const d = document.createElement('div');
+    d.className = 'node ' + n.type + (n.variant ? ' ' + n.variant : '');
+    d.dataset.id = n.id;
+    d.style.width = n.w + 'px';
+    if(n.h) d.style.height = n.h + 'px';
+    d.innerHTML = nodeHTML(n);
+    world.appendChild(d);
+    els[n.id] = d;
+    place(n.id);
+  });
+
+  const chips = document.getElementById('chips');
+  FRAMES.forEach((f,i) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = `<em>${f.no}</em>${esc(f.title)}`;
+    b.title = `Fokus bahagian ${f.no} (kekunci ${i+1})`;
+    b.onclick = () => focusRect(f, 50);
+    chips.appendChild(b);
+  });
+}
+
+const P = id => pos[id] || {x: byId[id].x, y: byId[id].y};
+function place(id){ const p = P(id); els[id].style.left = p.x + 'px'; els[id].style.top = p.y + 'px'; }
+function rect(id){ const p = P(id), e = els[id]; return {x:p.x, y:p.y, w:e.offsetWidth, h:e.offsetHeight}; }
+
+function anchors(A, B){
+  const g = 16;
+  if(B.x >= A.x + A.w + g) return [{x:A.x+A.w, y:A.y+A.h/2, d:[1,0]}, {x:B.x, y:B.y+B.h/2, d:[-1,0]}];
+  if(B.x + B.w <= A.x - g) return [{x:A.x, y:A.y+A.h/2, d:[-1,0]}, {x:B.x+B.w, y:B.y+B.h/2, d:[1,0]}];
+  if(B.y >= A.y + A.h) return [{x:A.x+A.w/2, y:A.y+A.h, d:[0,1]}, {x:B.x+B.w/2, y:B.y, d:[0,-1]}];
+  return [{x:A.x+A.w/2, y:A.y, d:[0,-1]}, {x:B.x+B.w/2, y:B.y+B.h, d:[0,1]}];
+}
+function bez(t,p0,p1,p2,p3){ const u=1-t; return {x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x, y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y}; }
+
+function drawEdges(){
+  let paths = '', labels = '';
+  EDGES.forEach(([a,b,label,st='ok']) => {
+    if(st === 'data' && !S.showData) return;
+    const [p,q] = anchors(rect(a), rect(b));
+    const dist = Math.hypot(q.x-p.x, q.y-p.y);
+    const c = Math.max(40, Math.min(240, dist * .45));
+    const c1 = {x:p.x+p.d[0]*c, y:p.y+p.d[1]*c}, c2 = {x:q.x+q.d[0]*c, y:q.y+q.d[1]*c};
+    const hl = S.sel && (a === S.sel || b === S.sel), dim = S.sel && !hl;
+    paths += `<path class="e ${st}${hl?' hl':''}${dim?' dim':''}" d="M${p.x},${p.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${q.x},${q.y}" marker-end="url(#m-${hl?'hl':st})"/>`;
+    if(label && S.showLabels){
+      const m = bez(.5,p,c1,c2,q), w = label.length * 6 + 16;
+      labels += `<g class="el ${st}${dim?' dim':''}" transform="translate(${m.x.toFixed(1)},${m.y.toFixed(1)})"><rect x="${-w/2}" y="-10" width="${w}" height="20" rx="10"/><text y="3.6">${esc(label)}</text></g>`;
+    }
+  });
+  edgeLayer.innerHTML = paths + labels;
+}
+
+/* =========================================================
+   View transform
+   ========================================================= */
+const zoomLbl = document.getElementById('zoomLbl');
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+function apply(){
+  world.style.transform = `translate(${S.tx}px,${S.ty}px) scale(${S.s})`;
+  zoomLbl.textContent = Math.round(S.s * 100) + '%';
+  updateMini();
+}
+function zoomAt(f, cx, cy){
+  const ns = clamp(S.s * f, .1, 2.5), k = ns / S.s;
+  S.tx = cx - (cx - S.tx) * k; S.ty = cy - (cy - S.ty) * k; S.s = ns; apply();
+}
+function zoomCenter(f){ zoomAt(f, viewport.clientWidth/2, viewport.clientHeight/2); }
+function focusRect(r, pad=60, max=1.3){
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  S.s = clamp(Math.min((vw-pad*2)/r.w, (vh-pad*2)/r.h), .1, max);
+  S.tx = vw/2 - (r.x + r.w/2) * S.s;
+  S.ty = vh/2 - (r.y + r.h/2) * S.s;
+  world.style.transition = 'transform .35s ease';
+  apply();
+  setTimeout(() => world.style.transition = '', 380);
+}
+function bounds(){
+  let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+  FRAMES.forEach(f => { x1=Math.min(x1,f.x); y1=Math.min(y1,f.y-30); x2=Math.max(x2,f.x+f.w); y2=Math.max(y2,f.y+f.h); });
+  NODES.forEach(n => { const r = rect(n.id); x1=Math.min(x1,r.x); y1=Math.min(y1,r.y); x2=Math.max(x2,r.x+r.w); y2=Math.max(y2,r.y+r.h); });
+  return {x:x1, y:y1, w:x2-x1, h:y2-y1};
+}
+const fit = () => focusRect(bounds(), 30);
+function focusNode(id){
+  const r = rect(id);
+  focusRect({x:r.x-120, y:r.y-120, w:r.w+240, h:r.h+240}, 40, 1.1);
+  const e = els[id]; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit');
+}
+
+/* =========================================================
+   Interaction
+   ========================================================= */
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = viewport.getBoundingClientRect();
+  if(e.shiftKey){ S.tx -= (e.deltaY || e.deltaX); apply(); return; }
+  zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .012 : .0015)), e.clientX - r.left, e.clientY - r.top);
+}, {passive:false});
+
+let drag = null;
+viewport.addEventListener('pointerdown', e => {
+  if(e.button !== 0 && e.button !== 1) return;
+  const nodeEl = e.target.closest('.node');
+  if(nodeEl && e.button === 0){
+    const id = nodeEl.dataset.id, p = P(id);
+    drag = {type:'node', id, sx:e.clientX, sy:e.clientY, ox:p.x, oy:p.y, moved:false};
+  } else {
+    drag = {type:'pan', sx:e.clientX, sy:e.clientY, ox:S.tx, oy:S.ty, moved:false};
+    viewport.classList.add('panning');
+  }
+  viewport.setPointerCapture(e.pointerId);
+});
+viewport.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if(Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  if(!drag.moved) return;
+  if(drag.type === 'node'){
+    pos[drag.id] = {x: Math.round((drag.ox + dx/S.s)/10)*10, y: Math.round((drag.oy + dy/S.s)/10)*10};
+    place(drag.id); drawEdges();
+  } else {
+    S.tx = drag.ox + dx; S.ty = drag.oy + dy; apply();
+  }
+});
+viewport.addEventListener('pointerup', () => {
+  if(!drag) return;
+  viewport.classList.remove('panning');
+  if(drag.type === 'node'){
+    if(drag.moved){ localStorage.setItem(KEY, JSON.stringify(pos)); updateMini(); }
+    else {
+      const n = byId[drag.id];
+      if(n.type === 'link'){ select(n.target); focusNode(n.target); }
+      else select(drag.id);
+    }
+  } else if(!drag.moved) select(null);
+  drag = null;
+});
+
+/* Inspector */
+const insp = document.getElementById('insp');
+function select(id){
+  if(S.sel && els[S.sel]) els[S.sel].classList.remove('sel');
+  S.sel = id;
+  if(id) els[id].classList.add('sel');
+  drawEdges();
+  if(!id){ insp.classList.remove('open'); return; }
+  const n = byId[id];
+  const frame = FRAMES.find(f => { const r = rect(id); return r.x >= f.x && r.x < f.x + f.w && r.y >= f.y && r.y < f.y + f.h; });
+  const out = EDGES.filter(e => e[0] === id), inc = EDGES.filter(e => e[1] === id);
+  const cbtn = (nid, lbl, dir) => `<button data-go="${nid}">${dir} ${esc(byId[nid].t)} ${lbl?`<small>(${esc(lbl)})</small>`:''}</button>`;
+  const list = (title, arr) => arr && arr.length ? `<h4>${title}</h4><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const desc = n.desc || (n.list) || (n.cols ? n.cols.map(([k,c,t]) => `${k!=='no'?k.toUpperCase()+' · ':''}${c} ${t}`) : (n.s ? [n.s] : []));
+  insp.innerHTML = `<button class="x" title="Tutup (Esc)">×</button>
+    <span class="itype">${TYPE_LABEL[n.type]}</span>
+    <h3>${esc(n.t)}</h3>
+    <div class="imeta">
+      ${frame ? `<span>Bahagian</span><b>${frame.no} · ${esc(frame.title)}</b>` : ''}
+      ${n.mod ? `<span>Modul</span><b>${esc(n.mod)}</b>` : ''}
+      ${n.route ? `<span>Laluan</span><code>${esc(n.route)}</code>` : ''}
+      ${n.role ? `<span>Peranan</span><b>${esc(n.role)}</b>` : ''}
+    </div>
+    ${list(n.type==='db' ? 'Lajur' : 'Fungsi / Kandungan', desc)}
+    ${list('Keselamatan & Validasi', n.sec)}
+    ${n.status ? `<h4>Penunjuk status</h4><div style="display:flex;gap:6px"><em class="pill g">Selesai</em><em class="pill o">Belum</em><em class="pill b">Polisi Baru</em></div>` : ''}
+    ${(out.length||inc.length) ? `<h4>Sambungan</h4><div class="conn">${inc.map(e=>cbtn(e[0],e[2],'←')).join('')}${out.map(e=>cbtn(e[1],e[2],'→')).join('')}</div>` : ''}`;
+  insp.classList.add('open');
+}
+insp.addEventListener('click', e => {
+  if(e.target.closest('.x')) return select(null);
+  const b = e.target.closest('[data-go]');
+  if(b){ select(b.dataset.go); focusNode(b.dataset.go); }
+});
+
+/* Toolbar */
+document.getElementById('zIn').onclick = () => zoomCenter(1.2);
+document.getElementById('zOut').onclick = () => zoomCenter(1/1.2);
+document.getElementById('zFit').onclick = fit;
+const tData = document.getElementById('tData'), tLbl = document.getElementById('tLbl');
+tData.onclick = () => { S.showData = !S.showData; tData.classList.toggle('on', S.showData); drawEdges(); };
+tLbl.onclick = () => { S.showLabels = !S.showLabels; tLbl.classList.toggle('on', S.showLabels); drawEdges(); };
+document.getElementById('tReset').onclick = () => {
+  if(!confirm('Kembalikan semua nod ke kedudukan asal?')) return;
+  pos = {}; localStorage.removeItem(KEY);
+  NODES.forEach(n => place(n.id)); drawEdges(); updateMini();
+};
+const search = document.getElementById('search');
+search.addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  const q = search.value.trim().toLowerCase(); if(!q) return;
+  const hits = NODES.filter(n => [n.t, n.route, n.mod, n.s].filter(Boolean).join(' ').toLowerCase().includes(q));
+  if(!hits.length){ search.style.borderColor = '#D64545'; setTimeout(() => search.style.borderColor = '', 900); return; }
+  const i = (hits.findIndex(h => h.id === S.sel) + 1) % hits.length;
+  select(hits[i].id); focusNode(hits[i].id);
+});
+document.addEventListener('keydown', e => {
+  if(e.target === search) return;
+  if(e.key === 'f' || e.key === 'F') fit();
+  else if(e.key === '+' || e.key === '=') zoomCenter(1.2);
+  else if(e.key === '-') zoomCenter(1/1.2);
+  else if(e.key === '0'){ S.s = 1; apply(); }
+  else if(e.key === 'Escape') select(null);
+  else if(/^[1-5]$/.test(e.key)) focusRect(FRAMES[+e.key - 1], 50);
+});
+window.addEventListener('resize', updateMini);
+
+/* Minimap */
+const miniSvg = document.getElementById('miniSvg'), mini = document.getElementById('mini');
+let MB = null;
+function updateMini(){
+  MB = bounds();
+  const pad = 60, vb = [MB.x-pad, MB.y-pad, MB.w+pad*2, MB.h+pad*2];
+  miniSvg.setAttribute('viewBox', vb.join(' '));
+  const fr = FRAMES.map(f => `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="24" fill="#fff" stroke="#c8d2df" stroke-width="10"/>`).join('');
+  const nd = NODES.map(n => { const r = rect(n.id); return `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${n.id===S.sel?'#2F80ED':n.type==='db'?'#13315C':'#8DA9C4'}" opacity=".85"/>`; }).join('');
+  const vx = -S.tx/S.s, vy = -S.ty/S.s, vw = viewport.clientWidth/S.s, vh = viewport.clientHeight/S.s;
+  miniSvg.innerHTML = fr + nd + `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="rgba(47,128,237,.08)" stroke="#2F80ED" stroke-width="${Math.max(8, vb[2]/230*1.6)}"/>`;
+}
+function miniGo(e){
+  const r = mini.getBoundingClientRect(), vb = miniSvg.viewBox.baseVal;
+  const sc = Math.max(vb.width / r.width, vb.height / r.height);
+  const ox = (r.width - vb.width/sc)/2, oy = (r.height - vb.height/sc)/2;
+  const wx = vb.x + (e.clientX - r.left - ox) * sc, wy = vb.y + (e.clientY - r.top - oy) * sc;
+  S.tx = viewport.clientWidth/2 - wx*S.s; S.ty = viewport.clientHeight/2 - wy*S.s; apply();
+}
+let miniDrag = false;
+mini.addEventListener('pointerdown', e => { miniDrag = true; mini.setPointerCapture(e.pointerId); miniGo(e); });
+mini.addEventListener('pointermove', e => { if(miniDrag) miniGo(e); });
+mini.addEventListener('pointerup', () => miniDrag = false);
+
+/* Init */
+build();
+drawEdges();
+requestAnimationFrame(fit);
+</script>
+</body>
+</html>
