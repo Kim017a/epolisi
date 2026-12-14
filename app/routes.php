@@ -42,6 +42,7 @@ return [
     'admin/staff/form'        => ['staff_admin', 'staffadm_form', 'admin'],
     'admin/staff/toggle'      => ['staff_admin', 'staffadm_toggle', 'admin', 'POST'],
     'admin/staff/reset'       => ['staff_admin', 'staffadm_reset', 'admin', 'POST'],
+    'admin/staff/delete'      => ['staff_admin', 'staffadm_bulk_delete', 'admin', 'POST'],
     'admin/departments'       => ['staff_admin', 'dept_index', 'admin'],
     'admin/department/delete' => ['staff_admin', 'dept_delete', 'admin', 'POST'],
 

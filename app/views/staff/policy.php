@@ -1,5 +1,5 @@
 <?php $fileUrl = url('file', ['id' => $p['id']]); ?>
-<a class="small d-inline-block mb-3" href="<?= url('staff/policies') ?>"><i class="fa-solid fa-arrow-left me-1"></i><?= te('Kembali ke Polisi Saya') ?></a>
+<a class="btn-back mb-3" href="<?= url('staff/policies') ?>"><span class="btn-back-ic"><i class="fa-solid fa-arrow-left"></i></span><?= te('Kembali ke Polisi Saya') ?></a>
 
 <div class="row g-4">
   <div class="col-xl-8">

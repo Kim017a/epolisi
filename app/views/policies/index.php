@@ -29,7 +29,7 @@ $filtered = $q !== '' || $cat;
       <div class="input-icon flex-grow-1"><i class="fa-solid fa-magnifying-glass"></i><input class="form-control" name="q" value="<?= e($q) ?>" placeholder="<?= te('Cari tajuk / no. rujukan') ?>"></div>
       <select class="form-select" name="cat" data-autosubmit><?= options($cats, $cat, 'id', 'name', t('Semua kategori')) ?></select>
       <button class="btn btn-outline-navy"><i class="fa-solid fa-filter me-1"></i><?= te('Tapis') ?></button>
-      <?php if ($filtered || $status): ?><a class="btn btn-link px-1" href="<?= url('admin/policies') ?>"><?= te('Set semula') ?></a><?php endif; ?>
+      <?php if ($filtered || $status): ?><a class="btn-reset" href="<?= url('admin/policies') ?>" title="<?= te('Kosongkan semua penapis') ?>"><i class="fa-solid fa-rotate-left"></i><?= te('Set semula') ?></a><?php endif; ?>
     </form>
     <a class="btn btn-navy" href="<?= url('admin/policy/form') ?>"><i class="fa-solid fa-plus me-1"></i><?= te('Tambah Polisi') ?></a>
   </div>
@@ -97,7 +97,7 @@ $filtered = $q !== '' || $cat;
       <?php endforeach; ?>
       <?php if (!$pg['rows']): ?>
         <tr><td colspan="6"><div class="empty"><i class="fa-regular fa-folder-open"></i><p><?= te('Tiada polisi ditemui.') ?></p>
-          <?php if ($filtered || $status): ?><a class="btn btn-sm btn-light" href="<?= url('admin/policies') ?>"><?= te('Set semula') ?></a><?php endif; ?></div></td></tr>
+          <?php if ($filtered || $status): ?><a class="btn-reset btn-reset-sm" href="<?= url('admin/policies') ?>"><i class="fa-solid fa-rotate-left"></i><?= te('Set semula') ?></a><?php endif; ?></div></td></tr>
       <?php endif; ?>
       </tbody>
     </table>

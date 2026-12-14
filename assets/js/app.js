@@ -115,7 +115,7 @@
   // Elak hantar berganda + label memuat
   document.addEventListener('submit', e => {
     if (e.defaultPrevented) return;
-    const btn = e.target.querySelector('[data-loading]');
+    const btn = (e.submitter && e.submitter.matches('[data-loading]')) ? e.submitter : e.target.querySelector('[data-loading]');
     if (btn) {
       setTimeout(() => { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>' + btn.dataset.loading; }, 0);
     }
@@ -248,6 +248,52 @@
     roleSel.addEventListener('change', apply);
     apply();
   }
+
+  // Pengurusan staf: pilih semua + padam pukal
+  const bulk = $('form[data-bulk]');
+  if (bulk) {
+    const boxes = $$('.bulk-box', bulk), all = $('[data-bulk-all]', bulk), bar = $('[data-bulk-bar]', bulk), cnt = $('[data-bulk-count]', bulk);
+    const sync = () => {
+      const n = boxes.filter(b => b.checked).length;
+      if (all) { all.checked = n > 0 && n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; all.disabled = !boxes.length; }
+      bar.hidden = n === 0;
+      cnt.textContent = bulk.dataset.bulkLabel;
+      const num = $('[data-bulk-num]', bulk);
+      if (num) num.textContent = n;
+      document.body.classList.toggle('has-bulk', n > 0);
+      boxes.forEach(b => b.closest('tr').classList.toggle('row-selected', b.checked));
+    };
+    if (all) all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; }); sync(); });
+    boxes.forEach(b => b.addEventListener('change', sync));
+    $('[data-bulk-clear]', bulk).addEventListener('click', () => { boxes.forEach(b => { b.checked = false; }); sync(); });
+    $('[data-bulk-delete]', bulk).addEventListener('click', () => {
+      const n = boxes.filter(b => b.checked).length;
+      if (!n) return;
+      askConfirm(bulk.dataset.bulkMsg.replace('{n}', n), 'danger').then(ok => { if (ok) bulk.submit(); });
+    });
+    sync();
+  }
+
+  // Huruf besar / kecil automatik semasa menaip (data-case="upper" | "lower")
+  $$('input[data-case]').forEach(inp => {
+    const upper = inp.dataset.case === 'upper';
+    const conv = v => upper ? v.toLocaleUpperCase('ms-MY') : v.toLocaleLowerCase('ms-MY');
+    let composing = false;
+    const apply = () => {
+      if (composing) return;
+      const v = conv(inp.value);
+      if (v === inp.value) return;
+      let s = null, en = null;
+      try { s = inp.selectionStart; en = inp.selectionEnd; } catch (_) { /* type=email tiada pemilihan */ }
+      inp.value = v;
+      if (s !== null) { try { inp.setSelectionRange(s, en); } catch (_) {} }
+    };
+    inp.addEventListener('compositionstart', () => { composing = true; });
+    inp.addEventListener('compositionend', () => { composing = false; apply(); });
+    inp.addEventListener('input', apply);
+    inp.addEventListener('blur', () => { inp.value = inp.value.trim().replace(/\s{2,}/g, ' '); });
+    apply();
+  });
 
   // Cetak
   $$('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));

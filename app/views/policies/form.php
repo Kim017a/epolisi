@@ -7,7 +7,7 @@ $step = function (int $n, string $title, string $sub, string $icon) {
     return '<div class="pf-step"><span class="pf-step-no">' . $n . '</span><div class="flex-grow-1"><h3>' . te($title) . '</h3><small>' . te($sub) . '</small></div><i class="fa-solid ' . $icon . ' pf-step-ic"></i></div>';
 };
 ?>
-<a class="small d-inline-block mb-3" href="<?= e($back) ?>"><i class="fa-solid fa-arrow-left me-1"></i><?= te('Kembali') ?></a>
+<a class="btn-back mb-3" href="<?= e($back) ?>"><span class="btn-back-ic"><i class="fa-solid fa-arrow-left"></i></span><?= te('Kembali') ?></a>
 <?php if ($errors): ?><div class="alert alert-danger"><i class="fa-solid fa-circle-xmark me-1"></i><?= te('Sila betulkan {n} ralat pada borang di bawah.', ['n' => count($errors)]) ?></div><?php endif; ?>
 
 <form class="pf" method="post" enctype="multipart/form-data" action="<?= e(url('admin/policy/form', $policy ? ['id' => $policy['id']] : [])) ?>" novalidate data-validate>
@@ -26,7 +26,7 @@ $step = function (int $n, string $title, string $sub, string $icon) {
           </div>
           <div class="col-md-6">
             <label class="form-label" for="ref_no"><?= te('No. rujukan') ?> <span class="text-danger">*</span></label>
-            <input class="form-control text-uppercase<?= $inv('ref_no') ?>" id="ref_no" name="ref_no" value="<?= e($data['ref_no']) ?>" required pattern="[A-Za-z0-9/._\-]{3,40}" placeholder="EP/ICT/2026/010">
+            <input class="form-control<?= $inv('ref_no') ?>" data-case="upper" id="ref_no" name="ref_no" value="<?= e($data['ref_no']) ?>" required pattern="[A-Za-z0-9/._\-]{3,40}" placeholder="EP/ICT/2026/010">
             <?= $err('ref_no') ?><div class="invalid-feedback"><?= te('3–40 aksara: huruf, nombor, / . _ -') ?></div>
           </div>
           <div class="col-md-6">

@@ -197,7 +197,7 @@ function policies_show(): void
         (SELECT COUNT(*) FROM acknowledgements a WHERE a.policy_id = pv.policy_id AND a.policy_version = pv.version) AS acks
         FROM policy_versions pv LEFT JOIN users u ON u.id = pv.created_by WHERE pv.policy_id = ? ORDER BY pv.created_at DESC, pv.id DESC', [$id]);
     $assignments = rows('SELECT pa.*, d.name AS dept_name, u.name AS by_name,
-        (SELECT COUNT(*) FROM users x WHERE x.role = \'staff\' AND x.status = \'active\' AND (pa.target_type = \'all\' OR x.department_id = pa.department_id)) AS staff_count
+        (SELECT COUNT(*) FROM users x WHERE x.role IN (\'staff\', \'intern\') AND x.status = \'active\' AND (pa.target_type = \'all\' OR x.department_id = pa.department_id)) AS staff_count
         FROM policy_assignments pa LEFT JOIN departments d ON d.id = pa.department_id LEFT JOIN users u ON u.id = pa.assigned_by
         WHERE pa.policy_id = ? ORDER BY pa.target_type, d.name', [$id]);
 

@@ -230,6 +230,7 @@ function badge(string $s): string
         'superadmin' => ['gold', 'Super Admin', 'fa-crown'],
         'admin'     => ['new', 'Admin', 'fa-user-shield'],
         'staff'     => ['mute', 'Staf', 'fa-user'],
+        'intern'    => ['intern', 'Intern', 'fa-user-graduate'],
     ];
     [$c, $l, $i] = $map[$s] ?? ['mute', ucfirst($s), 'fa-circle'];
     return '<span class="bdg bdg-' . $c . '"><i class="fa-solid ' . $i . '"></i>' . te($l) . '</span>';

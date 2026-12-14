@@ -27,7 +27,7 @@ $total = (int) $sum['total']; $doneN = (int) $sum['done'];
       <?php endif; ?>
       <div class="input-icon input-icon-sm"><i class="fa-solid fa-magnifying-glass"></i><input class="form-control form-control-sm" name="q" value="<?= e($f['q']) ?>" placeholder="<?= te('Nama / no. staf') ?>"></div>
       <button class="btn btn-sm btn-outline-navy"><?= te('Tapis') ?></button>
-      <?php if ($fq): ?><a class="btn btn-sm btn-link" href="<?= e(url('admin/records', $view === 'history' ? ['view' => 'history'] : [])) ?>"><?= te('Set semula') ?></a><?php endif; ?>
+      <?php if ($fq): ?><a class="btn-reset btn-reset-sm" title="<?= te('Kosongkan semua penapis') ?>" href="<?= e(url('admin/records', $view === 'history' ? ['view' => 'history'] : [])) ?>"><i class="fa-solid fa-rotate-left"></i><?= te('Set semula') ?></a><?php endif; ?>
     </form>
     <div class="d-flex gap-2">
       <?php if ($view === 'status'): ?>

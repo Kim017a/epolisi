@@ -6,7 +6,7 @@ $statusActions = [
     'archived' => ['Arkibkan', 'fa-box-archive', 'btn-light', 'Arkibkan polisi ini?'],
 ];
 ?>
-<a class="small d-inline-block mb-3" href="<?= url('admin/policies') ?>"><i class="fa-solid fa-arrow-left me-1"></i><?= te('Senarai polisi') ?></a>
+<a class="btn-back mb-3" href="<?= url('admin/policies') ?>"><span class="btn-back-ic"><i class="fa-solid fa-arrow-left"></i></span><?= te('Senarai polisi') ?></a>
 
 <!-- Kepala polisi -->
 <div class="card-x mb-4 ps-head">

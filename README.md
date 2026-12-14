@@ -21,8 +21,9 @@ Tukar kata laluan lalai sebelum sistem digunakan secara sebenar. Jika MySQL anda
 ### Peranan & kawalan akses
 
 - **Super Admin**: **seorang sahaja** dalam sistem (dikuatkuasakan di borang, pelayan dan pangkalan data). Akses penuh. Hanya peranan ini boleh mencipta atau mengurus akaun Admin, dan menetapkan modul yang boleh diakses oleh setiap Admin (menu **Kawalan Akses Admin**, atau semasa Tambah/Edit pengguna).
-- **Admin**: hanya boleh melihat modul yang dibenarkan: Dashboard, Polisi, Kategori, Staf, Jabatan, Rekod, Laporan, Log Audit. Menu lain disembunyikan. Akses terus melalui URL disekat (403) dan direkodkan dalam Log Audit. Admin yang ada modul Staf hanya boleh mengurus akaun Staf.
+- **Admin**: hanya boleh melihat modul yang dibenarkan: Dashboard, Polisi, Kategori, Staf, Jabatan, Rekod, Laporan, Log Audit. Menu lain disembunyikan. Akses terus melalui URL disekat (403) dan direkodkan dalam Log Audit. Admin yang ada modul Staf hanya boleh mengurus akaun Staf dan Intern.
 - **Staf**: membaca polisi dan membuat pengakuan.
+- **Intern**: sama seperti Staf (portal staf, baca & akui polisi), dengan lencana Intern tersendiri. Intern mesti diletakkan dalam jabatan sebenar untuk menerima polisi jabatan itu. Admin yang ada modul Staf boleh mengurus akaun Staf dan Intern.
 
 ### Bahasa (Bahasa Melayu / English)
 

@@ -44,7 +44,7 @@ function admin_dashboard(): void
 
     view('admin/dashboard', [
         'title' => t('Dashboard Pentadbir'), 'subtitle' => t('Gambaran keseluruhan pematuhan polisi organisasi'),
-        'totalStaff' => (int) val("SELECT COUNT(*) FROM users WHERE role = 'staff' AND status = 'active'"),
+        'totalStaff' => (int) val("SELECT COUNT(*) FROM users WHERE role IN ('staff','intern') AND status = 'active'"),
         'stats' => $stats, 'policyCounts' => $policyCounts, 'progress' => $progress, 'recent' => $recent,
         'pendingList' => $pendingList, 'staffTable' => $staffTable, 'depts' => $depts, 'charts' => $charts,
     ]);

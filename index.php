@@ -42,7 +42,7 @@ if ($access === 'public') {
     }
     $allowed = match ($access) {
         'any'   => true,
-        'staff' => $u['role'] === 'staff',
+        'staff' => is_staff_role($u['role']),
         'super' => is_super($u),
         'admin' => is_admin($u),
         default => false,

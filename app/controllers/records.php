@@ -101,7 +101,7 @@ function report_data(): array
         'stats' => overall_stats(), 'policies' => policy_progress(), 'depts' => dept_progress(), 'trend' => $trend,
         'inPeriod' => (int) val('SELECT COUNT(*) FROM acknowledgements WHERE acknowledged_at BETWEEN ? AND ?', [$from . ' 00:00:00', $to . ' 23:59:59']),
         'overdue' => (int) val('SELECT COUNT(*)' . ASSIGN_BASE . ' WHERE a.id IS NULL AND v.due_date < CURDATE()'),
-        'staffCount' => (int) val("SELECT COUNT(*) FROM users WHERE role = 'staff' AND status = 'active'"),
+        'staffCount' => (int) val("SELECT COUNT(*) FROM users WHERE role IN ('staff','intern') AND status = 'active'"),
     ];
 }
 

@@ -9,7 +9,7 @@
 </head>
 <body class="print-body">
 <div class="print-bar no-print">
-  <a class="btn btn-light btn-sm" href="<?= url('admin/reports') ?>"><i class="fa-solid fa-arrow-left me-1"></i><?= te('Kembali') ?></a>
+  <a class="btn-back" href="<?= url('admin/reports') ?>"><span class="btn-back-ic"><i class="fa-solid fa-arrow-left"></i></span><?= te('Kembali') ?></a>
   <span class="small"><?= t('Pilih <b>“Save as PDF”</b> dalam dialog cetak untuk menyimpan laporan sebagai PDF.') ?></span>
   <button class="btn btn-navy btn-sm" type="button" data-print><i class="fa-solid fa-print me-1"></i><?= te('Cetak / Simpan PDF') ?></button>
 </div>

@@ -88,7 +88,15 @@ const ROUTE_PERMISSIONS = [
     'admin/logs'       => 'logs',
 ];
 
-const ROLE_LABELS = ['superadmin' => 'Super Admin', 'admin' => 'Admin (Pentadbir)', 'staff' => 'Staf'];
+const ROLE_LABELS = ['superadmin' => 'Super Admin', 'admin' => 'Admin (Pentadbir)', 'staff' => 'Staf', 'intern' => 'Intern'];
+
+/** Peranan yang menggunakan portal staf (baca & akui polisi). */
+const STAFF_ROLES = ['staff', 'intern'];
+
+function is_staff_role(?string $role): bool
+{
+    return in_array($role, STAFF_ROLES, true);
+}
 
 function is_admin(?array $u = null): bool
 {
@@ -144,7 +152,7 @@ function save_permissions(int $uid, array $perms): array
 function home_route(?array $u): string
 {
     if (!$u) return 'login';
-    if ($u['role'] === 'staff') return 'staff/dashboard';
+    if (is_staff_role($u['role'])) return 'staff/dashboard';
     if ($u['role'] === 'superadmin') return 'admin/dashboard';
     foreach (ROUTE_PERMISSIONS as $prefix => $perm) {
         if (can($perm, $u)) {

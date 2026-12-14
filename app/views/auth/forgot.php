@@ -1,4 +1,4 @@
-<a class="small d-inline-block mb-3" href="<?= url('login') ?>"><i class="fa-solid fa-arrow-left me-1"></i><?= te('Kembali ke log masuk') ?></a>
+<a class="btn-back mb-3" href="<?= url('login') ?>"><span class="btn-back-ic"><i class="fa-solid fa-arrow-left"></i></span><?= te('Kembali ke log masuk') ?></a>
 <h1 class="h4 text-navy mb-1"><?= te('Lupa Kata Laluan') ?></h1>
 <p class="text-muted small mb-4"><?= te('Masukkan No. Staf atau e-mel anda. Permintaan akan dihantar kepada pentadbir sistem untuk menjana kata laluan sementara selepas identiti anda disahkan.') ?></p>
 

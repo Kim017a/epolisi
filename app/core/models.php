@@ -79,7 +79,7 @@ function departments_all(bool $activeOnly = false): array
 /** Jabatan aktif berserta bilangan staf aktif (untuk pemilih capaian polisi). */
 function departments_with_staff(): array
 {
-    return rows("SELECT d.id, d.code, d.name, (SELECT COUNT(*) FROM users u WHERE u.department_id = d.id AND u.role = 'staff' AND u.status = 'active') AS staff
+    return rows("SELECT d.id, d.code, d.name, (SELECT COUNT(*) FROM users u WHERE u.department_id = d.id AND u.role IN ('staff','intern') AND u.status = 'active') AS staff
         FROM departments d WHERE d.status = 'active' ORDER BY d.name");
 }
 

@@ -13,36 +13,50 @@
       <div class="input-icon input-icon-sm"><i class="fa-solid fa-magnifying-glass"></i><input class="form-control form-control-sm" name="q" value="<?= e($q) ?>" placeholder="<?= te('Nama / no. staf / e-mel') ?>"></div>
       <select class="form-select form-select-sm w-auto" name="dept" data-autosubmit><?= options($depts, $dept, 'id', 'name', t('Semua jabatan')) ?></select>
       <select class="form-select form-select-sm w-auto" name="role" data-autosubmit>
-        <option value=""><?= te('Semua peranan') ?></option><option value="superadmin" <?= $role === 'superadmin' ? 'selected' : '' ?>><?= te('Super Admin') ?></option><option value="staff" <?= $role === 'staff' ? 'selected' : '' ?>><?= te('Staf') ?></option><option value="admin" <?= $role === 'admin' ? 'selected' : '' ?>><?= te('Admin') ?></option>
+        <option value=""><?= te('Semua peranan') ?></option><option value="superadmin" <?= $role === 'superadmin' ? 'selected' : '' ?>><?= te('Super Admin') ?></option><option value="staff" <?= $role === 'staff' ? 'selected' : '' ?>><?= te('Staf') ?></option><option value="intern" <?= $role === 'intern' ? 'selected' : '' ?>><?= te('Intern') ?></option><option value="admin" <?= $role === 'admin' ? 'selected' : '' ?>><?= te('Admin') ?></option>
       </select>
       <select class="form-select form-select-sm w-auto" name="status" data-autosubmit>
         <option value=""><?= te('Semua status') ?></option>
         <?php foreach (['active' => 'Aktif', 'inactive' => 'Tidak aktif', 'locked' => 'Dikunci'] as $k => $l): ?><option value="<?= $k ?>" <?= $status === $k ? 'selected' : '' ?>><?= te($l) ?></option><?php endforeach; ?>
       </select>
-      <button class="btn btn-sm btn-outline-navy"><?= te('Tapis') ?></button>
-      <?php if ($q || $dept || $role || $status): ?><a class="btn btn-sm btn-link" href="<?= url('admin/staff') ?>"><?= te('Set semula') ?></a><?php endif; ?>
+      <button class="btn btn-sm btn-outline-navy"><i class="fa-solid fa-filter me-1"></i><?= te('Tapis') ?></button>
+      <?php if ($q || $dept || $role || $status): ?><a class="btn-reset btn-reset-sm" href="<?= url('admin/staff') ?>" title="<?= te('Kosongkan semua penapis') ?>"><i class="fa-solid fa-rotate-left"></i><?= te('Set semula') ?></a><?php endif; ?>
     </form>
     <a class="btn btn-navy" href="<?= url('admin/staff/form') ?>"><i class="fa-solid fa-user-plus me-1"></i><?= $super ? te('Tambah Pengguna') : te('Tambah Staf') ?></a>
   </div>
+  <form method="post" action="<?= url('admin/staff/delete') ?>" data-bulk
+        data-bulk-msg="<?= te('Padam {n} pengguna terpilih? Pengguna yang mempunyai rekod pengakuan atau log audit tidak akan dipadam tetapi dinyahaktifkan untuk menjaga jejak audit.') ?>"
+        data-bulk-label="<?= te('pengguna dipilih') ?>">
+  <?= csrf_field() ?>
+  <div class="bulk-bar" data-bulk-bar hidden role="region" aria-live="polite">
+    <span class="bulk-num" data-bulk-num>0</span>
+    <span class="bulk-text"><b data-bulk-count></b><small><?= te('Tindakan untuk pengguna terpilih') ?></small></span>
+    <span class="bulk-sep"></span>
+    <button type="button" class="bulk-btn bulk-clear" data-bulk-clear><i class="fa-solid fa-xmark"></i><?= te('Batal pilihan') ?></button>
+    <button type="button" class="bulk-btn bulk-del" data-bulk-delete><i class="fa-solid fa-trash-can"></i><?= te('Padam Terpilih') ?></button>
+  </div>
   <div class="table-responsive">
     <table class="table tbl align-middle">
-      <thead><tr><th><?= te('No. Staf') ?></th><th><?= te('Nama') ?></th><th><?= te('Jabatan') ?></th><th><?= te('Peranan') ?></th><th><?= te('Status') ?></th><th style="min-width:150px"><?= te('Pengakuan') ?></th><th><?= te('Log Masuk Terakhir') ?></th><th class="text-end"></th></tr></thead>
+      <thead><tr><th class="bulk-col"><input class="form-check-input" type="checkbox" data-bulk-all title="<?= te('Pilih semua') ?>" aria-label="<?= te('Pilih semua') ?>"></th><th><?= te('No. Staf') ?></th><th><?= te('Nama') ?></th><th><?= te('Jabatan') ?></th><th><?= te('Peranan') ?></th><th><?= te('Status') ?></th><th style="min-width:150px"><?= te('Pengakuan') ?></th><th><?= te('Log Masuk Terakhir') ?></th><th class="text-end"></th></tr></thead>
       <tbody>
-      <?php foreach ($pg['rows'] as $u): $locked = $u['locked_until'] && strtotime($u['locked_until']) > time(); ?>
+      <?php foreach ($pg['rows'] as $u): $locked = $u['locked_until'] && strtotime($u['locked_until']) > time();
+            $selectable = (int) $u['id'] !== (int) current_user()['id'] && $u['role'] !== 'superadmin' && ($super || is_staff_role($u['role'])); ?>
         <tr>
+          <td class="bulk-col"><?php if ($selectable): ?><input class="form-check-input bulk-box" type="checkbox" name="ids[]" value="<?= (int) $u['id'] ?>" aria-label="<?= te('Pilih') ?> <?= e($u['staff_no']) ?>"><?php endif; ?></td>
           <td><code><?= e($u['staff_no']) ?></code></td>
           <td><b class="text-navy"><?= e($u['name']) ?></b><div class="small text-muted"><?= e($u['email']) ?></div></td>
           <td><?= e($u['dept_name'] ?? '—') ?><div class="small text-muted"><?= e($u['position'] ?? '') ?></div></td>
           <td><?= badge($u['role']) ?></td>
           <td><?= badge($u['status']) ?><?= $locked ? ' <span class="bdg bdg-bad"><i class="fa-solid fa-lock"></i>' . te('Dikunci') . '</span>' : '' ?></td>
-          <td><?php if ($u['role'] === 'staff' && $u['total']): ?><?= progress_bar(pct($u['done'], $u['total'])) ?><small class="text-muted"><?= (int) $u['done'] ?>/<?= (int) $u['total'] ?></small><?php else: ?><small class="text-muted">—</small><?php endif; ?></td>
+          <td><?php if (is_staff_role($u['role']) && $u['total']): ?><?= progress_bar(pct($u['done'], $u['total'])) ?><small class="text-muted"><?= (int) $u['done'] ?>/<?= (int) $u['total'] ?></small><?php else: ?><small class="text-muted">—</small><?php endif; ?></td>
           <td class="small"><?= fdt($u['last_login']) ?></td>
-          <td class="text-end"><?php if ($super || $u['role'] === 'staff'): ?><a class="btn btn-sm btn-light" href="<?= e(url('admin/staff/form', ['id' => $u['id']])) ?>"><i class="fa-solid fa-pen me-1"></i><?= te('Urus') ?></a><?php else: ?><span class="text-muted small" title="<?= te('Hanya Super Admin boleh mengurus akaun pentadbir') ?>"><i class="fa-solid fa-lock"></i></span><?php endif; ?></td>
+          <td class="text-end"><?php if ($super || is_staff_role($u['role'])): ?><a class="btn btn-sm btn-light" href="<?= e(url('admin/staff/form', ['id' => $u['id']])) ?>"><i class="fa-solid fa-pen me-1"></i><?= te('Urus') ?></a><?php else: ?><span class="text-muted small" title="<?= te('Hanya Super Admin boleh mengurus akaun pentadbir') ?>"><i class="fa-solid fa-lock"></i></span><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$pg['rows']): ?><tr><td colspan="8"><div class="empty"><i class="fa-solid fa-users-slash"></i><p><?= te('Tiada pengguna ditemui.') ?></p></div></td></tr><?php endif; ?>
+      <?php if (!$pg['rows']): ?><tr><td colspan="9"><div class="empty"><i class="fa-solid fa-users-slash"></i><p><?= te('Tiada pengguna ditemui.') ?></p></div></td></tr><?php endif; ?>
       </tbody>
     </table>
   </div>
+  </form>
   <?= pager($pg) ?>
 </div>

@@ -15,7 +15,7 @@ $cls = fn($a) => match (true) {
     <div><label class="form-label small mb-1" for="to"><?= te('Hingga') ?></label><input class="form-control form-control-sm" type="date" id="to" name="to" value="<?= e($f['to']) ?>"></div>
     <div><label class="form-label small mb-1" for="q"><?= te('Carian') ?></label><input class="form-control form-control-sm" id="q" name="q" value="<?= e($f['q']) ?>" placeholder="<?= te('Pengguna, keterangan, IP') ?>"></div>
     <button class="btn btn-sm btn-outline-navy"><?= te('Tapis') ?></button>
-    <?php if (array_filter($f)): ?><a class="btn btn-sm btn-link" href="<?= url('admin/logs') ?>"><?= te('Set semula') ?></a><?php endif; ?>
+    <?php if (array_filter($f)): ?><a class="btn-reset btn-reset-sm" href="<?= url('admin/logs') ?>" title="<?= te('Kosongkan semua penapis') ?>"><i class="fa-solid fa-rotate-left"></i><?= te('Set semula') ?></a><?php endif; ?>
   </form>
   <div class="alert alert-light border small py-2"><i class="fa-solid fa-lock me-1"></i><?= te('Log audit dilindungi oleh TRIGGER pangkalan data — tidak boleh diubah atau dipadam oleh sesiapa melalui aplikasi.') ?></div>
   <div class="table-responsive">

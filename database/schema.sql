@@ -33,7 +33,7 @@ CREATE TABLE users (
     phone                 VARCHAR(30)  NULL,
     position              VARCHAR(100) NULL,
     password_hash         VARCHAR(255) NOT NULL,
-    role                  ENUM('superadmin','admin','staff') NOT NULL DEFAULT 'staff',
+    role                  ENUM('superadmin','admin','staff','intern') NOT NULL DEFAULT 'staff',
     department_id         INT UNSIGNED NULL,
     status                ENUM('active','inactive') NOT NULL DEFAULT 'active',
     locale                VARCHAR(5) NULL,                 -- bahasa pilihan: ms / en
@@ -192,6 +192,6 @@ CREATE TRIGGER trg_log_no_delete BEFORE DELETE ON activity_logs FOR EACH ROW
 CREATE VIEW v_assigned AS
     SELECT pa.policy_id, u.id AS user_id, MIN(pa.due_date) AS due_date, MIN(pa.assigned_at) AS assigned_at
     FROM policy_assignments pa
-    JOIN users u ON u.role = 'staff' AND u.status = 'active'
+    JOIN users u ON u.role IN ('staff','intern') AND u.status = 'active'
         AND (pa.target_type = 'all' OR pa.department_id = u.department_id)
     GROUP BY pa.policy_id, u.id;

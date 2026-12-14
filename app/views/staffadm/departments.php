@@ -6,7 +6,7 @@
         <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $data['id'] ?>">
         <div class="mb-3">
           <label class="form-label" for="code"><?= te('Kod jabatan') ?> <span class="text-danger">*</span></label>
-          <input class="form-control text-uppercase <?= isset($errors['code']) ? 'is-invalid' : '' ?>" id="code" name="code" value="<?= e($data['code']) ?>" required pattern="[A-Za-z0-9]{2,20}" placeholder="<?= te('cth: ICT') ?>">
+          <input class="form-control <?= isset($errors['code']) ? 'is-invalid' : '' ?>" data-case="upper" id="code" name="code" value="<?= e($data['code']) ?>" required pattern="[A-Za-z0-9]{2,20}" placeholder="<?= te('cth: ICT') ?>">
           <div class="invalid-feedback"><?= e($errors['code'] ?? t('2–20 aksara huruf/nombor.')) ?></div>
         </div>
         <div class="mb-3">

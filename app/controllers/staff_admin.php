@@ -7,7 +7,7 @@ function staffadm_index(): void
 {
     $q = input('q');
     $dept = input_int('dept');
-    $role = in_array($_GET['role'] ?? '', ['superadmin', 'admin', 'staff'], true) ? $_GET['role'] : '';
+    $role = in_array($_GET['role'] ?? '', ['superadmin', 'admin', 'staff', 'intern'], true) ? $_GET['role'] : '';
     $status = in_array($_GET['status'] ?? '', ['active', 'inactive', 'locked'], true) ? $_GET['status'] : '';
     $where = [];
     $params = [];
@@ -23,7 +23,7 @@ function staffadm_index(): void
     view('staffadm/index', [
         'title' => t('Pengurusan Staf'), 'subtitle' => t('Akaun pengguna, peranan dan status'),
         'pg' => paginate($sql, $params, 15), 'q' => $q, 'dept' => $dept, 'role' => $role, 'status' => $status, 'depts' => departments_all(),
-        'counts' => row("SELECT SUM(role='staff' AND status='active') AS staff, SUM(role IN ('admin','superadmin') AND status='active') AS admin, SUM(status='inactive') AS inactive, SUM(locked_until > NOW()) AS locked FROM users"),
+        'counts' => row("SELECT SUM(role IN ('staff','intern') AND status='active') AS staff, SUM(role IN ('admin','superadmin') AND status='active') AS admin, SUM(status='inactive') AS inactive, SUM(locked_until > NOW()) AS locked FROM users"),
     ]);
 }
 
@@ -34,7 +34,7 @@ function staffadm_form(): void
     if ($id && !$user) abort(404);
     $me = current_user();
     $super = is_super($me);
-    if ($user && $user['role'] !== 'staff' && !$super) {
+    if ($user && !is_staff_role($user['role']) && !$super) {
         log_activity('ACCESS_DENIED', 'security', "Admin cuba mengurus akaun {$user['role']} {$user['staff_no']}");
         abort(403, t('Hanya Super Admin boleh mengurus akaun Admin dan Super Admin.'));
     }
@@ -44,7 +44,7 @@ function staffadm_form(): void
 
     if (is_post()) {
         $data = [
-            'staff_no' => strtoupper(input('staff_no')), 'name' => input('name'), 'email' => strtolower(input('email')),
+            'staff_no' => strtoupper(input('staff_no')), 'name' => mb_strtoupper(input('name'), 'UTF-8'), 'email' => strtolower(input('email')),
             'phone' => input('phone'), 'position' => input('position'), 'department_id' => input_int('department_id'),
             'role' => input('role'), 'status' => input('status'),
         ];
@@ -58,9 +58,9 @@ function staffadm_form(): void
         if ($data['phone'] !== '' && !preg_match('/^[0-9+\-\s()]{6,20}$/', $data['phone'])) $errors['phone'] = t('Format telefon tidak sah.');
         if (mb_strlen($data['position']) > 100) $errors['position'] = t('Jawatan maksimum 100 aksara.');
         if ($data['department_id'] && !val('SELECT id FROM departments WHERE id = ?', [$data['department_id']])) $errors['department_id'] = t('Jabatan tidak sah.');
-        if ($data['role'] === 'staff' && !$data['department_id']) $errors['department_id'] = t('Staf mesti mempunyai jabatan untuk agihan polisi.');
+        if (is_staff_role($data['role']) && !$data['department_id']) $errors['department_id'] = t('Staf mesti mempunyai jabatan untuk agihan polisi.');
         // Admin biasa hanya boleh mencipta / mengurus akaun Staf
-        if (!in_array($data['role'], $super ? ['superadmin', 'admin', 'staff'] : ['staff'], true)) $errors['role'] = t('Peranan tidak sah atau anda tiada kebenaran menetapkan peranan ini.');
+        if (!in_array($data['role'], $super ? ['superadmin', 'admin', 'staff', 'intern'] : STAFF_ROLES, true)) $errors['role'] = t('Peranan tidak sah atau anda tiada kebenaran menetapkan peranan ini.');
         // Sistem hanya membenarkan SEORANG Super Admin
         if (!isset($errors['role']) && $data['role'] === 'superadmin'
             && val("SELECT id FROM users WHERE role = 'superadmin' AND id <> ?", [$id ?: 0])) {
@@ -116,7 +116,7 @@ function staffadm_form(): void
         'user' => $user, 'data' => $data, 'errors' => $errors, 'depts' => departments_all(), 'summary' => $summary, 'acks' => $acks, 'isSelf' => $user && (int) $user['id'] === (int) $me['id'],
         'super' => $super, 'perms' => $perms,
         // Pilihan "Super Admin" hanya dipaparkan pada akaun Super Admin sedia ada (atau jika belum wujud langsung)
-        'roles' => !$super ? ['staff' => ROLE_LABELS['staff']]
+        'roles' => !$super ? array_intersect_key(ROLE_LABELS, array_flip(STAFF_ROLES))
             : (($user && $user['role'] === 'superadmin') || !val("SELECT id FROM users WHERE role = 'superadmin'")
                 ? ROLE_LABELS : array_diff_key(ROLE_LABELS, ['superadmin' => 1])),
     ]);
@@ -125,7 +125,7 @@ function staffadm_form(): void
 /** Admin biasa tidak boleh mengubah akaun Admin / Super Admin. */
 function guard_target(array $u): void
 {
-    if ($u['role'] !== 'staff' && !is_super()) {
+    if (!is_staff_role($u['role']) && !is_super()) {
         log_activity('ACCESS_DENIED', 'security', "Admin cuba mengubah akaun {$u['role']} {$u['staff_no']}");
         abort(403, t('Hanya Super Admin boleh mengurus akaun Admin dan Super Admin.'));
     }
@@ -238,4 +238,46 @@ function access_index(): void
         'admins' => $admins, 'map' => $map,
         'supers' => rows("SELECT id, staff_no, name, status FROM users WHERE role = 'superadmin' ORDER BY name"),
     ]);
+}
+
+/** Padam pengguna terpilih secara pukal. Pengguna yang mempunyai rekod pengakuan / log audit
+ *  tidak boleh dipadam (jejak audit) — mereka dinyahaktifkan sebaliknya. */
+function staffadm_bulk_delete(): void
+{
+    $ids = is_array($_POST['ids'] ?? null) ? $_POST['ids'] : [];
+    $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids)))), 0, 200);
+    if (!$ids) { flash('danger', t('Sila pilih sekurang-kurangnya seorang pengguna.')); redirect('admin/staff'); }
+
+    $me = (int) current_user()['id'];
+    $super = is_super();
+    $deleted = []; $deactivated = []; $skipped = 0;
+    db()->beginTransaction();
+    try {
+        foreach ($ids as $id) {
+            $u = row('SELECT id, staff_no, name, role, status FROM users WHERE id = ?', [$id]);
+            if (!$u || $id === $me || $u['role'] === 'superadmin' || (!is_staff_role($u['role']) && !$super)) { $skipped++; continue; }
+            $hasAudit = (int) val('SELECT COUNT(*) FROM acknowledgements WHERE user_id = ?', [$id])
+                      + (int) val('SELECT COUNT(*) FROM activity_logs WHERE user_id = ?', [$id]);
+            if ($hasAudit) {
+                if ($u['status'] === 'active') {
+                    q("UPDATE users SET status = 'inactive' WHERE id = ?", [$id]);
+                    log_activity('DEACTIVATE_USER', 'staff', "{$u['staff_no']} → inactive (padam pukal: ada rekod audit)");
+                }
+                $deactivated[] = $u['staff_no'];
+            } else {
+                q('DELETE FROM users WHERE id = ?', [$id]);
+                log_activity('DELETE_USER', 'staff', "Padam akaun {$u['staff_no']} ({$u['name']})");
+                $deleted[] = $u['staff_no'];
+            }
+        }
+        db()->commit();
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        throw $e;
+    }
+
+    if ($deleted) flash('success', t('{n} pengguna berjaya dipadam.', ['n' => count($deleted)]));
+    if ($deactivated) flash('warning', t('{n} pengguna mempunyai rekod pengakuan atau log audit dan tidak boleh dipadam — akaun mereka dinyahaktifkan: {list}', ['n' => count($deactivated), 'list' => implode(', ', $deactivated)]));
+    if ($skipped) flash('info', t('{n} pengguna dilangkau (akaun sendiri, Super Admin atau di luar kebenaran anda).', ['n' => $skipped]));
+    redirect('admin/staff');
 }
