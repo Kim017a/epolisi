@@ -5,7 +5,7 @@
 <title><?= e($title ?? t('Laporan')) ?> · ePolisi</title>
 <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
 </head>
 <body class="print-body">
 <div class="print-bar no-print">
@@ -14,6 +14,6 @@
   <button class="btn btn-navy btn-sm" type="button" data-print><i class="fa-solid fa-print me-1"></i><?= te('Cetak / Simpan PDF') ?></button>
 </div>
 <div class="print-page"><?= $content ?></div>
-<script src="assets/js/app.js"></script>
+<script src="<?= asset('assets/js/app.js') ?>"></script>
 </body>
 </html>

@@ -344,3 +344,104 @@ code { color: var(--navy-2); background: #F1F5F9; padding: 1px 6px; border-radiu
 .lang-menu .lm-item.active .lm-code { background: #0B2D5B; color: #fff; }
 .lang-menu .lm-item.active .lm-text b { color: #0B2D5B; }
 .lang-menu .lm-item.active .lm-check { opacity: 1; transform: none; }
+
+/* Capaian jabatan (borang polisi) */
+.vis-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dept-pick-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: opacity .15s; }
+.dept-pick-wrap.is-invalid { border-color: #dc3545; box-shadow: 0 0 0 3px rgba(220,53,69,.12); }
+.dept-pick-wrap.disabled { opacity: .45; pointer-events: none; }
+.dept-pick-wrap .dept-pick-head { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+.dept-pick-wrap .dept-pick { border: 0; border-radius: 0; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); max-height: 240px; overflow: auto; }
+.vis-chip { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px; background: #EEF3FA; color: var(--navy); font-size: 12.5px; font-weight: 600; }
+@media (max-width: 576px) { .vis-opts { grid-template-columns: 1fr; } }
+
+/* Borang polisi: bahagian bernombor + panel kanan melekit */
+.pf-card { padding: 22px 24px 24px; }
+.pf-step { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.pf-step h3 { font-size: 15.5px; margin: 0; color: var(--navy); font-weight: 700; }
+.pf-step small { display: block; color: #64748B; font-size: 12.5px; margin-top: 1px; }
+.pf-step-no { flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 0 0 4px #E8EEF7; }
+.pf-step-ic { font-size: 20px; color: #C3CFDF; }
+.pf-current { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 10px; background: #F7F9FC; }
+.pf-current > i { font-size: 22px; color: #DC2626; }
+.pf-current b { display: block; font-size: 13.5px; color: var(--navy); word-break: break-all; }
+.pf-current small { color: #64748B; font-size: 12px; }
+.pf-side { position: sticky; top: 88px; }
+.pf-switch { margin-top: 6px; padding: 12px 12px; border-radius: 10px; background: #F7F9FC; border: 1px solid var(--line); }
+.pf-check { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; }
+.pf-check li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #64748B; padding: 8px 12px; border-radius: 10px; background: #F7F9FC; transition: .15s; }
+.pf-check li i { color: #CBD5E1; font-size: 16px; transition: .15s; }
+.pf-check li.ok { color: var(--navy); background: #F0FBF5; font-weight: 600; }
+.pf-check li.ok i { color: var(--green); }
+.pf .form-control::placeholder { color: #A0AEC0; }
+@media (max-width: 1199px) { .pf-side { position: static; } }
+
+/* Pengurusan polisi: senarai */
+.pl-tile { text-decoration: none; transition: .15s; }
+.pl-tile.on { border-color: var(--navy-2); box-shadow: 0 0 0 3px #E2EAF5, var(--shadow); }
+.pl-toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); background: #FBFCFE; }
+.pl-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 520px; }
+.pl-filter .input-icon { min-width: 220px; max-width: 380px; }
+.pl-filter .form-select { width: auto; min-width: 180px; }
+.pl-table td:first-child { min-width: 280px; }
+.pl-table thead th:first-child { padding-left: 20px; } .pl-table td:first-child { padding-left: 20px; }
+.pl-table thead th:last-child, .pl-table td:last-child { padding-right: 20px; }
+.pl-title { display: block; font-weight: 700; color: var(--navy); font-size: 14px; line-height: 1.35; }
+.pl-title:hover { color: var(--blue); }
+.pl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 12px; color: #64748B; }
+.pl-meta i { margin-right: 4px; color: #A0AEC0; }
+.pl-meta .pl-nodl { color: #C0392B; opacity: .55; text-decoration: line-through; }
+.vis-chip-warn { background: #FFF4E5; color: #A75F00; }
+.vis-chip-more { background: #E2E8F0; color: #475569; cursor: help; }
+.disabled-look { opacity: .45; cursor: not-allowed; }
+
+/* Pengurusan polisi: butiran */
+.ps-head-main { flex: 1 1 380px; min-width: 0; }
+.ps-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.ps-actions form { margin: 0; }
+.ps-access-form { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.ps-access-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .4px; }
+.ps-access .dept-pick-wrap .dept-pick { grid-template-columns: 1fr 1fr; }
+.ps-access .vis-opts .radio-card small { font-size: 11.5px; }
+@media (max-width: 576px) { .pl-filter .input-icon, .pl-filter .form-select { max-width: none; width: 100%; } }
+
+/* Pemilih jabatan gaya kad */
+.dept-panel { transition: opacity .15s; }
+.dept-panel.disabled { opacity: .45; pointer-events: none; }
+.dept-panel .perm-item b { font-size: .9rem; }
+.ps-access .dept-panel .perm-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.ps-access .dept-panel { padding: 12px; }
+
+/* Senarai polisi: lajur pengakuan & penjajaran */
+.pl-table td { vertical-align: middle; }
+.pl-ack { min-width: 160px; max-width: 220px; }
+.pl-ack-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; font-size: 12px; color: #64748B; }
+.pl-ack-top b { font-size: 13px; }
+.pl-ack-ok { color: var(--green); } .pl-ack-warn { color: #C77A0A; } .pl-ack-bad { color: var(--red); }
+.pl-table .bdg { white-space: nowrap; }
+.pl-table .vis-chip { white-space: nowrap; }
+
+/* Modal pengesahan */
+.cfm-modal .modal-dialog { max-width: 420px; }
+.cfm-modal .modal-content { border: 0; border-radius: 20px; padding: 30px 28px 24px; text-align: center; box-shadow: 0 24px 60px rgba(11,37,69,.28); position: relative; }
+.cfm-modal .cfm-x { position: absolute; top: 14px; right: 14px; font-size: 12px; opacity: .45; }
+.cfm-modal .cfm-icon { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; background: #E7EDF5; color: var(--navy-2); box-shadow: 0 0 0 8px rgba(231,237,245,.55); animation: cfm-pop .28s ease-out; }
+.cfm-modal .cfm-title { font-size: 19px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.cfm-modal .cfm-msg { color: #556070; font-size: 14px; line-height: 1.55; margin: 0 auto 22px; max-width: 330px; }
+.cfm-modal .cfm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cfm-modal .cfm-actions .btn { padding: 10px 14px; border-radius: 11px; font-weight: 600; }
+.cfm-modal .cfm-cancel { background: #F1F4F8; border-color: #F1F4F8; color: #475569; }
+.cfm-modal .cfm-cancel:hover { background: #E4E9F0; }
+.cfm-modal .cfm-ok { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+.cfm-modal .cfm-ok:hover, .cfm-modal .cfm-ok:focus { background: var(--navy); color: #fff; box-shadow: 0 0 0 3px rgba(19,49,92,.2); }
+.cfm-modal[data-tone="danger"] .cfm-icon { background: #FDE4E4; color: var(--red); box-shadow: 0 0 0 8px rgba(253,228,228,.55); }
+.cfm-modal[data-tone="danger"] .cfm-ok { background: var(--red); border-color: var(--red); }
+.cfm-modal[data-tone="danger"] .cfm-ok:hover { background: #B83434; box-shadow: 0 0 0 3px rgba(214,69,69,.22); }
+.cfm-modal[data-tone="warning"] .cfm-icon { background: #FDEBD3; color: var(--orange); box-shadow: 0 0 0 8px rgba(253,235,211,.55); }
+.cfm-modal[data-tone="warning"] .cfm-ok { background: var(--orange); border-color: var(--orange); }
+.cfm-modal[data-tone="warning"] .cfm-ok:hover { background: #C97405; box-shadow: 0 0 0 3px rgba(232,137,12,.22); }
+.cfm-modal[data-tone="success"] .cfm-icon { background: #DDF4E7; color: var(--green); box-shadow: 0 0 0 8px rgba(221,244,231,.55); }
+.cfm-modal[data-tone="success"] .cfm-ok { background: var(--green); border-color: var(--green); }
+.cfm-modal[data-tone="success"] .cfm-ok:hover { background: #17824F; box-shadow: 0 0 0 3px rgba(30,158,97,.22); }
+.modal-backdrop.show { opacity: .45; }
+@keyframes cfm-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }

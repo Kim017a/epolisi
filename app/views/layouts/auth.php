@@ -6,7 +6,7 @@
 <title><?= e($title ?? 'ePolisi') ?> · ePolisi</title>
 <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
 <body class="auth-body">
@@ -43,6 +43,6 @@
     </div>
   </section>
 </div>
-<script src="assets/js/app.js"></script>
+<script src="<?= asset('assets/js/app.js') ?>"></script>
 </body>
 </html>

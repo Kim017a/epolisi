@@ -1,45 +1,106 @@
-<div class="card-x">
-  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-    <form class="d-flex gap-2 flex-wrap" method="get">
+<?php
+$all = array_sum($counts);
+$tiles = [
+    ''         => ['Semua Polisi', 'fa-layer-group', 'si-navy', $all],
+    'active'   => ['Aktif', 'fa-circle-check', 'si-green', $counts['active']],
+    'draft'    => ['Draf', 'fa-pen-ruler', 'si-orange', $counts['draft']],
+    'archived' => ['Arkib', 'fa-box-archive', 'si-grey', $counts['archived']],
+];
+$filtered = $q !== '' || $cat;
+?>
+<!-- Ringkasan status (klik untuk tapis) -->
+<div class="row g-3 mb-4">
+  <?php foreach ($tiles as $k => [$l, $ic, $cls, $n]): ?>
+    <div class="col-6 col-xl-3">
+      <a class="stat stat-link pl-tile<?= $status === $k ? ' on' : '' ?>" href="<?= e(url('admin/policies', array_filter(['status' => $k, 'q' => $q, 'cat' => $cat ?: '']))) ?>">
+        <span class="si <?= $cls ?>"><i class="fa-solid <?= $ic ?>"></i></span>
+        <div><small><?= te($l) ?></small><b><?= (int) $n ?></b></div>
+      </a>
+    </div>
+  <?php endforeach; ?>
+</div>
+
+<div class="card-x p-0 overflow-hidden">
+  <!-- Bar alat -->
+  <div class="pl-toolbar">
+    <form class="pl-filter" method="get">
       <input type="hidden" name="r" value="admin/policies">
-      <div class="input-icon input-icon-sm"><i class="fa-solid fa-magnifying-glass"></i><input class="form-control form-control-sm" name="q" value="<?= e($q) ?>" placeholder="<?= te('Cari tajuk / no. rujukan') ?>"></div>
-      <select class="form-select form-select-sm w-auto" name="cat" data-autosubmit><?= options($cats, $cat, 'id', 'name', t('Semua kategori')) ?></select>
-      <select class="form-select form-select-sm w-auto" name="status" data-autosubmit>
-        <option value=""><?= te('Semua status') ?></option>
-        <?php foreach (['active' => 'Aktif', 'draft' => 'Draf', 'archived' => 'Arkib'] as $k => $l): ?><option value="<?= $k ?>" <?= $status === $k ? 'selected' : '' ?>><?= te($l) ?></option><?php endforeach; ?>
-      </select>
-      <button class="btn btn-sm btn-outline-navy"><?= te('Tapis') ?></button>
-      <?php if ($q || $cat || $status): ?><a class="btn btn-sm btn-link" href="<?= url('admin/policies') ?>"><?= te('Set semula') ?></a><?php endif; ?>
+      <?php if ($status): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
+      <div class="input-icon flex-grow-1"><i class="fa-solid fa-magnifying-glass"></i><input class="form-control" name="q" value="<?= e($q) ?>" placeholder="<?= te('Cari tajuk / no. rujukan') ?>"></div>
+      <select class="form-select" name="cat" data-autosubmit><?= options($cats, $cat, 'id', 'name', t('Semua kategori')) ?></select>
+      <button class="btn btn-outline-navy"><i class="fa-solid fa-filter me-1"></i><?= te('Tapis') ?></button>
+      <?php if ($filtered || $status): ?><a class="btn btn-link px-1" href="<?= url('admin/policies') ?>"><?= te('Set semula') ?></a><?php endif; ?>
     </form>
     <a class="btn btn-navy" href="<?= url('admin/policy/form') ?>"><i class="fa-solid fa-plus me-1"></i><?= te('Tambah Polisi') ?></a>
   </div>
 
   <div class="table-responsive">
-    <table class="table tbl align-middle">
-      <thead><tr><th><?= te('No. Rujukan') ?></th><th><?= te('Tajuk Polisi') ?></th><th><?= te('Kategori') ?></th><th><?= te('Versi') ?></th><th><?= te('Berkuat Kuasa') ?></th><th><?= te('Status') ?></th><th style="min-width:150px"><?= te('Pengakuan') ?></th><th class="text-end"><?= te('Tindakan') ?></th></tr></thead>
+    <table class="table tbl align-middle pl-table">
+      <thead><tr>
+        <th><?= te('Polisi') ?></th>
+        <th><?= te('Capaian Jabatan') ?></th>
+        <th><?= te('Versi') ?></th>
+        <th><?= te('Status') ?></th>
+        <th style="min-width:170px"><?= te('Pengakuan') ?></th>
+        <th class="text-end"><?= te('Tindakan') ?></th>
+      </tr></thead>
       <tbody>
-      <?php foreach ($pg['rows'] as $p): ?>
+      <?php foreach ($pg['rows'] as $p):
+          $acc = $p['access'] ? explode('|', $p['access']) : [];
+          $show = url('admin/policy/show', ['id' => $p['id']]);
+      ?>
         <tr>
-          <td class="text-nowrap"><code><?= e($p['ref_no']) ?></code></td>
-          <td><a class="fw-semibold" href="<?= e(url('admin/policy/show', ['id' => $p['id']])) ?>"><?= e($p['title']) ?></a><div class="small text-muted"><?= te('{n} versi', ['n' => (int) $p['versions']]) ?> · <?= (int) $p['allow_download'] ? te('muat turun dibenarkan') : te('tanpa muat turun') ?></div></td>
-          <td><?= e($p['cat_name']) ?></td>
-          <td><span class="ver">v<?= e($p['version']) ?></span></td>
-          <td><?= fdate($p['effective_date']) ?></td>
+          <td>
+            <a class="pl-title" href="<?= e($show) ?>"><?= e($p['title']) ?></a>
+            <div class="pl-meta">
+              <code><?= e($p['ref_no']) ?></code>
+              <span><i class="fa-solid fa-tag"></i><?= e($p['cat_name']) ?></span>
+              <span><i class="fa-regular fa-calendar"></i><?= fdate($p['effective_date']) ?></span>
+              <?php if (!(int) $p['allow_download']): ?><span title="<?= te('tanpa muat turun') ?>"><i class="fa-solid fa-download pl-nodl"></i></span><?php endif; ?>
+            </div>
+          </td>
+          <td>
+            <?php if (!$acc): ?>
+              <span class="vis-chip vis-chip-warn"><i class="fa-solid fa-circle-exclamation me-1"></i><?= te('Belum diagihkan') ?></span>
+            <?php elseif (in_array('*', $acc, true)): ?>
+              <span class="vis-chip"><i class="fa-solid fa-users me-1"></i><?= te('Semua jabatan') ?></span>
+            <?php else: ?>
+              <div class="d-flex flex-wrap gap-1">
+                <?php foreach (array_slice($acc, 0, 2) as $dn): ?><span class="vis-chip"><?= e($dn) ?></span><?php endforeach; ?>
+                <?php if (count($acc) > 2): ?><span class="vis-chip vis-chip-more" title="<?= e(implode(', ', array_slice($acc, 2))) ?>">+<?= count($acc) - 2 ?></span><?php endif; ?>
+              </div>
+            <?php endif; ?>
+          </td>
+          <td><span class="ver">v<?= e($p['version']) ?></span><div class="small text-muted"><?= te('{n} versi', ['n' => (int) $p['versions']]) ?></div></td>
           <td><?= badge($p['status']) ?></td>
-          <td><?php if ($p['total']): ?><?= progress_bar(pct($p['done'], $p['total'])) ?><small class="text-muted"><?= te('{done}/{total} staf', ['done' => (int) $p['done'], 'total' => (int) $p['total']]) ?></small><?php else: ?><small class="text-muted"><?= te('Belum diagihkan') ?></small><?php endif; ?></td>
+          <td>
+            <?php if ($p['total']): $pp = pct($p['done'], $p['total']); $pcls = $pp >= 80 ? 'ok' : ($pp >= 50 ? 'warn' : 'bad'); ?>
+              <div class="pl-ack">
+                <div class="pl-ack-top"><span><?= te('{done}/{total} staf', ['done' => (int) $p['done'], 'total' => (int) $p['total']]) ?></span><b class="pl-ack-<?= $pcls ?>"><?= $pp ?>%</b></div>
+                <div class="pbar-track"><i class="pb-<?= $pcls ?>" style="width:<?= $pp ?>%"></i></div>
+              </div>
+            <?php else: ?><small class="text-muted">—</small><?php endif; ?>
+          </td>
           <td class="text-end text-nowrap">
-            <a class="btn btn-sm btn-light" href="<?= e(url('admin/policy/show', ['id' => $p['id']])) ?>" title="<?= te('Lihat & agih') ?>"><i class="fa-solid fa-eye"></i></a>
+            <a class="btn btn-sm btn-light" href="<?= e($show) ?>" title="<?= te('Lihat & agih') ?>"><i class="fa-solid fa-eye"></i></a>
             <a class="btn btn-sm btn-light" href="<?= e(url('admin/policy/form', ['id' => $p['id']])) ?>" title="<?= te('Edit') ?>"><i class="fa-solid fa-pen"></i></a>
-            <form class="d-inline" method="post" action="<?= url('admin/policy/delete') ?>" data-confirm="<?= te('Padam polisi {ref}? Tindakan ini tidak boleh dibatalkan.', ['ref' => $p['ref_no']]) ?>">
-              <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
-              <button class="btn btn-sm btn-light text-danger" title="<?= te('Padam') ?>"><i class="fa-solid fa-trash"></i></button>
-            </form>
+            <?php if ((int) $p['ack_count'] === 0): ?>
+              <form class="d-inline" method="post" action="<?= url('admin/policy/delete') ?>" data-confirm="<?= te('Padam polisi {ref}? Tindakan ini tidak boleh dibatalkan.', ['ref' => $p['ref_no']]) ?>">
+                <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+                <button class="btn btn-sm btn-light text-danger" title="<?= te('Padam') ?>"><i class="fa-solid fa-trash"></i></button>
+              </form>
+            <?php else: ?>
+              <span class="btn btn-sm btn-light disabled-look" title="<?= te('Tidak boleh dipadam kerana ada rekod pengakuan. Gunakan Arkib.') ?>"><i class="fa-solid fa-lock"></i></span>
+            <?php endif; ?>
           </td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$pg['rows']): ?><tr><td colspan="8"><div class="empty"><i class="fa-regular fa-folder-open"></i><p><?= te('Tiada polisi ditemui.') ?></p></div></td></tr><?php endif; ?>
+      <?php if (!$pg['rows']): ?>
+        <tr><td colspan="6"><div class="empty"><i class="fa-regular fa-folder-open"></i><p><?= te('Tiada polisi ditemui.') ?></p>
+          <?php if ($filtered || $status): ?><a class="btn btn-sm btn-light" href="<?= url('admin/policies') ?>"><?= te('Set semula') ?></a><?php endif; ?></div></td></tr>
+      <?php endif; ?>
       </tbody>
     </table>
   </div>
-  <?= pager($pg) ?>
+  <div class="px-3 pb-3"><?= pager($pg) ?></div>
 </div>

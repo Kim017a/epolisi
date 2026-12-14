@@ -8,7 +8,18 @@
   const EN = {
     'Tidak sepadan': 'Does not match',
     'Hanya fail PDF dibenarkan.': 'Only PDF files are allowed.',
-    'Saiz fail melebihi had {n} MB.': 'File size exceeds the {n} MB limit.'
+    'Saiz fail melebihi had {n} MB.': 'File size exceeds the {n} MB limit.',
+    '{n} / {t} jabatan dipilih': '{n} / {t} departments selected',
+    'Sila pilih sekurang-kurangnya satu jabatan.': 'Please select at least one department.',
+    'Batal': 'Cancel',
+    'Adakah anda pasti?': 'Are you sure?',
+    'Hantar peringatan?': 'Send reminder?',
+    'Sahkan tindakan': 'Confirm action',
+    'Ya, teruskan': 'Yes, continue',
+    'Ya, hantar': 'Yes, send',
+    'Ya, sahkan': 'Yes, confirm',
+    'Log keluar?': 'Log out?',
+    'Ya, log keluar': 'Yes, log out'
   };
   const L = (ms, vars) => {
     let s = (document.documentElement.lang === 'en' && EN[ms]) || ms;
@@ -41,8 +52,64 @@
   });
 
   // Dialog pengesahan
+  // Pengesahan tindakan: modal bertema (ganti window.confirm)
+  const TONES = {
+    danger:  { icon: 'fa-trash-can',            title: 'Adakah anda pasti?', ok: 'Ya, teruskan' },
+    warning: { icon: 'fa-bell',                 title: 'Hantar peringatan?', ok: 'Ya, hantar' },
+    success: { icon: 'fa-circle-check',         title: 'Sahkan tindakan',    ok: 'Ya, sahkan' },
+    primary: { icon: 'fa-circle-question',      title: 'Sahkan tindakan',    ok: 'Ya, teruskan' },
+    logout:  { icon: 'fa-right-from-bracket',   title: 'Log keluar?',        ok: 'Ya, log keluar', style: 'danger' }
+  };
+  const toneOf = (f, btn) => {
+    if (f.dataset.confirmTone && TONES[f.dataset.confirmTone]) return f.dataset.confirmTone;
+    const cls = (btn && btn.className) || '', act = decodeURIComponent(f.getAttribute('action') || '');
+    if (/danger/.test(cls) || /delete|unassign/.test(act)) return 'danger';
+    if (/warning/.test(cls) || /remind/.test(act)) return 'warning';
+    if (/success/.test(cls) || /acknowledge/.test(act)) return 'success';
+    return 'primary';
+  };
+  let cfmEl = null, cfmModal = null, cfmResolve = null;
+  const buildConfirm = () => {
+    cfmEl = document.createElement('div');
+    cfmEl.className = 'modal fade cfm-modal';
+    cfmEl.tabIndex = -1;
+    cfmEl.setAttribute('aria-hidden', 'true');
+    cfmEl.innerHTML =
+      '<div class="modal-dialog modal-dialog-centered"><div class="modal-content">' +
+        '<button type="button" class="btn-close cfm-x" data-bs-dismiss="modal" aria-label="' + L('Batal') + '"></button>' +
+        '<div class="cfm-icon"><i class="fa-solid"></i></div>' +
+        '<h5 class="cfm-title"></h5><p class="cfm-msg"></p>' +
+        '<div class="cfm-actions"><button type="button" class="btn btn-light cfm-cancel" data-bs-dismiss="modal">' + L('Batal') + '</button>' +
+        '<button type="button" class="btn cfm-ok"></button></div>' +
+      '</div></div>';
+    document.body.appendChild(cfmEl);
+    cfmModal = new bootstrap.Modal(cfmEl);
+    $('.cfm-ok', cfmEl).addEventListener('click', () => { const r = cfmResolve; cfmResolve = null; cfmModal.hide(); r && r(true); });
+    cfmEl.addEventListener('hidden.bs.modal', () => { const r = cfmResolve; cfmResolve = null; r && r(false); });
+    cfmEl.addEventListener('shown.bs.modal', () => $('.cfm-ok', cfmEl).focus());
+  };
+  const askConfirm = (msg, tone) => new Promise(resolve => {
+    if (!window.bootstrap) return resolve(window.confirm(msg));
+    if (!cfmEl) buildConfirm();
+    const t = TONES[tone] || TONES.primary;
+    cfmEl.dataset.tone = t.style || tone;
+    $('.cfm-icon i', cfmEl).className = 'fa-solid ' + t.icon;
+    $('.cfm-title', cfmEl).textContent = L(t.title);
+    $('.cfm-msg', cfmEl).textContent = msg;
+    $('.cfm-ok', cfmEl).textContent = L(t.ok);
+    cfmResolve = resolve;
+    cfmModal.show();
+  });
+  window.ePolisiConfirm = askConfirm;
   $$('form[data-confirm]').forEach(f => f.addEventListener('submit', e => {
-    if (!window.confirm(f.dataset.confirm)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (f.dataset.confirmed === '1') { delete f.dataset.confirmed; return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    const btn = e.submitter || $('button[type=submit], button:not([type])', f);
+    askConfirm(f.dataset.confirm, toneOf(f, btn)).then(ok => {
+      if (!ok) return;
+      f.dataset.confirmed = '1';
+      if (f.requestSubmit) f.requestSubmit(e.submitter || undefined); else f.submit();
+    });
   }));
 
   // Elak hantar berganda + label memuat
@@ -106,6 +173,50 @@
     if (pick) { pick.classList.toggle('disabled', !dept); $$('input', pick).forEach(c => { c.disabled = !dept; }); }
   };
   radios.forEach(r => r.addEventListener('change', syncTarget)); syncTarget();
+
+  // Capaian jabatan pada borang polisi: pilih semua + kiraan + semakan sebelum hantar
+  const deptAll = $('[data-dept-all]');
+  if (deptAll && pick) {
+    const boxes = $$('input[name="departments[]"]', pick), count = $('[data-dept-count]', pick);
+    const syncAll = () => {
+      const n = boxes.filter(b => b.checked).length;
+      deptAll.checked = n > 0 && n === boxes.length;
+      deptAll.indeterminate = n > 0 && n < boxes.length;
+      if (count) count.textContent = '(' + L('{n} / {t} jabatan dipilih', { n, t: boxes.length }) + ')';
+      if (n) pick.classList.remove('is-invalid');
+    };
+    deptAll.addEventListener('change', () => { boxes.forEach(b => { b.checked = deptAll.checked; }); syncAll(); });
+    boxes.forEach(b => b.addEventListener('change', syncAll)); syncAll();
+    const form = pick.closest('form');
+    if (form) form.addEventListener('submit', e => {
+      const dept = radios.some(r => r.checked && r.value === 'department');
+      if (dept && !boxes.some(b => b.checked)) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        pick.classList.add('is-invalid');
+        let fb = pick.nextElementSibling;
+        if (!fb || !fb.hasAttribute('data-dept-error')) { fb = document.createElement('div'); fb.className = 'invalid-feedback d-block'; fb.setAttribute('data-dept-error', ''); pick.after(fb); }
+        fb.textContent = L('Sila pilih sekurang-kurangnya satu jabatan.');
+        pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, true);
+  }
+
+  // Borang polisi: senarai semakan langsung di panel kanan
+  const pf = $('form.pf');
+  if (pf) {
+    const mark = (k, ok) => { const li = $('[data-pf-check="' + k + '"]', pf); if (li) li.classList.toggle('ok', !!ok); };
+    const val = n => ((pf.elements[n] && pf.elements[n].value) || '').trim();
+    const refresh = () => {
+      mark('info', val('title').length >= 3 && val('ref_no').length >= 3 && val('category_id') && val('version') && val('effective_date'));
+      const file = pf.elements.pdf;
+      if (file && file.required) mark('doc', file.files && file.files.length);
+      if (pf.querySelector('[name="target"]')) {
+        const t = pf.querySelector('[name="target"]:checked');
+        mark('access', t && (t.value === 'all' || pf.querySelectorAll('input[name="departments[]"]:checked').length));
+      }
+    };
+    pf.addEventListener('input', refresh); pf.addEventListener('change', refresh); refresh();
+  }
 
   // Modal automatik (pengesahan berjaya)
   const m = $('.modal[data-autoshow]');

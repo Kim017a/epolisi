@@ -113,4 +113,5 @@ return [
     'Kembali' => 'Back',
     'Pilih <b>“Save as PDF”</b> dalam dialog cetak untuk menyimpan laporan sebagai PDF.' => 'Choose <b>“Save as PDF”</b> in the print dialog to save the report as a PDF.',
     'Cetak / Simpan PDF' => 'Print / Save PDF',
+    'Adakah anda pasti mahu log keluar daripada ePolisi?' => 'Are you sure you want to log out of ePolisi?',
 ];

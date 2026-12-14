@@ -76,6 +76,13 @@ function departments_all(bool $activeOnly = false): array
     return rows('SELECT id, code, name, status FROM departments' . ($activeOnly ? " WHERE status = 'active'" : '') . ' ORDER BY name');
 }
 
+/** Jabatan aktif berserta bilangan staf aktif (untuk pemilih capaian polisi). */
+function departments_with_staff(): array
+{
+    return rows("SELECT d.id, d.code, d.name, (SELECT COUNT(*) FROM users u WHERE u.department_id = d.id AND u.role = 'staff' AND u.status = 'active') AS staff
+        FROM departments d WHERE d.status = 'active' ORDER BY d.name");
+}
+
 function categories_all(): array
 {
     return rows('SELECT id, name FROM policy_categories ORDER BY name');

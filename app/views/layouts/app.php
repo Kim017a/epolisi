@@ -14,7 +14,7 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
 <title><?= e($title ?? '') ?> · ePolisi</title>
 <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
 <body class="app-body">
@@ -115,7 +115,7 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
           <li><a class="dropdown-item" href="<?= url('notifications') ?>"><i class="fa-solid fa-bell me-2"></i><?= te('Notifikasi') ?></a></li>
           <li><hr class="dropdown-divider"></li>
           <li>
-            <form method="post" action="<?= url('logout') ?>"><?= csrf_field() ?>
+            <form method="post" action="<?= url('logout') ?>" data-confirm="<?= te('Adakah anda pasti mahu log keluar daripada ePolisi?') ?>" data-confirm-tone="logout"><?= csrf_field() ?>
               <button class="dropdown-item text-danger" type="submit"><i class="fa-solid fa-right-from-bracket me-2"></i><?= te('Log Keluar') ?></button>
             </form>
           </li>
@@ -138,6 +138,6 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
 
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <?php if (!empty($charts)): ?><script src="assets/vendor/chartjs/chart.umd.min.js"></script><?php endif; ?>
-<script src="assets/js/app.js"></script>
+<script src="<?= asset('assets/js/app.js') ?>"></script>
 </body>
 </html>

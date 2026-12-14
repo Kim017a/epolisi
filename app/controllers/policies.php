@@ -18,12 +18,16 @@ function policies_index(): void
             (SELECT COUNT(*) FROM v_assigned v WHERE v.policy_id = p.id) AS total,
             (SELECT COUNT(*) FROM acknowledgements a JOIN v_assigned v ON v.user_id = a.user_id AND v.policy_id = a.policy_id
                 WHERE a.policy_id = p.id AND a.policy_version = p.version) AS done,
-            (SELECT COUNT(*) FROM policy_versions pv WHERE pv.policy_id = p.id) AS versions
+            (SELECT COUNT(*) FROM policy_versions pv WHERE pv.policy_id = p.id) AS versions,
+            (SELECT COUNT(*) FROM acknowledgements a2 WHERE a2.policy_id = p.id) AS ack_count,
+            (SELECT GROUP_CONCAT(IF(pa.target_type = 'all', '*', d.name) ORDER BY pa.target_type, d.name SEPARATOR '|')
+                FROM policy_assignments pa LEFT JOIN departments d ON d.id = pa.department_id WHERE pa.policy_id = p.id) AS access
         FROM policies p JOIN policy_categories c ON c.id = p.category_id"
         . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . " ORDER BY FIELD(p.status,'active','draft','archived'), p.updated_at DESC";
     view('policies/index', [
         'title' => t('Pengurusan Polisi'), 'subtitle' => t('Tambah, kemas kini, agih dan urus versi dokumen polisi'),
         'pg' => paginate($sql, $params, 12), 'q' => $q, 'cat' => $cat, 'status' => $status, 'cats' => categories_all(),
+        'counts' => array_column(rows('SELECT status, COUNT(*) n FROM policies GROUP BY status'), 'n', 'status') + ['active' => 0, 'draft' => 0, 'archived' => 0],
     ]);
 }
 
@@ -37,6 +41,9 @@ function policies_form(): void
         'effective_date' => date('Y-m-d'), 'allow_download' => 1, 'status' => 'draft'];
     $data['change_note'] = '';
     $errors = [];
+    $depts = departments_with_staff();
+    // Capaian (jabatan yang boleh lihat) — ditetapkan semasa polisi baharu dicipta
+    $vis = ['target' => 'department', 'departments' => [], 'due_date' => ''];
 
     if (is_post()) {
         $data = [
@@ -53,6 +60,18 @@ function policies_form(): void
         if (!valid_date($data['effective_date'])) $errors['effective_date'] = t('Tarikh berkuat kuasa tidak sah.');
         if (!in_array($data['status'], ['draft', 'active', 'archived'], true)) $errors['status'] = t('Status tidak sah.');
         if (mb_strlen($data['change_note']) > 255) $errors['change_note'] = t('Catatan maksimum 255 aksara.');
+
+        if (!$policy) {
+            $validDepts = array_map('intval', array_column($depts, 'id'));
+            $vis = [
+                'target' => input('target'),
+                'departments' => array_values(array_intersect($validDepts, array_map('intval', is_array($_POST['departments'] ?? null) ? $_POST['departments'] : []))),
+                'due_date' => input('due_date'),
+            ];
+            if (!in_array($vis['target'], ['all', 'department'], true)) $errors['target'] = t('Sila pilih siapa yang boleh melihat polisi ini.');
+            elseif ($vis['target'] === 'department' && !$vis['departments']) $errors['target'] = t('Sila pilih sekurang-kurangnya satu jabatan.');
+            if ($vis['due_date'] !== '' && (!valid_date($vis['due_date']) || $vis['due_date'] < date('Y-m-d'))) $errors['due_date'] = t('Tarikh akhir tidak sah.');
+        }
 
         $hasFile = isset($_FILES['pdf']) && is_array($_FILES['pdf']) && ($_FILES['pdf']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
         $verChanged = $policy && !isset($errors['version']) && $data['version'] !== $policy['version'];
@@ -80,6 +99,18 @@ function policies_form(): void
                     q('INSERT INTO policy_versions (policy_id, version, effective_date, file_path, file_name, file_size, change_note, created_by) VALUES (?,?,?,?,?,?,?,?)',
                       [$id, $data['version'], $data['effective_date'], $up['path'], $up['name'], $up['size'], $data['change_note'] ?: 'Versi awal', $uid]);
                     log_activity('CREATE_POLICY', 'policy', "Cipta polisi {$data['ref_no']} v{$data['version']}");
+                    $dueVal = $vis['due_date'] ?: null;
+                    if ($vis['target'] === 'all') {
+                        q("INSERT INTO policy_assignments (policy_id, target_type, due_date, assigned_by) VALUES (?, 'all', ?, ?)", [$id, $dueVal, $uid]);
+                        $desc = 'semua staf';
+                    } else {
+                        $names = array_column(array_filter($depts, fn($d) => in_array((int) $d['id'], $vis['departments'], true)), 'name');
+                        foreach ($vis['departments'] as $did) {
+                            q("INSERT INTO policy_assignments (policy_id, target_type, department_id, due_date, assigned_by) VALUES (?, 'department', ?, ?, ?)", [$id, $did, $dueVal, $uid]);
+                        }
+                        $desc = 'jabatan ' . implode(', ', $names);
+                    }
+                    log_activity('ASSIGN_POLICY', 'policy', "Agih {$data['ref_no']} kepada {$desc}" . ($dueVal ? " (tarikh akhir {$dueVal})" : ''));
                 } else {
                     $file = $verChanged ? [$up['path'], $up['name'], $up['size']] : [$policy['file_path'], $policy['file_name'], $policy['file_size']];
                     q('UPDATE policies SET ref_no = ?, title = ?, description = ?, category_id = ?, version = ?, effective_date = ?, file_path = ?, file_name = ?, file_size = ?,
@@ -109,7 +140,7 @@ function policies_form(): void
                     url('staff/policy', ['id' => $id]));
                 if ($n) flash('info', t('Notifikasi dihantar kepada {n} staf.', ['n' => $n]));
             }
-            flash('success', $policy ? t('Polisi berjaya dikemas kini.') : t('Polisi berjaya ditambah. Langkah seterusnya: agihkan kepada staf.'));
+            flash('success', $policy ? t('Polisi berjaya dikemas kini.') : t('Polisi berjaya ditambah.'));
             redirect('admin/policy/show', ['id' => $id]);
         }
     }
@@ -118,6 +149,8 @@ function policies_form(): void
         'title' => $policy ? t('Kemas Kini Polisi') : t('Tambah Polisi'),
         'subtitle' => $policy ? t('{ref} · versi semasa {v}', ['ref' => $policy['ref_no'], 'v' => $policy['version']]) : t('Isi maklumat dan muat naik dokumen PDF'),
         'policy' => $policy, 'data' => $data, 'errors' => $errors, 'cats' => categories_all(),
+        'depts' => $depts, 'vis' => $vis,
+        'assignments' => $policy ? rows('SELECT pa.target_type, d.name AS dept_name FROM policy_assignments pa LEFT JOIN departments d ON d.id = pa.department_id WHERE pa.policy_id = ? ORDER BY pa.target_type, d.name', [$policy['id']]) : [],
     ]);
 }
 
@@ -180,8 +213,10 @@ function policies_show(): void
     view('policies/show', [
         'title' => $p['title'], 'subtitle' => t('{ref} · Versi {v}', ['ref' => $p['ref_no'], 'v' => $p['version']]),
         'p' => $p, 'versions' => $versions, 'assignments' => $assignments, 'staffRows' => $staffRows, 'tab' => $tab,
-        'total' => $total, 'done' => $done, 'depts' => departments_all(true),
+        'total' => $total, 'done' => $done, 'depts' => departments_with_staff(),
         'hasAll' => (bool) array_filter($assignments, fn($a) => $a['target_type'] === 'all'),
+        'assignedDepts' => array_map('intval', array_column(array_filter($assignments, fn($a) => $a['target_type'] === 'department'), 'department_id')),
+        'ackCount' => (int) val('SELECT COUNT(*) FROM acknowledgements WHERE policy_id = ?', [$id]),
     ]);
 }
 
@@ -244,18 +279,22 @@ function policies_assign(): void
     $uid = current_user()['id'];
     $dueVal = $due ?: null;
     if ($target === 'all') {
+        q("DELETE FROM policy_assignments WHERE policy_id = ? AND target_type = 'department'", [$id]);
         $ex = val("SELECT id FROM policy_assignments WHERE policy_id = ? AND target_type = 'all'", [$id]);
-        if ($ex) q('UPDATE policy_assignments SET due_date = ?, assigned_by = ? WHERE id = ?', [$dueVal, $uid, $ex]);
+        if ($ex) q('UPDATE policy_assignments SET due_date = COALESCE(?, due_date), assigned_by = ? WHERE id = ?', [$dueVal, $uid, $ex]);
         else q("INSERT INTO policy_assignments (policy_id, target_type, due_date, assigned_by) VALUES (?, 'all', ?, ?)", [$id, $dueVal, $uid]);
         $desc = 'semua staf';
     } else {
         $names = [];
+        $deptIds = array_map('intval', array_column(rows("SELECT id FROM departments WHERE status = 'active' AND id IN (" . implode(',', $deptIds) . ')'), 'id'));
+        if (!$deptIds) { flash('danger', t('Sila pilih sekurang-kurangnya satu jabatan.')); redirect('admin/policy/show', ['id' => $id]); }
+        q("DELETE FROM policy_assignments WHERE policy_id = ? AND (target_type = 'all' OR department_id NOT IN (" . implode(',', $deptIds) . '))', [$id]);
         foreach ($deptIds as $did) {
             $d = row("SELECT id, name FROM departments WHERE id = ? AND status = 'active'", [$did]);
             if (!$d) continue;
             $names[] = $d['name'];
             $ex = val("SELECT id FROM policy_assignments WHERE policy_id = ? AND target_type = 'department' AND department_id = ?", [$id, $did]);
-            if ($ex) q('UPDATE policy_assignments SET due_date = ?, assigned_by = ? WHERE id = ?', [$dueVal, $uid, $ex]);
+            if ($ex) q('UPDATE policy_assignments SET due_date = COALESCE(?, due_date), assigned_by = ? WHERE id = ?', [$dueVal, $uid, $ex]);
             else q("INSERT INTO policy_assignments (policy_id, target_type, department_id, due_date, assigned_by) VALUES (?, 'department', ?, ?, ?)", [$id, $did, $dueVal, $uid]);
         }
         $desc = 'jabatan ' . implode(', ', $names);
@@ -263,7 +302,9 @@ function policies_assign(): void
     $newUsers = array_diff(assigned_user_ids($id), $before);
     log_activity('ASSIGN_POLICY', 'policy', "Agih {$p['ref_no']} kepada {$desc}" . ($due ? " (tarikh akhir {$due})" : ''));
 
-    $msg = t('Agihan disimpan. {n} staf baharu menerima polisi ini.', ['n' => count($newUsers)]);
+    $removed = count(array_diff($before, assigned_user_ids($id)));
+    $msg = t('Capaian disimpan. {n} staf baharu menerima polisi ini.', ['n' => count($newUsers)]);
+    if ($removed) $msg .= ' ' . t('{n} staf tidak lagi mempunyai capaian.', ['n' => $removed]);
     if ($p['status'] === 'active' && $newUsers) {
         notify($newUsers, 'Polisi baharu: ' . $p['title'], "Polisi {$p['ref_no']} versi {$p['version']} telah diagihkan kepada anda" . ($due ? ' (tarikh akhir ' . fdate($due) . ')' : '') . '. Sila baca dan buat pengakuan.', url('staff/policy', ['id' => $id]));
         $msg .= ' ' . t('Notifikasi telah dihantar.');

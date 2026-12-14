@@ -19,6 +19,13 @@ function e($v): string
     return htmlspecialchars((string) ($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** URL aset statik dengan versi (masa fail diubah) supaya pelayar tidak guna salinan cache lama. */
+function asset(string $path): string
+{
+    $file = BASE_PATH . '/' . ltrim($path, '/');
+    return $path . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
+
 function url(string $r = '', array $params = []): string
 {
     $q = $r !== '' ? ['r' => $r] + $params : $params;
