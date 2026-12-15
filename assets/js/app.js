@@ -11,6 +11,7 @@
     'Saiz fail melebihi had {n} MB.': 'File size exceeds the {n} MB limit.',
     '{n} / {t} jabatan dipilih': '{n} / {t} departments selected',
     'Sila pilih sekurang-kurangnya satu jabatan.': 'Please select at least one department.',
+    'Sila pilih sekurang-kurangnya satu jabatan atau intern.': 'Please select at least one department or interns.',
     'Batal': 'Cancel',
     'Adakah anda pasti?': 'Are you sure?',
     'Hantar peringatan?': 'Send reminder?',
@@ -190,16 +191,31 @@
     const form = pick.closest('form');
     if (form) form.addEventListener('submit', e => {
       const dept = radios.some(r => r.checked && r.value === 'department');
-      if (dept && !boxes.some(b => b.checked)) {
+      const intern = form.querySelector('[data-intern-toggle]');
+      if (dept && !boxes.some(b => b.checked) && !(intern && intern.checked)) {
         e.preventDefault(); e.stopImmediatePropagation();
         pick.classList.add('is-invalid');
         let fb = pick.nextElementSibling;
         if (!fb || !fb.hasAttribute('data-dept-error')) { fb = document.createElement('div'); fb.className = 'invalid-feedback d-block'; fb.setAttribute('data-dept-error', ''); pick.after(fb); }
-        fb.textContent = L('Sila pilih sekurang-kurangnya satu jabatan.');
+        fb.textContent = L(intern ? 'Sila pilih sekurang-kurangnya satu jabatan atau intern.' : 'Sila pilih sekurang-kurangnya satu jabatan.');
         pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, true);
   }
+
+  // Kad agihan intern (Admin Sumber Manusia)
+  $$('[data-intern-toggle]').forEach(cb => {
+    const wrap = cb.closest('.intern-pick');
+    const sync = () => {
+      if (wrap) wrap.classList.toggle('on', cb.checked);
+      if (cb.checked && pick) {
+        pick.classList.remove('is-invalid');
+        const fb = pick.nextElementSibling;
+        if (fb && fb.hasAttribute('data-dept-error')) fb.textContent = '';
+      }
+    };
+    cb.addEventListener('change', sync); sync();
+  });
 
   // Borang polisi: senarai semakan langsung di panel kanan
   const pf = $('form.pf');
@@ -212,7 +228,8 @@
       if (file && file.required) mark('doc', file.files && file.files.length);
       if (pf.querySelector('[name="target"]')) {
         const t = pf.querySelector('[name="target"]:checked');
-        mark('access', t && (t.value === 'all' || pf.querySelectorAll('input[name="departments[]"]:checked').length));
+        const it = pf.querySelector('[data-intern-toggle]');
+        mark('access', t && (t.value === 'all' || pf.querySelectorAll('input[name="departments[]"]:checked').length || (it && it.checked)));
       }
     };
     pf.addEventListener('input', refresh); pf.addEventListener('change', refresh); refresh();

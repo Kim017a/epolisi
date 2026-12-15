@@ -7,7 +7,7 @@ function admin_dashboard(): void
 {
     $stats = overall_stats();
     $policyCounts = ['active' => 0, 'draft' => 0, 'archived' => 0];
-    foreach (rows('SELECT status, COUNT(*) AS n FROM policies GROUP BY status') as $r) $policyCounts[$r['status']] = (int) $r['n'];
+    foreach (rows('SELECT status, COUNT(*) AS n FROM policies WHERE deleted_at IS NULL GROUP BY status') as $r) $policyCounts[$r['status']] = (int) $r['n'];
 
     $progress = policy_progress();
     $recent = rows('SELECT a.acknowledged_at, a.policy_version, u.name, u.staff_no, d.name AS dept, p.title, p.id AS pid

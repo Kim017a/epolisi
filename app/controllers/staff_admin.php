@@ -256,12 +256,11 @@ function staffadm_bulk_delete(): void
         foreach ($ids as $id) {
             $u = row('SELECT id, staff_no, name, role, status FROM users WHERE id = ?', [$id]);
             if (!$u || $id === $me || $u['role'] === 'superadmin' || (!is_staff_role($u['role']) && !$super)) { $skipped++; continue; }
-            $hasAudit = (int) val('SELECT COUNT(*) FROM acknowledgements WHERE user_id = ?', [$id])
-                      + (int) val('SELECT COUNT(*) FROM activity_logs WHERE user_id = ?', [$id]);
-            if ($hasAudit) {
+            $hasAcks = (int) val('SELECT COUNT(*) FROM acknowledgements WHERE user_id = ?', [$id]);
+            if ($hasAcks) {
                 if ($u['status'] === 'active') {
                     q("UPDATE users SET status = 'inactive' WHERE id = ?", [$id]);
-                    log_activity('DEACTIVATE_USER', 'staff', "{$u['staff_no']} → inactive (padam pukal: ada rekod audit)");
+                    log_activity('DEACTIVATE_USER', 'staff', "{$u['staff_no']} → inactive (padam pukal: ada rekod pengakuan)");
                 }
                 $deactivated[] = $u['staff_no'];
             } else {
@@ -277,7 +276,7 @@ function staffadm_bulk_delete(): void
     }
 
     if ($deleted) flash('success', t('{n} pengguna berjaya dipadam.', ['n' => count($deleted)]));
-    if ($deactivated) flash('warning', t('{n} pengguna mempunyai rekod pengakuan atau log audit dan tidak boleh dipadam — akaun mereka dinyahaktifkan: {list}', ['n' => count($deactivated), 'list' => implode(', ', $deactivated)]));
+    if ($deactivated) flash('warning', t('{n} pengguna mempunyai rekod pengakuan polisi dan tidak boleh dipadam — akaun mereka dinyahaktifkan: {list}', ['n' => count($deactivated), 'list' => implode(', ', $deactivated)]));
     if ($skipped) flash('info', t('{n} pengguna dilangkau (akaun sendiri, Super Admin atau di luar kebenaran anda).', ['n' => $skipped]));
     redirect('admin/staff');
 }

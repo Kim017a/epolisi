@@ -25,7 +25,7 @@ $cls = fn($a) => match (true) {
       <?php foreach ($pg['rows'] as $l): ?>
         <tr>
           <td class="small text-nowrap"><?= fdate($l['created_at'], 'd/m/Y H:i:s') ?></td>
-          <td><?= $l['name'] ? e($l['name']) . '<div class="small text-muted">' . e($l['staff_no']) . '</div>' : '<span class="text-muted">—</span>' ?></td>
+          <td><?= $l['name'] ? e($l['name']) . '<div class="small text-muted">' . e($l['staff_no']) . ((int) $l['actor_deleted'] ? ' · <span class="text-danger"><i class="fa-solid fa-user-slash me-1"></i>' . te('akaun dipadam') . '</span>' : '') . '</div>' : '<span class="text-muted">—</span>' ?></td>
           <td><span class="bdg <?= $cls($l['action']) ?>"><?= e($l['action']) ?></span></td>
           <td class="small"><?= e($l['module']) ?></td>
           <td class="small"><?= e($l['description']) ?></td>

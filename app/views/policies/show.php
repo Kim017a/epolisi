@@ -27,13 +27,20 @@ $statusActions = [
           <button class="btn <?= $cls ?>"><i class="fa-solid <?= $ic ?> me-1"></i><?= te($lbl) ?></button>
         </form>
       <?php endforeach; ?>
-      <?php if ($ackCount === 0): ?>
-        <form method="post" action="<?= url('admin/policy/delete') ?>" data-confirm="<?= te('Padam polisi {ref}? Tindakan ini tidak boleh dibatalkan.', ['ref' => $p['ref_no']]) ?>">
+      <?php $acks = $ackCount; ?>
+      <?php if ($isSuper): ?>
+        <form class="d-inline" method="post" action="<?= url('admin/policy/lock') ?>" data-confirm-tone="primary" data-confirm="<?= $locked ? te('Buka kunci polisi ini? Admin akan boleh memadamnya. Rekod pengakuan tetap disimpan.') : te('Kunci polisi ini? Tiada sesiapa boleh memadamnya sehingga kunci dibuka.') ?>">
+                <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="lock" value="<?= $locked ? '0' : '1' ?>">
+                <button class="btn btn-light btn-lock<?= $locked ? ' on' : '' ?>" title="<?= $locked ? te('Dikunci — klik untuk buka kunci') : te('Tidak dikunci — klik untuk kunci') ?>"><i class="fa-solid <?= $locked ? 'fa-lock' : 'fa-lock-open' ?>"></i></button>
+              </form>
+      <?php endif; ?>
+      <?php if (!$locked): ?>
+        <form method="post" action="<?= url('admin/policy/delete') ?>" data-confirm="<?= $acks ? te('Padam polisi {ref}? Polisi akan dibuang daripada senarai dan portal staf. {n} rekod pengakuan staf kekal tersimpan.', ['ref' => $p['ref_no'], 'n' => $acks]) : te('Padam polisi {ref}? Tindakan ini tidak boleh dibatalkan.', ['ref' => $p['ref_no']]) ?>">
           <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
           <button class="btn btn-outline-danger" title="<?= te('Padam') ?>"><i class="fa-solid fa-trash"></i></button>
         </form>
-      <?php else: ?>
-        <span class="btn btn-light disabled-look" title="<?= te('Tidak boleh dipadam kerana ada rekod pengakuan. Gunakan Arkib.') ?>"><i class="fa-solid fa-lock"></i></span>
+      <?php elseif (!$isSuper): ?>
+        <span class="btn btn-light disabled-look" title="<?= te('Dikunci oleh Super Admin — tidak boleh dipadam.') ?>"><i class="fa-solid fa-lock"></i></span>
       <?php endif; ?>
     </div>
   </div>
@@ -83,12 +90,17 @@ $statusActions = [
       <?php endif; ?>
       <?php foreach ($assignments as $a): ?>
         <div class="assign-row">
-          <span class="ar-ic"><i class="fa-solid <?= $a['target_type'] === 'all' ? 'fa-users' : 'fa-building' ?>"></i></span>
-          <span class="flex-grow-1"><b><?= $a['target_type'] === 'all' ? te('Semua jabatan') : e($a['dept_name']) ?></b><small><?= te('{n} staf · tarikh akhir {due} · oleh {by}', ['n' => (int) $a['staff_count'], 'due' => fdate($a['due_date']), 'by' => $a['by_name'] ?? '—']) ?></small></span>
+          <?php $isIntern = $a['target_type'] === 'intern'; ?>
+          <span class="ar-ic<?= $isIntern ? ' ar-ic-intern' : '' ?>"><i class="fa-solid <?= $isIntern ? 'fa-user-graduate' : ($a['target_type'] === 'all' ? 'fa-users' : 'fa-building') ?>"></i></span>
+          <span class="flex-grow-1"><b><?= $isIntern ? te('Pelajar Intern') : ($a['target_type'] === 'all' ? te('Semua jabatan') : e($a['dept_name'])) ?></b><small><?= te($isIntern ? '{n} intern · tarikh akhir {due} · oleh {by}' : '{n} staf · tarikh akhir {due} · oleh {by}', ['n' => (int) $a['staff_count'], 'due' => fdate($a['due_date']), 'by' => $a['by_name'] ?? '—']) ?></small></span>
+          <?php if ($isIntern && !$canIntern): ?>
+          <span class="btn btn-sm btn-light disabled-look" title="<?= te('Hanya Admin Sumber Manusia boleh mengubah agihan polisi kepada intern.') ?>"><i class="fa-solid fa-lock"></i></span>
+          <?php else: ?>
           <form method="post" action="<?= url('admin/policy/unassign') ?>" data-confirm="<?= te('Buang agihan ini? Rekod pengakuan sedia ada kekal.') ?>">
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
             <button class="btn btn-sm btn-light text-danger" title="<?= te('Buang agihan') ?>"><i class="fa-solid fa-xmark"></i></button>
           </form>
+          <?php endif; ?>
         </div>
       <?php endforeach; ?>
 
@@ -102,10 +114,11 @@ $statusActions = [
           </label>
           <label class="radio-card mb-0">
             <input class="form-check-input" type="radio" name="target" value="all" data-target-toggle <?= $hasAll ? 'checked' : '' ?>>
-            <span><b><?= te('Semua jabatan') ?></b><small><?= te('Semua staf aktif') ?></small></span>
+            <span><b><?= te('Semua jabatan') ?></b><small><?= te('Semua staf aktif (bukan intern)') ?></small></span>
           </label>
         </div>
         <?php $selected = $assignedDepts; $invalid = false; include __DIR__ . '/_dept_cards.php'; ?>
+        <?php $internOn = $hasIntern; include __DIR__ . '/_intern_card.php'; ?>
         <label class="form-label mt-3" for="due_date"><?= te('Tarikh akhir pengakuan') ?> <small class="text-muted fw-normal"><?= te('(pilihan)') ?></small></label>
         <input class="form-control mb-2" type="date" id="due_date" name="due_date" min="<?= date('Y-m-d') ?>">
         <small class="text-muted d-block mb-3"><i class="fa-solid fa-circle-info me-1"></i><?= te('Jabatan yang tidak ditanda akan dibuang daripada capaian. Rekod pengakuan sedia ada kekal.') ?></small>

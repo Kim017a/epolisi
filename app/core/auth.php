@@ -90,6 +90,9 @@ const ROUTE_PERMISSIONS = [
 
 const ROLE_LABELS = ['superadmin' => 'Super Admin', 'admin' => 'Admin (Pentadbir)', 'staff' => 'Staf', 'intern' => 'Intern'];
 
+/** Kod jabatan Sumber Manusia: hanya Admin jabatan ini (dan Super Admin) boleh agih polisi kepada intern. */
+const HR_DEPT_CODE = 'SM';
+
 /** Peranan yang menggunakan portal staf (baca & akui polisi). */
 const STAFF_ROLES = ['staff', 'intern'];
 
@@ -161,4 +164,14 @@ function home_route(?array $u): string
         }
     }
     return 'profile'; // admin tanpa sebarang kebenaran modul
+}
+
+/** Boleh agih / buang agihan polisi kepada intern: Super Admin, atau Admin jabatan Sumber Manusia yang ada modul Polisi. */
+function can_assign_interns(?array $u = null): bool
+{
+    $u ??= current_user();
+    if (!$u) return false;
+    if ($u['role'] === 'superadmin') return true;
+    if ($u['role'] !== 'admin' || empty($u['department_id']) || !can('policies', $u)) return false;
+    return val('SELECT code FROM departments WHERE id = ?', [(int) $u['department_id']]) === HR_DEPT_CODE;
 }

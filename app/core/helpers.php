@@ -172,8 +172,10 @@ function user_agent(): string
 function log_activity(string $action, string $module, string $desc = '', ?int $uid = null): void
 {
     try {
-        q('INSERT INTO activity_logs (user_id, action, module, description, ip_address, user_agent) VALUES (?,?,?,?,?,?)',
-          [$uid ?? ($_SESSION['uid'] ?? null), $action, $module, mb_substr($desc, 0, 1000), client_ip(), user_agent()]);
+        $uid ??= isset($_SESSION['uid']) ? (int) $_SESSION['uid'] : null;
+        $actor = $uid ? row('SELECT staff_no, name FROM users WHERE id = ?', [$uid]) : null;
+        q('INSERT INTO activity_logs (user_id, actor_no, actor_name, action, module, description, ip_address, user_agent) VALUES (?,?,?,?,?,?,?,?)',
+          [$actor ? $uid : null, $actor['staff_no'] ?? null, $actor['name'] ?? null, $action, $module, mb_substr($desc, 0, 1000), client_ip(), user_agent()]);
     } catch (Throwable $t) {
         error_log('[ePolisi] log gagal: ' . $t->getMessage());
     }

@@ -25,7 +25,7 @@
     <a class="btn btn-navy" href="<?= url('admin/staff/form') ?>"><i class="fa-solid fa-user-plus me-1"></i><?= $super ? te('Tambah Pengguna') : te('Tambah Staf') ?></a>
   </div>
   <form method="post" action="<?= url('admin/staff/delete') ?>" data-bulk
-        data-bulk-msg="<?= te('Padam {n} pengguna terpilih? Pengguna yang mempunyai rekod pengakuan atau log audit tidak akan dipadam tetapi dinyahaktifkan untuk menjaga jejak audit.') ?>"
+        data-bulk-msg="<?= te('Padam {n} pengguna terpilih? Log audit mereka kekal tersimpan. Pengguna yang mempunyai rekod pengakuan polisi tidak akan dipadam tetapi dinyahaktifkan sebagai bukti pematuhan.') ?>"
         data-bulk-label="<?= te('pengguna dipilih') ?>">
   <?= csrf_field() ?>
   <div class="bulk-bar" data-bulk-bar hidden role="region" aria-live="polite">

@@ -87,11 +87,12 @@ $step = function (int $n, string $title, string $sub, string $icon) {
             </label>
             <label class="radio-card mb-0">
               <input class="form-check-input" type="radio" name="target" value="all" data-target-toggle <?= $vis['target'] === 'all' ? 'checked' : '' ?>>
-              <span><b><?= te('Semua jabatan') ?></b><small><?= te('Semua staf aktif boleh melihat') ?></small></span>
+              <span><b><?= te('Semua jabatan') ?></b><small><?= te('Semua staf aktif boleh melihat (bukan intern)') ?></small></span>
             </label>
           </div>
           <?php $selected = $vis['departments']; $invalid = isset($errors['target']); include __DIR__ . '/_dept_cards.php'; ?>
           <?= $err('target') ?>
+          <?php $internOn = $vis['interns']; include __DIR__ . '/_intern_card.php'; ?>
           <div class="row g-3 mt-1">
             <div class="col-md-6">
               <label class="form-label" for="due_date"><?= te('Tarikh akhir pengakuan') ?> <small class="text-muted fw-normal"><?= te('(pilihan)') ?></small></label>
@@ -105,7 +106,11 @@ $step = function (int $n, string $title, string $sub, string $icon) {
           <?php else: ?>
             <div class="d-flex flex-wrap gap-2 mb-3">
               <?php foreach ($assignments as $a): ?>
-                <span class="vis-chip"><i class="fa-solid <?= $a['target_type'] === 'all' ? 'fa-users' : 'fa-building' ?> me-1"></i><?= $a['target_type'] === 'all' ? te('Semua jabatan') : e($a['dept_name'] ?? '—') ?></span>
+                <?php if ($a['target_type'] === 'intern'): ?>
+                  <span class="vis-chip vis-chip-intern"><i class="fa-solid fa-user-graduate me-1"></i><?= te('Pelajar Intern') ?></span>
+                <?php else: ?>
+                  <span class="vis-chip"><i class="fa-solid <?= $a['target_type'] === 'all' ? 'fa-users' : 'fa-building' ?> me-1"></i><?= $a['target_type'] === 'all' ? te('Semua jabatan') : e($a['dept_name'] ?? '—') ?></span>
+                <?php endif; ?>
               <?php endforeach; ?>
             </div>
           <?php endif; ?>

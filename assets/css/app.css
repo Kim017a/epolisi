@@ -508,3 +508,27 @@ body.has-bulk .main { padding-bottom: 90px; }
 /* Medan huruf besar automatik */
 input[data-case="upper"] { letter-spacing: .2px; }
 input[data-case]::placeholder { text-transform: none; }
+
+/* Agihan kepada pelajar intern (Admin Sumber Manusia sahaja) */
+.intern-pick { margin-top: 12px; }
+.intern-card { position: relative; display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 1.5px dashed #CDBEF3; border-radius: 12px; background: #FAF8FF; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.intern-card input { position: absolute; opacity: 0; pointer-events: none; }
+.intern-ic { flex: 0 0 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: #EDE7FB; color: #5B3CC4; font-size: 16px; }
+.intern-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.intern-txt b { font-size: .92rem; color: #2E1A6E; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.intern-txt small { color: #6B5FA0; font-size: 12px; }
+.intern-tick { flex: 0 0 22px; height: 22px; border-radius: 6px; border: 1.5px solid #C6B8EE; display: grid; place-items: center; color: transparent; font-size: 11px; background: #fff; transition: all .15s; }
+.intern-card:hover { border-color: #9B84E0; }
+.intern-pick.on .intern-card { border-style: solid; border-color: #6A4BD6; background: #F4F0FF; box-shadow: 0 0 0 3px rgba(106, 75, 214, .14); }
+.intern-pick.on .intern-tick { background: #6A4BD6; border-color: #6A4BD6; color: #fff; }
+.intern-pick.locked .intern-card { cursor: default; border-style: solid; border-color: #E5E0F2; background: #FBFAFE; }
+.intern-pick.locked .intern-ic { background: #F1EEF8; color: #8F84B5; }
+.intern-state { font-size: 11px; font-weight: 600; color: #5B3CC4; background: #EDE7FB; border-radius: 999px; padding: 2px 8px; }
+.vis-chip-intern { background: #EDE7FB; color: #5B3CC4; }
+.ar-ic.ar-ic-intern { background: #EDE7FB; color: #5B3CC4; }
+
+/* Kunci polisi (Super Admin) */
+.btn-lock { color: #64748B; }
+.btn-lock:hover { color: var(--navy); }
+.btn-lock.on { color: #B45309; background: #FEF3C7; border-color: #FDE68A; }
+.btn-lock.on:hover { background: #FDE68A; color: #92400E; }

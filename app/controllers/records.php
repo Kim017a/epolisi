@@ -157,10 +157,11 @@ function logs_index(): void
     $w = [];
     $p = [];
     if ($f['action'] !== '') { $w[] = 'l.action = ?'; $p[] = $f['action']; }
-    if ($f['q'] !== '') { $w[] = '(u.name LIKE ? OR u.staff_no LIKE ? OR l.description LIKE ? OR l.ip_address LIKE ?)'; array_push($p, "%{$f['q']}%", "%{$f['q']}%", "%{$f['q']}%", "%{$f['q']}%"); }
+    if ($f['q'] !== '') { $w[] = '(COALESCE(u.name, l.actor_name) LIKE ? OR COALESCE(u.staff_no, l.actor_no) LIKE ? OR l.description LIKE ? OR l.ip_address LIKE ?)'; array_push($p, "%{$f['q']}%", "%{$f['q']}%", "%{$f['q']}%", "%{$f['q']}%"); }
     if (valid_date($f['from'])) { $w[] = 'l.created_at >= ?'; $p[] = $f['from'] . ' 00:00:00'; }
     if (valid_date($f['to'])) { $w[] = 'l.created_at <= ?'; $p[] = $f['to'] . ' 23:59:59'; }
-    $sql = 'SELECT l.*, u.name, u.staff_no FROM activity_logs l LEFT JOIN users u ON u.id = l.user_id'
+    $sql = 'SELECT l.*, COALESCE(u.name, l.actor_name) AS name, COALESCE(u.staff_no, l.actor_no) AS staff_no, (u.id IS NULL AND l.actor_no IS NOT NULL) AS actor_deleted
+        FROM activity_logs l LEFT JOIN users u ON u.id = l.user_id'
         . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY l.id DESC';
     view('records/logs', [
         'title' => t('Log Audit'), 'subtitle' => t('Jejak audit semua aktiviti sistem (tidak boleh diubah)'),

@@ -33,6 +33,7 @@ return [
     'admin/policy/show'     => ['policies', 'policies_show', 'admin'],
     'admin/policy/status'   => ['policies', 'policies_status', 'admin', 'POST'],
     'admin/policy/delete'   => ['policies', 'policies_delete', 'admin', 'POST'],
+    'admin/policy/lock'     => ['policies', 'policies_lock', 'admin', 'POST'],
     'admin/policy/assign'   => ['policies', 'policies_assign', 'admin', 'POST'],
     'admin/policy/unassign' => ['policies', 'policies_unassign', 'admin', 'POST'],
     'admin/categories'      => ['policies', 'categories_index', 'admin'],

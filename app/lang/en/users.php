@@ -161,4 +161,6 @@ return [
     'pengguna dipilih' => 'users selected',
     'Tindakan untuk pengguna terpilih' => 'Actions for selected users',
     'Intern' => 'Intern',
+    '{n} pengguna mempunyai rekod pengakuan polisi dan tidak boleh dipadam — akaun mereka dinyahaktifkan: {list}' => '{n} user(s) have policy acknowledgement records and cannot be deleted — their accounts were deactivated: {list}',
+    'Padam {n} pengguna terpilih? Log audit mereka kekal tersimpan. Pengguna yang mempunyai rekod pengakuan polisi tidak akan dipadam tetapi dinyahaktifkan sebagai bukti pematuhan.' => 'Delete {n} selected user(s)? Their audit logs are kept. Users with policy acknowledgement records will not be deleted but deactivated as compliance evidence.',
 ];

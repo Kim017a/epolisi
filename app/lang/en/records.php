@@ -132,4 +132,5 @@ return [
     'Modul' => 'Module',
     'Keterangan' => 'Description',
     'Tiada log.' => 'No logs.',
+    'akaun dipadam' => 'account deleted',
 ];

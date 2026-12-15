@@ -77,13 +77,24 @@ function departments_all(bool $activeOnly = false): array
 }
 
 /** Jabatan aktif berserta bilangan staf aktif (untuk pemilih capaian polisi). */
+function active_intern_count(): int
+{
+    return (int) val("SELECT COUNT(*) FROM users WHERE role = 'intern' AND status = 'active'");
+}
+
 function departments_with_staff(): array
 {
-    return rows("SELECT d.id, d.code, d.name, (SELECT COUNT(*) FROM users u WHERE u.department_id = d.id AND u.role IN ('staff','intern') AND u.status = 'active') AS staff
+    return rows("SELECT d.id, d.code, d.name, (SELECT COUNT(*) FROM users u WHERE u.department_id = d.id AND u.role = 'staff' AND u.status = 'active') AS staff
         FROM departments d WHERE d.status = 'active' ORDER BY d.name");
 }
 
 function categories_all(): array
 {
     return rows('SELECT id, name FROM policy_categories ORDER BY name');
+}
+
+/** Kunci berkesan: ditetapkan Super Admin (1/0), atau automatik jika ada rekod pengakuan (NULL). */
+function policy_locked(array $p, int $acks): bool
+{
+    return $p['locked'] === null ? $acks > 0 : (bool) (int) $p['locked'];
 }

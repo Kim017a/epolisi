@@ -85,16 +85,20 @@ CREATE TABLE policies (
     file_size       INT UNSIGNED NOT NULL DEFAULT 0,
     allow_download  TINYINT(1) NOT NULL DEFAULT 1,
     status          ENUM('draft','active','archived') NOT NULL DEFAULT 'draft',
+    locked          TINYINT(1) NULL DEFAULT NULL,   -- NULL = automatik (dikunci jika ada pengakuan), 1/0 = ditetapkan Super Admin
     published_at    DATETIME NULL,
     created_by      INT UNSIGNED NULL,
     updated_by      INT UNSIGNED NULL,
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at      TIMESTAMP NULL DEFAULT NULL,    -- dipadam tetapi rekod pengakuan disimpan
+    deleted_by      INT UNSIGNED NULL,
     UNIQUE KEY uq_policies_ref (ref_no),
     KEY idx_policies_status (status),
     CONSTRAINT fk_policies_cat FOREIGN KEY (category_id) REFERENCES policy_categories(id) ON DELETE RESTRICT,
     CONSTRAINT fk_policies_created FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_policies_updated FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+    CONSTRAINT fk_policies_updated FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_pol_deleted_by FOREIGN KEY (deleted_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Sejarah versi dokumen (setiap muat naik versi baharu)
@@ -117,7 +121,7 @@ CREATE TABLE policy_versions (
 CREATE TABLE policy_assignments (
     id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     policy_id      INT UNSIGNED NOT NULL,
-    target_type    ENUM('all','department') NOT NULL,
+    target_type    ENUM('all','department','intern') NOT NULL,
     department_id  INT UNSIGNED NULL,
     due_date       DATE NULL,
     assigned_by    INT UNSIGNED NULL,
@@ -163,6 +167,8 @@ CREATE TABLE notifications (
 CREATE TABLE activity_logs (
     id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id      INT UNSIGNED NULL,
+    actor_no     VARCHAR(20)  NULL,
+    actor_name   VARCHAR(120) NULL,
     action       VARCHAR(50)  NOT NULL,
     module       VARCHAR(50)  NOT NULL,
     description  TEXT NULL,
@@ -172,7 +178,7 @@ CREATE TABLE activity_logs (
     KEY idx_log_time (created_at),
     KEY idx_log_action (action),
     KEY idx_log_user (user_id),
-    CONSTRAINT fk_log_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+    CONSTRAINT fk_log_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Rekod pengakuan & log audit TIDAK BOLEH diubah atau dipadam (dikuatkuasa di peringkat DB)
@@ -192,6 +198,7 @@ CREATE TRIGGER trg_log_no_delete BEFORE DELETE ON activity_logs FOR EACH ROW
 CREATE VIEW v_assigned AS
     SELECT pa.policy_id, u.id AS user_id, MIN(pa.due_date) AS due_date, MIN(pa.assigned_at) AS assigned_at
     FROM policy_assignments pa
-    JOIN users u ON u.role IN ('staff','intern') AND u.status = 'active'
-        AND (pa.target_type = 'all' OR pa.department_id = u.department_id)
+    JOIN users u ON u.status = 'active' AND (
+            (u.role = 'staff' AND (pa.target_type = 'all' OR (pa.target_type = 'department' AND pa.department_id = u.department_id)))
+         OR (u.role = 'intern' AND pa.target_type = 'intern'))
     GROUP BY pa.policy_id, u.id;
