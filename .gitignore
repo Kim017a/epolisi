@@ -5,6 +5,8 @@ storage/migrations.json
 storage/i18n_missing.log
 storage/policies/*
 !storage/policies/.gitkeep
+storage/byod/*
+!storage/byod/.gitkeep
 
 # Sistem / editor
 .DS_Store

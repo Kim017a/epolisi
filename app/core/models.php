@@ -98,3 +98,13 @@ function policy_locked(array $p, int $acks): bool
 {
     return $p['locked'] === null ? $acks > 0 : (bool) (int) $p['locked'];
 }
+
+/** Bilangan borang BYOD belum diisi oleh intern (untuk menu & dashboard). */
+function byod_pending_count(int $uid): int
+{
+    try {
+        return (int) val("SELECT COUNT(*) FROM byod_forms WHERE user_id = ? AND status = 'pending'", [$uid]);
+    } catch (Throwable $t) {
+        return 0;
+    }
+}

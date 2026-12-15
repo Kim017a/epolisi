@@ -11,6 +11,14 @@
   <?php endif; ?>
 </div>
 
+<?php if ($me['role'] === 'intern' && ($byodN = byod_pending_count((int) $me['id']))): ?>
+<a class="card-x bd-alert mb-4" href="<?= url('staff/byod') ?>">
+  <span class="bd-alert-ic"><i class="fa-solid fa-laptop"></i></span>
+  <span class="flex-grow-1"><b><?= te('Borang BYOD perlu diisi') ?></b><small><?= te('Admin Sumber Manusia telah menghantar {n} borang pendaftaran peranti peribadi kepada anda.', ['n' => $byodN]) ?></small></span>
+  <span class="btn btn-navy"><i class="fa-solid fa-file-arrow-up me-1"></i><?= te('Isi & Muat Naik') ?></span>
+</a>
+<?php endif; ?>
+
 <div class="row g-3 mb-4">
   <div class="col-sm-6 col-xl-3"><div class="stat"><span class="si si-navy"><i class="fa-solid fa-file-lines"></i></span><div><small><?= te('Polisi Diagihkan') ?></small><b><?= $total ?></b></div></div></div>
   <div class="col-sm-6 col-xl-3"><div class="stat"><span class="si si-green"><i class="fa-solid fa-circle-check"></i></span><div><small><?= te('Selesai') ?></small><b><?= $done ?></b></div></div></div>

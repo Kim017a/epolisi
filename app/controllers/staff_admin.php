@@ -256,7 +256,8 @@ function staffadm_bulk_delete(): void
         foreach ($ids as $id) {
             $u = row('SELECT id, staff_no, name, role, status FROM users WHERE id = ?', [$id]);
             if (!$u || $id === $me || $u['role'] === 'superadmin' || (!is_staff_role($u['role']) && !$super)) { $skipped++; continue; }
-            $hasAcks = (int) val('SELECT COUNT(*) FROM acknowledgements WHERE user_id = ?', [$id]);
+            $hasAcks = (int) val('SELECT COUNT(*) FROM acknowledgements WHERE user_id = ?', [$id])
+                     + (int) val("SELECT COUNT(*) FROM byod_forms WHERE user_id = ? AND status = 'submitted'", [$id]);
             if ($hasAcks) {
                 if ($u['status'] === 'active') {
                     q("UPDATE users SET status = 'inactive' WHERE id = ?", [$id]);
@@ -276,7 +277,7 @@ function staffadm_bulk_delete(): void
     }
 
     if ($deleted) flash('success', t('{n} pengguna berjaya dipadam.', ['n' => count($deleted)]));
-    if ($deactivated) flash('warning', t('{n} pengguna mempunyai rekod pengakuan polisi dan tidak boleh dipadam — akaun mereka dinyahaktifkan: {list}', ['n' => count($deactivated), 'list' => implode(', ', $deactivated)]));
+    if ($deactivated) flash('warning', t('{n} pengguna mempunyai rekod pengakuan polisi atau borang BYOD dan tidak boleh dipadam — akaun mereka dinyahaktifkan: {list}', ['n' => count($deactivated), 'list' => implode(', ', $deactivated)]));
     if ($skipped) flash('info', t('{n} pengguna dilangkau (akaun sendiri, Super Admin atau di luar kebenaran anda).', ['n' => $skipped]));
     redirect('admin/staff');
 }

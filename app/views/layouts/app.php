@@ -40,6 +40,10 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
     <?php if (can('staff')): ?><a class="<?= nav_active('admin/staff') ?>" href="<?= url('admin/staff') ?>"><i class="fa-solid fa-users"></i><?= te($isSuper ? 'Pengurusan Pengguna' : 'Pengurusan Staf') ?></a><?php endif; ?>
     <?php if (can('departments')): ?><a class="<?= nav_active('admin/department') ?>" href="<?= url('admin/departments') ?>"><i class="fa-solid fa-sitemap"></i><?= e(tx('menu', 'Jabatan')) ?></a><?php endif; ?>
     <?php endif; ?>
+    <?php if (can_assign_interns()): ?>
+    <div class="nav-label"><?= te('Intern') ?></div>
+    <a class="<?= nav_active('admin/byod') ?>" href="<?= url('admin/byod') ?>"><i class="fa-solid fa-laptop"></i><?= te('Borang BYOD') ?></a>
+    <?php endif; ?>
     <?php if (can('records') || can('reports') || can('logs')): ?>
     <div class="nav-label"><?= te('Pemantauan') ?></div>
     <?php if (can('records')): ?><a class="<?= nav_active('admin/records') ?>" href="<?= url('admin/records') ?>"><i class="fa-solid fa-clipboard-check"></i><?= te('Rekod Pengakuan') ?></a><?php endif; ?>
@@ -55,6 +59,9 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
     <a class="<?= nav_active('staff/dashboard') ?>" href="<?= url('staff/dashboard') ?>"><i class="fa-solid fa-gauge-high"></i><?= te('Dashboard') ?></a>
     <a class="<?= nav_active('staff/polic') ?>" href="<?= url('staff/policies') ?>"><i class="fa-solid fa-file-signature"></i><?= te('Polisi Saya') ?></a>
     <a class="<?= nav_active('staff/history') ?>" href="<?= url('staff/history') ?>"><i class="fa-solid fa-clock-rotate-left"></i><?= te('Sejarah Pengakuan') ?></a>
+    <?php if (($me['role'] ?? '') === 'intern'): $byodPending = byod_pending_count((int) $me['id']); ?>
+    <a class="<?= nav_active('staff/byod') ?>" href="<?= url('staff/byod') ?>"><i class="fa-solid fa-laptop"></i><?= te('Borang BYOD') ?><?php if ($byodPending): ?><span class="nav-badge"><?= $byodPending ?></span><?php endif; ?></a>
+    <?php endif; ?>
   <?php endif; ?>
     <div class="nav-label"><?= te('Akaun') ?></div>
     <a class="<?= nav_active('notifications') ?>" href="<?= url('notifications') ?>"><i class="fa-solid fa-bell"></i><?= te('Notifikasi') ?><?php if ($unread): ?><span class="nav-badge"><?= $unread ?></span><?php endif; ?></a>

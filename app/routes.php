@@ -17,9 +17,12 @@ return [
     'staff/policy'      => ['staff', 'staff_policy', 'staff'],
     'staff/acknowledge' => ['staff', 'staff_acknowledge', 'staff', 'POST'],
     'staff/history'     => ['staff', 'staff_history', 'staff'],
+    'staff/byod'        => ['byod', 'byod_my', 'staff'],
+    'staff/byod/form'   => ['byod', 'byod_fill', 'staff'],
 
     // Dikongsi
     'file'                  => ['common', 'file_serve', 'any'],
+    'byod/file'             => ['byod', 'byod_file', 'any'],          // borang BYOD (HR / intern pemilik)
     'notifications'         => ['common', 'notifications_index', 'any'],
     'notifications/open'    => ['common', 'notifications_open', 'any'],
     'notifications/readall' => ['common', 'notifications_readall', 'any', 'POST'],
@@ -54,6 +57,12 @@ return [
     'admin/reports/export'  => ['records', 'reports_export', 'admin'],
     'admin/reports/print'   => ['records', 'reports_print', 'admin'],
     'admin/logs'            => ['records', 'logs_index', 'admin'],
+
+    // Borang BYOD intern (Super Admin & Admin Sumber Manusia sahaja — disemak dalam controller)
+    'admin/byod'            => ['byod', 'byod_admin_index', 'admin'],
+    'admin/byod/send'       => ['byod', 'byod_send', 'admin', 'POST'],
+    'admin/byod/view'       => ['byod', 'byod_admin_view', 'admin'],
+    'admin/byod/cancel'     => ['byod', 'byod_cancel', 'admin', 'POST'],
 
     // Super Admin sahaja
     'admin/access'          => ['staff_admin', 'access_index', 'super'],

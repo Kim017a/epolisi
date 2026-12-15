@@ -8,6 +8,7 @@
   const EN = {
     'Tidak sepadan': 'Does not match',
     'Hanya fail PDF dibenarkan.': 'Only PDF files are allowed.',
+    'Hanya fail PDF, JPG atau PNG dibenarkan.': 'Only PDF, JPG or PNG files are allowed.',
     'Saiz fail melebihi had {n} MB.': 'File size exceeds the {n} MB limit.',
     '{n} / {t} jabatan dipilih': '{n} / {t} departments selected',
     'Sila pilih sekurang-kurangnya satu jabatan.': 'Please select at least one department.',
@@ -156,7 +157,11 @@
       const f = input.files && input.files[0];
       zone.classList.remove('has-file'); show('');
       if (!f) return;
-      if (!/\.pdf$/i.test(f.name) || (f.type && f.type !== 'application/pdf')) { input.value = ''; return show(L('Hanya fail PDF dibenarkan.')); }
+      const exts = (input.dataset.ext || 'pdf').split(',');
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (!exts.includes(ext) || (exts.length === 1 && f.type && f.type !== 'application/pdf')) {
+        input.value = ''; return show(L(exts.length > 1 ? 'Hanya fail PDF, JPG atau PNG dibenarkan.' : 'Hanya fail PDF dibenarkan.'));
+      }
       if (f.size > +input.dataset.max) { input.value = ''; return show(L('Saiz fail melebihi had {n} MB.', { n: Math.round(input.dataset.max / 1048576) })); }
       zone.classList.add('has-file');
       label.textContent = f.name + ' (' + (f.size / 1024 / 1024).toFixed(2) + ' MB)';
@@ -201,6 +206,17 @@
         pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, true);
+  }
+
+  // Hantar borang BYOD: pilih semua intern
+  const bdAll = $('[data-bd-all]');
+  if (bdAll) {
+    const boxes = $$('.bd-interns input[type=checkbox]:not(:disabled)');
+    bdAll.addEventListener('change', () => boxes.forEach(b => { b.checked = bdAll.checked; }));
+    boxes.forEach(b => b.addEventListener('change', () => {
+      const n = boxes.filter(x => x.checked).length;
+      bdAll.checked = n === boxes.length; bdAll.indeterminate = n > 0 && n < boxes.length;
+    }));
   }
 
   // Kad agihan intern (Admin Sumber Manusia)
