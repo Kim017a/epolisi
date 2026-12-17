@@ -233,7 +233,13 @@ function badge(string $s): string
         'admin'     => ['new', 'Admin', 'fa-user-shield'],
         'staff'     => ['mute', 'Staf', 'fa-user'],
         'intern'    => ['intern', 'Intern', 'fa-user-graduate'],
+        'vendor'    => ['vendor', 'Vendor', 'fa-briefcase'],
         'byod_submitted' => ['ok', 'Telah dihantar', 'fa-paper-plane'],
+        'form_pending'   => ['warn', 'Belum diisi', 'fa-hourglass-half'],
+        'form_submitted' => ['new', 'Menunggu kelulusan', 'fa-hourglass-half'],
+        'form_approved'  => ['ok', 'Diluluskan', 'fa-circle-check'],
+        'form_rejected'  => ['bad', 'Ditolak', 'fa-circle-xmark'],
+        'mandatory'      => ['bad', 'Wajib', 'fa-asterisk'],
     ];
     [$c, $l, $i] = $map[$s] ?? ['mute', ucfirst($s), 'fa-circle'];
     return '<span class="bdg bdg-' . $c . '"><i class="fa-solid ' . $i . '"></i>' . te($l) . '</span>';
@@ -311,6 +317,14 @@ function password_problem(string $pw): ?string
     if (strlen($pw) > 72) return t('Kata laluan terlalu panjang (maksimum 72 aksara).');
     if (!preg_match('/[A-Za-z]/', $pw) || !preg_match('/\d/', $pw)) return t('Kata laluan mesti mengandungi huruf dan nombor.');
     return null;
+}
+
+/** Kata laluan awal lalai untuk akaun baharu / reset: Staf, Intern & Vendor (wajib ditukar semasa log masuk pertama). */
+const DEFAULT_PASSWORDS = ['staff' => 'Staff@123', 'intern' => 'Student@123', 'vendor' => 'Vendor@123'];
+
+function default_password(string $role): string
+{
+    return DEFAULT_PASSWORDS[$role] ?? temp_password(); // Admin: kata laluan rawak
 }
 
 function temp_password(): string

@@ -118,6 +118,8 @@ function profile_password(): void
         flash('danger', t('Pengesahan kata laluan tidak sepadan.'));
     } elseif (password_verify($new, $u['password_hash'])) {
         flash('danger', t('Kata laluan baharu mesti berbeza daripada kata laluan semasa.'));
+    } elseif (in_array($new, DEFAULT_PASSWORDS, true)) {
+        flash('danger', t('Kata laluan lalai sistem tidak boleh digunakan. Sila pilih kata laluan sendiri.'));
     } else {
         q('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
         session_regenerate_id(true);

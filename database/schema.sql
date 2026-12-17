@@ -4,7 +4,11 @@
 -- =====================================================================
 
 DROP VIEW IF EXISTS v_assigned;
+DROP TABLE IF EXISTS byod_settings;
 DROP TABLE IF EXISTS byod_forms;
+DROP TABLE IF EXISTS form_approvals;
+DROP TABLE IF EXISTS form_submissions;
+DROP TABLE IF EXISTS form_templates;
 DROP TABLE IF EXISTS activity_logs;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS acknowledgements;
@@ -33,8 +37,9 @@ CREATE TABLE users (
     email                 VARCHAR(150) NOT NULL,
     phone                 VARCHAR(30)  NULL,
     position              VARCHAR(100) NULL,
+    company               VARCHAR(150) NULL,
     password_hash         VARCHAR(255) NOT NULL,
-    role                  ENUM('superadmin','admin','staff','intern') NOT NULL DEFAULT 'staff',
+    role                  ENUM('superadmin','admin','staff','intern','vendor') NOT NULL DEFAULT 'staff',
     department_id         INT UNSIGNED NULL,
     status                ENUM('active','inactive') NOT NULL DEFAULT 'active',
     locale                VARCHAR(5) NULL,                 -- bahasa pilihan: ms / en
@@ -204,25 +209,78 @@ CREATE VIEW v_assigned AS
          OR (u.role = 'intern' AND pa.target_type = 'intern'))
     GROUP BY pa.policy_id, u.id;
 
--- Borang BYOD pelajar intern (HR muat naik borang, intern muat naik borang yang diisi)
-CREATE TABLE byod_forms (
+-- Borang (Lampiran 2, 3, 4): templat yang boleh diedit oleh admin bermodul 'forms'
+CREATE TABLE form_templates (
+    code          VARCHAR(30) PRIMARY KEY,
+    ref_prefix    VARCHAR(10) NOT NULL,
+    name          VARCHAR(120) NOT NULL,
+    icon          VARCHAR(40) NOT NULL DEFAULT 'fa-file-lines',
+    roles         VARCHAR(60) NOT NULL DEFAULT 'staff,intern,vendor',
+    mandatory     TINYINT(1) NOT NULL DEFAULT 0,
+    sort_order    INT NOT NULL DEFAULT 0,
+    title         VARCHAR(200) NOT NULL,
+    intro         TEXT NULL,
+    consent_title VARCHAR(100) NOT NULL DEFAULT 'Borang Persetujuan',
+    consent       TEXT NULL,
+    law_title     VARCHAR(100) NOT NULL DEFAULT 'Undang-undang & Peraturan',
+    law           TEXT NULL,
+    fields        JSON NOT NULL,
+    steps         JSON NOT NULL,
+    updated_by    INT UNSIGNED NULL,
+    updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_ftpl_user FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO form_templates (code, ref_prefix, name, icon, roles, mandatory, sort_order, title, intro, consent_title, consent, law_title, law, fields, steps) VALUES ('pks_akuan', 'AKP', 'Surat Akuan Pematuhan PKS', 'fa-file-signature', 'staff,intern,vendor', 1, 1, 'Surat Akuan Pematuhan Polisi Keselamatan Siber Majlis Bandaraya Alor Setar', 'Surat akuan ini wajib diisi oleh semua staf, pelajar latihan industri dan pembekal yang menggunakan perkhidmatan ICT Majlis Bandaraya Alor Setar (MBAS).\n* Polisi Keselamatan Siber MBAS boleh diperolehi di laman web rasmi Majlis Bandaraya Alor Setar.', 'Akuan Pematuhan', 'Saya telah menerima, membaca, memahami dan akur akan peruntukan-peruntukan yang terkandung di dalam Polisi Keselamatan Siber Majlis Bandaraya Alor Setar versi terkini.\nSaya bertanggungjawab untuk memastikan pematuhan PKS MBAS ini dan jika saya ingkar kepada peruntukan-peruntukan yang ditetapkan, maka tindakan sewajarnya boleh diambil ke atas diri saya.\nSaya juga bertanggungjawab untuk memastikan pematuhan PKS ini ke atas wakil syarikat, serta subkontraktor dan mana-mana rakan kongsi syarikat dalam memberi perkhidmatan di MBAS. (Pembekal sahaja)', 'Undang-undang & Peraturan', '', '[{"upper":true,"key":"full_name","section":"Maklumat Pengisytihar","label":"Nama (huruf besar)","type":"text","required":true,"placeholder":"","options":[]},{"placeholder":"900101-02-1234","key":"ic_no","section":"Maklumat Pengisytihar","label":"No. kad pengenalan","type":"ic","required":true,"upper":false,"options":[]},{"upper":true,"key":"position","section":"Maklumat Pengisytihar","label":"Jawatan","type":"text","required":true,"placeholder":"","options":[]},{"upper":true,"key":"department","section":"Maklumat Pengisytihar","label":"Bahagian / Nama syarikat","type":"text","required":true,"placeholder":"","options":[]}]', '["Pengesahan Pegawai Keselamatan ICT / Pengurus ICT"]');
+INSERT INTO form_templates (code, ref_prefix, name, icon, roles, mandatory, sort_order, title, intro, consent_title, consent, law_title, law, fields, steps) VALUES ('byod', 'BYOD', 'Permohonan Penggunaan Peranti Peribadi (BYOD)', 'fa-laptop', 'staff,intern,vendor', 0, 2, 'Borang Permohonan Penggunaan Peranti Peribadi (BYOD)', 'Borang ini perlu dilengkapkan oleh pelajar latihan industri yang ingin menggunakan peranti peribadi semasa tempoh latihan di Majlis Bandaraya Alor Setar.\n*Permohonan ini tidak terpakai bagi penggunaan telefon bimbit peribadi.', 'Borang Persetujuan', 'Saya memahami bahawa saya bertanggungjawab ke atas penjagaan dan keselamatan peranti saya dan sebarang data MBAS yang disimpan di dalamnya.\nSaya bersetuju untuk melaporkan sebarang kehilangan data atau kerosakan kepada Bahagian Teknologi Maklumat dengan segera.', 'Undang-undang & Peraturan', 'Akta Rahsia Rasmi 1972 [Akta 88]: maklumat rasmi tidak boleh didedahkan kepada pihak yang tidak berkenaan.\nAkta Jenayah Komputer 1997 [Akta 563]: capaian tanpa kebenaran ke atas sistem atau bahan komputer adalah satu kesalahan.\nDasar Keselamatan ICT organisasi: semua pengguna wajib mematuhi dasar dan peraturan keselamatan ICT yang berkuat kuasa.\nPelanggaran mana-mana akta atau peraturan di atas boleh menyebabkan tindakan undang-undang dan latihan industri ditamatkan.', '[{"key":"full_name","section":"Maklumat Pemohon","label":"Nama","type":"text","required":true,"placeholder":"","upper":true,"options":[]},{"key":"position","section":"Maklumat Pemohon","label":"Jawatan","type":"text","required":true,"placeholder":"cth: PELAJAR LATIHAN INDUSTRI","upper":true,"options":[]},{"key":"department","section":"Maklumat Pemohon","label":"Bahagian","type":"text","required":true,"placeholder":"cth: TEKNOLOGI MAKLUMAT","upper":true,"options":[]},{"key":"phone","section":"Maklumat Pemohon","label":"No. telefon","type":"text","required":true,"placeholder":"cth: 012-3456789","upper":false,"options":[]},{"key":"email","section":"Maklumat Pemohon","label":"Emel","type":"text","required":true,"placeholder":"cth: nama@contoh.com","upper":false,"options":[]},{"key":"device_type","section":"Maklumat Peranti","label":"Jenis peranti","type":"select","required":true,"placeholder":"","upper":false,"options":["Komputer riba (laptop)","Tablet","Lain-lain"]},{"key":"laptop_brand","section":"Maklumat Peranti","label":"Jenama","type":"text","required":true,"placeholder":"cth: DELL","upper":true,"options":[]},{"key":"laptop_model","section":"Maklumat Peranti","label":"Model","type":"text","required":true,"placeholder":"cth: LATITUDE 5440","upper":true,"options":[]},{"key":"laptop_serial","section":"Maklumat Peranti","label":"No. siri","type":"text","required":true,"placeholder":"cth: 5CD1234XYZ","upper":true,"options":[]},{"key":"laptop_os","section":"Maklumat Peranti","label":"Sistem pengoperasian (OS)","type":"text","required":true,"placeholder":"cth: WINDOWS 11 PRO","upper":true,"options":[]},{"key":"intern_start","section":"Maklumat Peranti","label":"Tempoh penggunaan: dari","type":"date","required":true,"placeholder":"","upper":false,"options":[]},{"key":"intern_end","section":"Maklumat Peranti","label":"Tempoh penggunaan: hingga","type":"date","required":true,"placeholder":"","upper":false,"options":[]},{"key":"purpose","section":"Tujuan","label":"Tujuan penggunaan peranti","type":"textarea","required":true,"placeholder":"cth: Digunakan untuk tugasan latihan industri di Bahagian Teknologi Maklumat.","upper":false,"options":[]},{"key":"sec_auth","section":"Kawalan Keselamatan","label":"Pengesahan peranti (cth.: kata laluan, biometrik, dll.)","type":"select","required":true,"placeholder":"","upper":false,"options":["Ada","Tiada"]},{"key":"sec_antivirus","section":"Kawalan Keselamatan","label":"Perisian antivirus / perlindungan malware","type":"select","required":true,"placeholder":"","upper":false,"options":["Ada","Tiada"]},{"key":"sec_lost","section":"Kawalan Keselamatan","label":"Pengurusan peranti hilang / dicuri (cth.: Find My Device app)","type":"select","required":true,"placeholder":"","upper":false,"options":["Ada","Tiada"]}]', '["Disokong oleh","Diluluskan oleh"]');
+INSERT INTO form_templates (code, ref_prefix, name, icon, roles, mandatory, sort_order, title, intro, consent_title, consent, law_title, law, fields, steps) VALUES ('pks_kecuali', 'PKP', 'Permohonan Pengecualian Pematuhan PKS', 'fa-file-circle-exclamation', 'staff,intern,vendor', 1, 3, 'Permohonan Pengecualian Pematuhan Polisi Keselamatan Siber Majlis Bandaraya Alor Setar', 'Borang ini diisi oleh pemohon yang memerlukan pengecualian daripada mematuhi mana-mana klausa dalam Polisi Keselamatan Siber Majlis Bandaraya Alor Setar (PKS MBAS).\n* Pengecualian ini hendaklah dimohon semula selepas tempoh 6 bulan daripada permohonan.', 'Borang Persetujuan', '', 'Undang-undang & Peraturan', '', '[{"upper":true,"key":"full_name","section":"Maklumat Pemohon","label":"Nama","type":"text","required":true,"placeholder":"","options":[]},{"upper":true,"key":"position","section":"Maklumat Pemohon","label":"Jawatan","type":"text","required":true,"placeholder":"","options":[]},{"upper":true,"key":"department","section":"Maklumat Pemohon","label":"Bahagian","type":"text","required":true,"placeholder":"","options":[]},{"key":"exempt_start","section":"Tempoh Pengecualian","label":"Tarikh mula pengecualian","type":"date","required":true,"placeholder":"","upper":false,"options":[]},{"key":"exempt_end","section":"Tempoh Pengecualian","label":"Tarikh tamat pengecualian","type":"date","required":true,"placeholder":"","upper":false,"options":[]},{"options":["Pengecualian (Klausa dalam PKS)","Justifikasi"],"key":"exempt_items","section":"Butiran Pengecualian","label":"Butiran pengecualian","type":"table","required":true,"placeholder":"","upper":false}]', '["Disokong oleh","Kelulusan Datuk Bandar MBAS"]');
+
+-- Borang yang dihantar kepada staf / intern / vendor: diisi dalam talian, kemudian diluluskan berperingkat
+CREATE TABLE form_submissions (
     id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id        INT UNSIGNED NOT NULL,
+    template_code  VARCHAR(30) NOT NULL DEFAULT 'byod',
     sent_by        INT UNSIGNED NULL,
     sent_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     due_date       DATE NULL,
     note           VARCHAR(500) NULL,
-    template_path  VARCHAR(255) NOT NULL,
-    template_name  VARCHAR(200) NOT NULL,
-    status         ENUM('pending','submitted') NOT NULL DEFAULT 'pending',
+    template_path  VARCHAR(255) NULL,
+    template_name  VARCHAR(200) NULL,
+    status         ENUM('pending','submitted','approved','rejected') NOT NULL DEFAULT 'pending',
+    full_name      VARCHAR(150) NULL,
+    answers        JSON NULL,
+    fields_json    JSON NULL,
+    form_title     VARCHAR(200) NULL,
+    consent_text   TEXT NULL,
+    consent_title  VARCHAR(100) NULL,
+    law_text       TEXT NULL,
+    law_title      VARCHAR(100) NULL,
+    steps_json     JSON NULL,
     file_path      VARCHAR(255) NULL,
     file_name      VARCHAR(200) NULL,
     file_size      INT UNSIGNED NULL,
     file_mime      VARCHAR(50)  NULL,
     submitted_at   DATETIME NULL,
+    decided_at     DATETIME NULL,
     ip_address     VARCHAR(45)  NULL,
     KEY idx_byod_user (user_id, status),
     KEY idx_byod_status (status),
+    KEY idx_form_tpl (template_code, status),
     CONSTRAINT fk_byod_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_byod_sender FOREIGN KEY (sent_by) REFERENCES users(id) ON DELETE SET NULL
+    CONSTRAINT fk_byod_sender FOREIGN KEY (sent_by) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_form_tpl FOREIGN KEY (template_code) REFERENCES form_templates(code) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE form_approvals (
+    id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    form_id      INT UNSIGNED NOT NULL,
+    step_no      TINYINT UNSIGNED NOT NULL,
+    step_label   VARCHAR(150) NOT NULL,
+    decision     ENUM('approved','rejected') NOT NULL,
+    officer_name VARCHAR(150) NULL,
+    remarks      VARCHAR(1000) NULL,
+    acted_by     INT UNSIGNED NULL,
+    acted_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_fa_step (form_id, step_no),
+    CONSTRAINT fk_fa_form FOREIGN KEY (form_id) REFERENCES form_submissions(id) ON DELETE CASCADE,
+    CONSTRAINT fk_fa_user FOREIGN KEY (acted_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

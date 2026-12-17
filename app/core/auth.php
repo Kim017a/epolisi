@@ -74,6 +74,7 @@ const ADMIN_PERMISSIONS = [
     'records'     => ['Rekod Pengakuan', 'fa-clipboard-check', 'Lihat rekod, hantar peringatan, eksport'],
     'reports'     => ['Laporan & Analitik', 'fa-chart-pie', 'Laporan, carta, cetak PDF & eksport'],
     'logs'        => ['Log Audit', 'fa-shield-halved', 'Lihat jejak audit sistem'],
+    'forms'       => ['Pengurusan Borang', 'fa-file-pen', 'Hantar borang, edit templat borang & luluskan permohonan'],
 ];
 
 /** Laluan modul → kebenaran yang diperlukan. Susunan ini juga menentukan halaman utama admin. */
@@ -86,15 +87,24 @@ const ROUTE_PERMISSIONS = [
     'admin/records'    => 'records',
     'admin/reports'    => 'reports',
     'admin/logs'       => 'logs',
+    'admin/forms'      => 'forms',
 ];
 
-const ROLE_LABELS = ['superadmin' => 'Super Admin', 'admin' => 'Admin (Pentadbir)', 'staff' => 'Staf', 'intern' => 'Intern'];
+const ROLE_LABELS = ['superadmin' => 'Super Admin', 'admin' => 'Admin (Pentadbir)', 'staff' => 'Staf', 'intern' => 'Intern', 'vendor' => 'Vendor / Pembekal'];
 
 /** Kod jabatan Sumber Manusia: hanya Admin jabatan ini (dan Super Admin) boleh agih polisi kepada intern. */
 const HR_DEPT_CODE = 'SM';
 
 /** Peranan yang menggunakan portal staf (baca & akui polisi). */
 const STAFF_ROLES = ['staff', 'intern'];
+
+/** Peranan bukan pentadbir: staf, intern & vendor (pembekal). Vendor hanya menggunakan modul borang. */
+const MEMBER_ROLES = ['staff', 'intern', 'vendor'];
+
+function is_member_role(?string $role): bool
+{
+    return in_array($role, MEMBER_ROLES, true);
+}
 
 function is_staff_role(?string $role): bool
 {
@@ -129,7 +139,19 @@ function can(string $perm, ?array $u = null): bool
     if (!$u) return false;
     if ($u['role'] === 'superadmin') return true;
     if ($u['role'] !== 'admin') return false;
+    if ($perm === 'staff' && is_hr_admin($u)) return true; // Admin HR sentiasa boleh daftar & urus akaun staf / intern
     return in_array($perm, user_permissions((int) $u['id']), true);
+}
+
+/** Admin dalam jabatan Sumber Manusia. */
+function is_hr_admin(?array $u = null): bool
+{
+    $u ??= current_user();
+    if (!$u || ($u['role'] ?? '') !== 'admin' || empty($u['department_id'])) return false;
+    static $codes = [];
+    $d = (int) $u['department_id'];
+    $codes[$d] ??= (string) val('SELECT code FROM departments WHERE id = ?', [$d]);
+    return $codes[$d] === HR_DEPT_CODE;
 }
 
 function route_permission(string $r): ?string
@@ -156,11 +178,12 @@ function home_route(?array $u): string
 {
     if (!$u) return 'login';
     if (is_staff_role($u['role'])) return 'staff/dashboard';
+    if ($u['role'] === 'vendor') return 'forms/my';
     if ($u['role'] === 'superadmin') return 'admin/dashboard';
     foreach (ROUTE_PERMISSIONS as $prefix => $perm) {
         if (can($perm, $u)) {
             return ['dashboard' => 'admin/dashboard', 'policies' => 'admin/policies', 'categories' => 'admin/categories', 'staff' => 'admin/staff',
-                    'departments' => 'admin/departments', 'records' => 'admin/records', 'reports' => 'admin/reports', 'logs' => 'admin/logs'][$perm];
+                    'departments' => 'admin/departments', 'records' => 'admin/records', 'reports' => 'admin/reports', 'logs' => 'admin/logs', 'forms' => 'admin/forms'][$perm];
         }
     }
     return 'profile'; // admin tanpa sebarang kebenaran modul

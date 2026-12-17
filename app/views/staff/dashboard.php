@@ -11,11 +11,11 @@
   <?php endif; ?>
 </div>
 
-<?php if ($me['role'] === 'intern' && ($byodN = byod_pending_count((int) $me['id']))): ?>
-<a class="card-x bd-alert mb-4" href="<?= url('staff/byod') ?>">
-  <span class="bd-alert-ic"><i class="fa-solid fa-laptop"></i></span>
-  <span class="flex-grow-1"><b><?= te('Borang BYOD perlu diisi') ?></b><small><?= te('Admin Sumber Manusia telah menghantar {n} borang pendaftaran peranti peribadi kepada anda.', ['n' => $byodN]) ?></small></span>
-  <span class="btn btn-navy"><i class="fa-solid fa-file-arrow-up me-1"></i><?= te('Isi & Muat Naik') ?></span>
+<?php if ($formN = forms_pending_count((int) $me['id'])): ?>
+<a class="card-x bd-alert mb-4" href="<?= url('forms/my') ?>">
+  <span class="bd-alert-ic"><i class="fa-solid fa-file-pen"></i></span>
+  <span class="flex-grow-1"><b><?= te('Borang perlu diisi') ?></b><small><?= te('Anda mempunyai {n} borang yang perlu diisi dan dihantar dalam sistem.', ['n' => $formN]) ?></small></span>
+  <span class="btn btn-navy"><i class="fa-solid fa-pen-to-square me-1"></i><?= te('Isi Borang') ?></span>
 </a>
 <?php endif; ?>
 

@@ -115,6 +115,18 @@ const NOTIFICATION_TEMPLATES = [
     'Tarikh akhir pengakuan polisi {ref} telah tamat. Sila buat pengakuan dengan segera.',
     'Pengakuan anda untuk {title} (v{ver}) telah direkodkan pada {time}.',
     'Sistem telah dipasang dengan data contoh. Sila tukar kata laluan lalai anda.',
+    'Borang perlu diisi: {form}',
+    'Borang diterima: {name}',
+    'Borang ditolak: {form}',
+    'Borang diluluskan: {form}',
+    'Borang disokong: {form}',
+    'Sila isi borang "{title}" dalam sistem sebelum {due}.',
+    'Sila isi borang "{title}" dalam sistem.',
+    '{name} ({no}) telah mengisi borang {form} ({ref}) dan menunggu "{step}".',
+    '{name} ({no}) telah mengisi borang {form} ({ref}).',
+    'Borang {ref} ditolak pada peringkat "{step}". Catatan: {remarks}',
+    'Borang {ref} telah diluluskan sepenuhnya.',
+    'Borang {ref} telah melepasi peringkat "{step}" dan kini menunggu "{next}".',
 ];
 
 /** Terjemah teks notifikasi tersimpan (tajuk / mesej). Teks tanpa templat dipulangkan asal. */

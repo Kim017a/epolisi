@@ -49,12 +49,18 @@ $step = function (int $n, string $title, string $sub, string $icon) {
             <label class="form-label" for="department_id"><?= te('Jabatan') ?></label>
             <select class="form-select<?= $inv('department_id') ?>" id="department_id" name="department_id"><?= options($depts, $data['department_id'], 'id', 'name', t('— Tiada —')) ?></select>
             <?= $err('department_id') ?>
-            <small class="text-muted"><?= te('Menentukan polisi yang boleh dilihat oleh staf ini.') ?></small>
+            <small class="text-muted"><?= te('Menentukan polisi yang boleh dilihat oleh staf ini. Pilihan untuk vendor.') ?></small>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="position"><?= te('Jawatan') ?> <small class="text-muted fw-normal"><?= te('(pilihan)') ?></small></label>
             <input class="form-control<?= $inv('position') ?>" id="position" name="position" value="<?= e($data['position'] ?? '') ?>" maxlength="100" placeholder="<?= te('cth: Pegawai Teknologi Maklumat') ?>">
             <?= $err('position') ?>
+          </div>
+          <div class="col-12" data-vendor-only>
+            <label class="form-label" for="company"><?= te('Nama syarikat') ?> <span class="text-danger">*</span></label>
+            <input class="form-control<?= $inv('company') ?>" id="company" name="company" value="<?= e($data['company'] ?? '') ?>" maxlength="150" data-case="upper" placeholder="<?= te('cth: SYARIKAT TEKNOLOGI ABC SDN. BHD.') ?>">
+            <?= $err('company') ?>
+            <small class="text-muted"><?= te('Vendor hanya boleh log masuk untuk mengisi borang yang dihantar kepada mereka.') ?></small>
           </div>
         </div>
       </section>
@@ -65,12 +71,12 @@ $step = function (int $n, string $title, string $sub, string $icon) {
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="role"><?= te('Peranan') ?></label>
-            <select class="form-select<?= $inv('role') ?>" id="role" name="role" data-role-select <?= $isSelf || !$super ? 'disabled' : '' ?>>
+            <select class="form-select<?= $inv('role') ?>" id="role" name="role" data-role-select <?= $isSelf ? 'disabled' : '' ?>>
               <?php foreach ($roles as $rk => $rl): ?>
                 <option value="<?= $rk ?>" <?= $data['role'] === $rk ? 'selected' : '' ?>><?= te($rl) ?></option>
               <?php endforeach; ?>
             </select>
-            <?php if ($isSelf || !$super): ?><input type="hidden" name="role" value="<?= e($isSelf ? $data['role'] : 'staff') ?>"><?php endif; ?>
+            <?php if ($isSelf): ?><input type="hidden" name="role" value="<?= e($data['role']) ?>"><?php endif; ?>
             <?= $err('role') ?>
             <?php if (!$super): ?><small class="text-muted"><?= te('Hanya Super Admin boleh mencipta akaun Admin.') ?></small><?php endif; ?>
           </div>
@@ -87,7 +93,7 @@ $step = function (int $n, string $title, string $sub, string $icon) {
           <div class="col-12" data-perm-panel>
             <div class="perm-panel<?= isset($errors['perms']) ? ' is-invalid' : '' ?>">
               <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                <div><b class="text-navy"><i class="fa-solid fa-user-lock me-1"></i><?= te('Akses Modul Admin') ?></b><div class="small text-muted"><?= te('Pilih modul yang boleh dilihat dan diurus oleh admin ini.') ?></div></div>
+                <div><b class="text-navy"><i class="fa-solid fa-user-lock me-1"></i><?= te('Akses Modul Admin') ?></b><div class="small text-muted"><?= te('Pilih modul yang boleh dilihat dan diurus oleh admin ini.') ?></div><div class="small text-muted"><i class="fa-solid fa-circle-info me-1"></i><?= te('Admin jabatan Sumber Manusia sentiasa boleh mendaftar dan mengurus akaun staf & intern.') ?></div></div>
                 <label class="form-check small mb-0"><input class="form-check-input" type="checkbox" data-perm-all> <?= te('Pilih semua') ?></label>
               </div>
               <div class="perm-grid" data-perm-row>
@@ -118,12 +124,12 @@ $step = function (int $n, string $title, string $sub, string $icon) {
           <div class="card-x-head"><h3><i class="fa-solid fa-key me-2 text-muted"></i><?= te('Kata Laluan Awal') ?></h3></div>
           <label class="form-label" for="password"><?= te('Kata laluan') ?> <small class="text-muted fw-normal"><?= te('(pilihan)') ?></small></label>
           <div class="input-group">
-            <input class="form-control<?= $inv('password') ?>" type="password" id="password" name="password" form="userForm" maxlength="72" autocomplete="new-password" placeholder="<?= te('Biarkan kosong untuk jana automatik') ?>">
+            <input class="form-control<?= $inv('password') ?>" type="password" id="password" name="password" form="userForm" maxlength="72" autocomplete="new-password" placeholder="<?= te('Biarkan kosong untuk kata laluan lalai') ?>" data-pw-defaults="<?= e(json_encode(DEFAULT_PASSWORDS)) ?>">
             <button class="btn btn-light border" type="button" data-pw-toggle="password" title="<?= te('Tunjuk / sorok') ?>"><i class="fa-regular fa-eye"></i></button>
           </div>
           <?= $err('password') ?>
           <ul class="uf-notes">
-            <li><i class="fa-solid fa-wand-magic-sparkles"></i><?= te('Jika kosong, kata laluan sementara dijana dan dipaparkan selepas akaun dicipta.') ?></li>
+            <li><i class="fa-solid fa-key"></i><span><?= te('Jika kosong, kata laluan lalai digunakan:') ?><br><?= te('Staf') ?>: <code>Staff@123</code> · <?= te('Intern') ?>: <code>Student@123</code> · <?= te('Vendor') ?>: <code>Vendor@123</code><br><small class="text-muted"><?= te('Admin: kata laluan sementara dijana automatik.') ?></small></span></li>
             <li><i class="fa-solid fa-rotate"></i><?= te('Pengguna wajib menukar kata laluan semasa log masuk pertama.') ?></li>
           </ul>
         <?php else: ?>
@@ -148,7 +154,7 @@ $step = function (int $n, string $title, string $sub, string $icon) {
           <dt><?= te('Kata laluan sementara') ?></dt><dd><?= (int) $user['must_change_password'] ? te('Ya — perlu ditukar') : te('Tidak') ?></dd>
         </dl>
         <div class="d-grid gap-2">
-          <form method="post" action="<?= url('admin/staff/reset') ?>" data-confirm="<?= te('Jana kata laluan sementara baharu untuk {name}? Kata laluan semasa tidak lagi sah.', ['name' => $user['name']]) ?>">
+          <form method="post" action="<?= url('admin/staff/reset') ?>" data-confirm="<?= isset(DEFAULT_PASSWORDS[$user['role']]) ? te('Tetapkan semula kata laluan {name} kepada kata laluan lalai {pw}? Kata laluan semasa tidak lagi sah.', ['name' => $user['name'], 'pw' => DEFAULT_PASSWORDS[$user['role']]]) : te('Jana kata laluan sementara baharu untuk {name}? Kata laluan semasa tidak lagi sah.', ['name' => $user['name']]) ?>">
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $user['id'] ?>">
             <button class="btn btn-outline-navy btn-sm w-100"><i class="fa-solid fa-key me-1"></i><?= te('Reset Kata Laluan & Buka Kunci') ?></button>
           </form>

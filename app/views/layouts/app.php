@@ -40,9 +40,9 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
     <?php if (can('staff')): ?><a class="<?= nav_active('admin/staff') ?>" href="<?= url('admin/staff') ?>"><i class="fa-solid fa-users"></i><?= te($isSuper ? 'Pengurusan Pengguna' : 'Pengurusan Staf') ?></a><?php endif; ?>
     <?php if (can('departments')): ?><a class="<?= nav_active('admin/department') ?>" href="<?= url('admin/departments') ?>"><i class="fa-solid fa-sitemap"></i><?= e(tx('menu', 'Jabatan')) ?></a><?php endif; ?>
     <?php endif; ?>
-    <?php if (can_assign_interns()): ?>
-    <div class="nav-label"><?= te('Intern') ?></div>
-    <a class="<?= nav_active('admin/byod') ?>" href="<?= url('admin/byod') ?>"><i class="fa-solid fa-laptop"></i><?= te('Borang BYOD') ?></a>
+    <?php if (can('forms')): $formsWaiting = forms_waiting_count(); ?>
+    <div class="nav-label"><?= te('Borang') ?></div>
+    <a class="<?= nav_active('admin/forms') ?>" href="<?= url('admin/forms') ?>"><i class="fa-solid fa-file-pen"></i><?= te('Pengurusan Borang') ?><?php if ($formsWaiting): ?><span class="nav-badge" title="<?= te('Menunggu kelulusan') ?>"><?= $formsWaiting ?></span><?php endif; ?></a>
     <?php endif; ?>
     <?php if (can('records') || can('reports') || can('logs')): ?>
     <div class="nav-label"><?= te('Pemantauan') ?></div>
@@ -56,11 +56,13 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
     <?php endif; ?>
   <?php else: ?>
     <div class="nav-label"><?= te('Utama') ?></div>
+    <?php if (is_staff_role($me['role'] ?? '')): ?>
     <a class="<?= nav_active('staff/dashboard') ?>" href="<?= url('staff/dashboard') ?>"><i class="fa-solid fa-gauge-high"></i><?= te('Dashboard') ?></a>
     <a class="<?= nav_active('staff/polic') ?>" href="<?= url('staff/policies') ?>"><i class="fa-solid fa-file-signature"></i><?= te('Polisi Saya') ?></a>
     <a class="<?= nav_active('staff/history') ?>" href="<?= url('staff/history') ?>"><i class="fa-solid fa-clock-rotate-left"></i><?= te('Sejarah Pengakuan') ?></a>
-    <?php if (($me['role'] ?? '') === 'intern'): $byodPending = byod_pending_count((int) $me['id']); ?>
-    <a class="<?= nav_active('staff/byod') ?>" href="<?= url('staff/byod') ?>"><i class="fa-solid fa-laptop"></i><?= te('Borang BYOD') ?><?php if ($byodPending): ?><span class="nav-badge"><?= $byodPending ?></span><?php endif; ?></a>
+    <?php endif; ?>
+    <?php if (is_member_role($me['role'] ?? '')): $formsPending = forms_pending_count((int) $me['id']); ?>
+    <a class="<?= nav_active('forms/') ?>" href="<?= url('forms/my') ?>"><i class="fa-solid fa-file-pen"></i><?= te('Borang Saya') ?><?php if ($formsPending): ?><span class="nav-badge"><?= $formsPending ?></span><?php endif; ?></a>
     <?php endif; ?>
   <?php endif; ?>
     <div class="nav-label"><?= te('Akaun') ?></div>
@@ -112,7 +114,7 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
       <div class="dropdown">
         <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           <span class="avatar"><?= e($initials) ?></span>
-          <span class="d-none d-md-block text-start"><b><?= e($me['name']) ?></b><small><?= $isSuper ? te('Super Admin') : ($isAdmin ? te('Pentadbir') : e($me['dept_name'] ?? t('Staf'))) ?></small></span>
+          <span class="d-none d-md-block text-start"><b><?= e($me['name']) ?></b><small><?= $isSuper ? te('Super Admin') : ($isAdmin ? te('Pentadbir') : e(($me['role'] === 'vendor' ? ($me['company'] ?? '') : ($me['dept_name'] ?? '')) ?: t($me['role'] === 'vendor' ? 'Vendor' : 'Staf'))) ?></small></span>
           <i class="fa-solid fa-chevron-down small text-muted"></i>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">

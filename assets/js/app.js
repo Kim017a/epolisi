@@ -273,10 +273,20 @@
   // Borang pengguna: panel kebenaran hanya untuk peranan Admin
   const roleSel = $('[data-role-select]');
   if (roleSel) {
-    const panel = $('[data-perm-panel]'), note = $('[data-super-note]');
+    const panel = $('[data-perm-panel]'), note = $('[data-super-note]'), pw = $('[data-pw-defaults]');
+    const defs = pw ? JSON.parse(pw.dataset.pwDefaults || '{}') : {};
     const apply = () => {
       if (panel) panel.hidden = roleSel.value !== 'admin';
       if (note) note.hidden = roleSel.value !== 'superadmin';
+      $$('[data-vendor-only]').forEach(el => { el.hidden = roleSel.value !== 'vendor'; });
+      // Kata laluan lalai ikut peranan: Staf → Staff@123, Intern → Student@123 (tidak ganti kata laluan yang ditaip sendiri)
+      if (pw && (pw.value === '' || Object.values(defs).includes(pw.value))) {
+        pw.value = defs[roleSel.value] || '';
+        pw.type = pw.value ? 'text' : 'password';
+        const tg = $(`[data-pw-toggle="${pw.id}"]`);
+        if (tg) tg.innerHTML = pw.type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+        pw.dispatchEvent(new Event('input'));
+      }
     };
     roleSel.addEventListener('change', apply);
     apply();
@@ -306,6 +316,187 @@
     });
     sync();
   }
+
+  // Pembina borang: tab, buka/tutup soalan, tambah / buang / susun
+  const fbForm = $('[data-fb-form]');
+  if (fbForm) {
+    const tabs = $$('[data-fb-tab]', fbForm), panels = $$('[data-fb-panel]', fbForm);
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.toggle('on', x === t));
+      panels.forEach(p => { p.hidden = p.dataset.fbPanel !== t.dataset.fbTab; });
+    }));
+  }
+  const fb = $('[data-fb]');
+  if (fb) {
+    const list = $('[data-fb-list]', fb), tpl = $('[data-fb-tpl]', fb), cnt = $('[data-fb-count]');
+    const types = JSON.parse(fb.dataset.types || '{}');
+    const rows = () => $$('[data-fb-row]', list);
+    const sections = () => {
+      $$('.fb-secline', list).forEach(el => el.parentNode.removeChild(el));
+      let prev = null;
+      rows().forEach(r => {
+        const s = $('[data-fb-sec]', r).value.trim() || fb.dataset.nosec;
+        if (s !== prev) {
+          const h = document.createElement('div');
+          h.className = 'fb-secline';
+          h.innerHTML = '<i class="fa-solid fa-layer-group"></i><span></span>';
+          h.lastChild.textContent = s;
+          list.insertBefore(h, r);
+          prev = s;
+        }
+      });
+    };
+    const renumber = () => {
+      rows().forEach((r, i) => {
+        $$('[name^="fields["]', r).forEach(el => { el.name = el.name.replace(/^fields\[[^\]]*\]/, `fields[${i}]`); });
+      });
+      if (cnt) cnt.textContent = rows().length;
+      sections();
+    };
+    const sync = r => {
+      const t = $('[data-fb-type]', r).value, m = types[t] || {};
+      $('.fb-opt', r).hidden = !['select', 'table'].includes(t);
+      const ol = $('[data-fb-optl]', r); if (ol) ol.textContent = t === 'table' ? ol.dataset.tbl : ol.dataset.sel;
+      $('.fb-upper', r).hidden = t !== 'text';
+      $('.fb-ph', r).hidden = ['tick', 'select', 'date', 'table'].includes(t);
+      $('[data-fb-ic]', r).className = 'fa-solid ' + (m.icon || 'fa-font');
+      $('[data-fb-tl]', r).textContent = m.label || t;
+      $('[data-fb-title]', r).textContent = $('[data-fb-label]', r).value.trim() || fb.dataset.untitled;
+      const req = $('[data-fb-reqbox]', r).checked, rq = $('[data-fb-rq]', r);
+      rq.textContent = req ? fb.dataset.req : fb.dataset.opt;
+      rq.classList.toggle('on', req);
+    };
+    const open = (r, on) => {
+      if (on) rows().forEach(x => { if (x !== r) x.classList.remove('open'); });
+      r.classList.toggle('open', on);
+    };
+    rows().forEach(sync);
+    sections();
+    list.addEventListener('input', e => {
+      const r = e.target.closest('[data-fb-row]'); if (!r) return;
+      sync(r);
+      if (e.target.matches('[data-fb-sec]')) sections();
+    });
+    list.addEventListener('change', e => { const r = e.target.closest('[data-fb-row]'); if (r) sync(r); });
+    list.addEventListener('click', e => {
+      const r = e.target.closest('[data-fb-row]'); if (!r) return;
+      const b = e.target.closest('button');
+      if (b && b.matches('[data-fb-up]')) {
+        const p = r.previousElementSibling && r.previousElementSibling.matches('.fb-secline') ? r.previousElementSibling.previousElementSibling : r.previousElementSibling;
+        if (p) { list.insertBefore(r, p); renumber(); flash(r); }
+      } else if (b && b.matches('[data-fb-down]')) {
+        let n = r.nextElementSibling; if (n && n.matches('.fb-secline')) n = n.nextElementSibling;
+        if (n) { list.insertBefore(n, r); renumber(); flash(r); }
+      } else if (b && b.matches('[data-fb-del]')) {
+        const lbl = $('[data-fb-label]', r).value.trim() || fb.dataset.untitled;
+        askConfirm(fb.dataset.delMsg.replace('{label}', lbl), 'danger').then(ok => { if (ok) { r.parentNode.removeChild(r); renumber(); } });
+      } else if (e.target.closest('[data-fb-toggle]')) {
+        open(r, !r.classList.contains('open'));
+      }
+    });
+    const flash = r => { r.classList.add('fb-moved'); setTimeout(() => r.classList.remove('fb-moved'), 500); };
+    $$('[data-fb-add]', fb).forEach(btn => btn.addEventListener('click', () => {
+      list.insertAdjacentHTML('beforeend', tpl.innerHTML);
+      const r = rows().pop();
+      sync(r); renumber(); open(r, true);
+      r.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('[data-fb-label]', r).focus({ preventScroll: true });
+    }));
+    fbForm.addEventListener('submit', renumber);
+  }
+
+  // Hantar borang: pilih borang → tapis penerima ikut peranan, cari, pilih semua
+  const fmSend = $('[data-fm-send]');
+  if (fmSend) {
+    const tpls = JSON.parse(fmSend.dataset.tpls || '{}');
+    const users = $$('[data-fm-user]', fmSend), all = $('[data-fm-all]', fmSend), cnt = $('[data-fm-count]', fmSend);
+    const none = $('[data-fm-none]', fmSend), submit = $('[data-fm-submit]', fmSend), search = $('[data-fm-search]', fmSend);
+    let role = '';
+    const code = () => { const r = $('[data-fm-tpl]:checked', fmSend); return r ? r.value : ''; };
+    const visible = () => users.filter(u => !u.hidden);
+    const selectable = () => visible().filter(u => !$('input', u).disabled);
+    const apply = () => {
+      const c = code(), t = tpls[c] || { roles: [] }, q = (search.value || '').trim().toLowerCase();
+      users.forEach(u => {
+        const has = (s) => (u.dataset[s] || '').split(',').includes(c);
+        const okRole = t.roles.includes(u.dataset.role) && (!role || u.dataset.role === role);
+        u.hidden = !okRole || (q && !u.dataset.q.includes(q));
+        const busy = has('pending'), cb = $('input', u);
+        cb.disabled = busy;
+        if (busy || !okRole) cb.checked = false;
+        u.classList.toggle('busy', busy);
+        $('[data-fm-busy]', u).hidden = !busy;
+        $('[data-fm-has]', u).hidden = busy || !has('done');
+      });
+      none.hidden = visible().length > 0;
+      refresh();
+    };
+    const refresh = () => {
+      const sel = selectable(), n = users.filter(u => $('input', u).checked).length;
+      if (cnt) cnt.textContent = (fmSend.dataset.countMsg || '{n}').replace('{n}', sel.length);
+      if (all) { all.checked = sel.length > 0 && sel.every(u => $('input', u).checked); all.disabled = !sel.length; }
+      if (submit) submit.disabled = n === 0;
+    };
+    $$('[data-fm-tpl]', fmSend).forEach(r => r.addEventListener('change', apply));
+    $$('[data-fm-role]', fmSend).forEach(b => b.addEventListener('click', () => {
+      role = b.dataset.fmRole;
+      $$('[data-fm-role]', fmSend).forEach(x => x.classList.toggle('on', x === b));
+      apply();
+    }));
+    if (search) search.addEventListener('input', apply);
+    if (all) all.addEventListener('change', () => { selectable().forEach(u => { $('input', u).checked = all.checked; }); refresh(); });
+    fmSend.addEventListener('change', e => { if (e.target.name === 'users[]') refresh(); });
+    apply();
+  }
+
+  // Medan jadual (baris berulang) pada borang
+  $$('[data-fm-table]').forEach(box => {
+    const body = $('[data-fm-rows]', box), tpl = $('[data-fm-tpl]', box), add = $('[data-fm-add]', box);
+    const max = parseInt(box.dataset.max || '20', 10);
+    const renumber = () => {
+      const rows = $$('tr', body);
+      rows.forEach((tr, i) => {
+        $('[data-fm-no]', tr).textContent = i + 1;
+        $$('textarea', tr).forEach(t => { t.name = t.name.replace(/\]\[[^\]]*\]\[(\d+)\]$/, `][${i}][$1]`); });
+      });
+      add.disabled = rows.length >= max;
+    };
+    add.addEventListener('click', () => {
+      body.insertAdjacentHTML('beforeend', tpl.innerHTML);
+      renumber();
+      const t = $('textarea', body.lastElementChild); if (t) t.focus();
+    });
+    body.addEventListener('click', e => {
+      const b = e.target.closest('[data-fm-del]'); if (!b) return;
+      const tr = b.closest('tr');
+      if ($$('tr', body).length > 1) tr.parentNode.removeChild(tr);
+      else $$('textarea', tr).forEach(t => { t.value = ''; });
+      renumber();
+    });
+    renumber();
+  });
+
+  // Keputusan kelulusan: catatan wajib bila ditolak
+  const fmDec = $('[data-fm-decide]');
+  if (fmDec) {
+    const rem = $('[name="remarks"]', fmDec);
+    $$('[name="decision"]', fmDec).forEach(r => r.addEventListener('change', () => {
+      const rej = $('[name="decision"]:checked', fmDec).value === 'reject';
+      rem.required = rej;
+      fmDec.classList.toggle('is-reject', rej);
+    }));
+  }
+
+  // No. kad pengenalan: format automatik YYMMDD-PB-###G
+  $$("input[data-ic]").forEach(inp => {
+    const fmt = () => {
+      const d = inp.value.replace(/\D/g, "").slice(0, 12);
+      const v = d.length > 8 ? `${d.slice(0, 6)}-${d.slice(6, 8)}-${d.slice(8)}` : d.length > 6 ? `${d.slice(0, 6)}-${d.slice(6)}` : d;
+      if (v !== inp.value) inp.value = v;
+    };
+    inp.addEventListener("input", fmt);
+    fmt();
+  });
 
   // Huruf besar / kecil automatik semasa menaip (data-case="upper" | "lower")
   $$('input[data-case]').forEach(inp => {

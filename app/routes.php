@@ -17,12 +17,16 @@ return [
     'staff/policy'      => ['staff', 'staff_policy', 'staff'],
     'staff/acknowledge' => ['staff', 'staff_acknowledge', 'staff', 'POST'],
     'staff/history'     => ['staff', 'staff_history', 'staff'],
-    'staff/byod'        => ['byod', 'byod_my', 'staff'],
-    'staff/byod/form'   => ['byod', 'byod_fill', 'staff'],
+    'forms/my'          => ['forms', 'forms_my', 'member'],     // borang staf / intern / vendor
+    'forms/fill'        => ['forms', 'forms_fill', 'member'],
+    'staff/byod'        => ['forms', 'forms_legacy', 'any'],    // pautan lama
+    'staff/byod/form'   => ['forms', 'forms_legacy', 'any'],
 
     // Dikongsi
     'file'                  => ['common', 'file_serve', 'any'],
-    'byod/file'             => ['byod', 'byod_file', 'any'],          // borang BYOD (HR / intern pemilik)
+    'forms/file'            => ['forms', 'forms_file', 'any'],         // lampiran lama (admin borang / pemilik)
+    'forms/print'           => ['forms', 'forms_print', 'any'],        // cetak borang (admin borang / pemilik)
+    'byod/print'            => ['forms', 'forms_legacy', 'any'],
     'notifications'         => ['common', 'notifications_index', 'any'],
     'notifications/open'    => ['common', 'notifications_open', 'any'],
     'notifications/readall' => ['common', 'notifications_readall', 'any', 'POST'],
@@ -59,10 +63,14 @@ return [
     'admin/logs'            => ['records', 'logs_index', 'admin'],
 
     // Borang BYOD intern (Super Admin & Admin Sumber Manusia sahaja — disemak dalam controller)
-    'admin/byod'            => ['byod', 'byod_admin_index', 'admin'],
-    'admin/byod/send'       => ['byod', 'byod_send', 'admin', 'POST'],
-    'admin/byod/view'       => ['byod', 'byod_admin_view', 'admin'],
-    'admin/byod/cancel'     => ['byod', 'byod_cancel', 'admin', 'POST'],
+    'admin/forms'           => ['forms', 'forms_admin_index', 'admin'],
+    'admin/forms/send'      => ['forms', 'forms_send', 'admin', 'POST'],
+    'admin/forms/view'      => ['forms', 'forms_admin_view', 'admin'],
+    'admin/forms/decide'    => ['forms', 'forms_decide', 'admin', 'POST'],
+    'admin/forms/cancel'    => ['forms', 'forms_cancel', 'admin', 'POST'],
+    'admin/forms/settings'  => ['forms', 'forms_settings_edit', 'admin'],
+    'admin/byod'            => ['forms', 'forms_legacy', 'any'],      // pautan lama
+    'admin/byod/view'       => ['forms', 'forms_legacy', 'any'],
 
     // Super Admin sahaja
     'admin/access'          => ['staff_admin', 'access_index', 'super'],

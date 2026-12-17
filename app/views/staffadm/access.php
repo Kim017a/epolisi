@@ -26,17 +26,21 @@
           </tr>
         </thead>
         <tbody>
-        <?php foreach ($admins as $a): $have = $map[(int) $a['id']] ?? []; ?>
+        <?php foreach ($admins as $a): $have = $map[(int) $a['id']] ?? []; $hr = ($a['dept_code'] ?? '') === HR_DEPT_CODE; ?>
           <tr data-perm-row>
             <td>
               <a class="fw-semibold" href="<?= e(url('admin/staff/form', ['id' => $a['id']])) ?>"><?= e($a['name']) ?></a>
               <div class="small text-muted"><?= e($a['staff_no']) ?> · <?= e($a['dept'] ?? '—') ?></div>
               <?php if ($a['status'] !== 'active'): ?><?= badge('inactive') ?><?php endif; ?>
-              <?php if (!$have): ?><span class="bdg bdg-bad"><i class="fa-solid fa-ban"></i><?= te('Tiada akses') ?></span><?php endif; ?>
+              <?php if (!$have && !$hr): ?><span class="bdg bdg-bad"><i class="fa-solid fa-ban"></i><?= te('Tiada akses') ?></span><?php endif; ?>
             </td>
             <?php foreach (ADMIN_PERMISSIONS as $k => $_): ?>
               <td class="text-center">
+                <?php if ($hr && $k === 'staff'): ?>
+                <input class="form-check-input" type="checkbox" checked disabled title="<?= te('Automatik untuk Admin Sumber Manusia') ?>" aria-label="<?= te('Automatik untuk Admin Sumber Manusia') ?>"><div class="small text-muted" style="font-size:10.5px"><?= te('Auto (HR)') ?></div>
+                <?php else: ?>
                 <input class="form-check-input perm-box" type="checkbox" name="perm[<?= (int) $a['id'] ?>][]" value="<?= $k ?>" <?= in_array($k, $have, true) ? 'checked' : '' ?> aria-label="<?= te('{module} untuk {name}', ['module' => t(ADMIN_PERMISSIONS[$k][0]), 'name' => $a['name']]) ?>">
+                <?php endif; ?>
               </td>
             <?php endforeach; ?>
             <td class="text-center"><input class="form-check-input" type="checkbox" data-perm-all aria-label="<?= te('Pilih semua untuk {name}', ['name' => $a['name']]) ?>"></td>

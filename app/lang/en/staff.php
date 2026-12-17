@@ -158,4 +158,13 @@ return [
     'Sahkan kata laluan baharu' => 'Confirm new password',
     'Kata laluan tidak sepadan.' => 'Passwords do not match.',
     'Menyimpan…' => 'Saving…',
+
+    'Admin jabatan Sumber Manusia sentiasa boleh mendaftar dan mengurus akaun staf & intern.' => 'Human Resources department admins can always register and manage staff & intern accounts.',
+    'Automatik untuk Admin Sumber Manusia' => 'Automatic for Human Resources admins',
+    'Auto (HR)' => 'Auto (HR)',
+    'Biarkan kosong untuk kata laluan lalai' => 'Leave blank for the default password',
+    'Jika kosong, kata laluan lalai digunakan:' => 'If blank, the default password is used:',
+    'Admin: kata laluan sementara dijana automatik.' => 'Admin: a temporary password is generated automatically.',
+    'Kata laluan lalai sistem tidak boleh digunakan. Sila pilih kata laluan sendiri.' => 'The system default password cannot be used. Please choose your own password.',
+    'Tetapkan semula kata laluan {name} kepada kata laluan lalai {pw}? Kata laluan semasa tidak lagi sah.' => 'Reset the password for {name} to the default password {pw}? The current password will no longer work.',
 ];
