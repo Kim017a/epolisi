@@ -68,6 +68,7 @@ return [
     'admin/forms/view'      => ['forms', 'forms_admin_view', 'admin'],
     'admin/forms/decide'    => ['forms', 'forms_decide', 'admin', 'POST'],
     'admin/forms/cancel'    => ['forms', 'forms_cancel', 'admin', 'POST'],
+    'admin/forms/delete'    => ['forms', 'forms_bulk_delete', 'admin', 'POST'],
     'admin/forms/settings'  => ['forms', 'forms_settings_edit', 'admin'],
     'admin/byod'            => ['forms', 'forms_legacy', 'any'],      // pautan lama
     'admin/byod/view'       => ['forms', 'forms_legacy', 'any'],

@@ -436,7 +436,13 @@
       if (cnt) cnt.textContent = (fmSend.dataset.countMsg || '{n}').replace('{n}', sel.length);
       if (all) { all.checked = sel.length > 0 && sel.every(u => $('input', u).checked); all.disabled = !sel.length; }
       if (submit) submit.disabled = n === 0;
+      const sc = $('[data-fm-selected]', fmSend); if (sc) { sc.textContent = n ? (fmSend.dataset.selMsg || '{n}').replace('{n}', n) : ''; }
     };
+    // Butang "Hantar" pada kad borang: buka modal dengan borang itu dipilih
+    $$('[data-fm-open]').forEach(b => b.addEventListener('click', () => {
+      const r = b.dataset.fmOpen && $(`[data-fm-tpl][value="${b.dataset.fmOpen}"]`, fmSend);
+      if (r && !r.checked) { r.checked = true; apply(); }
+    }));
     $$('[data-fm-tpl]', fmSend).forEach(r => r.addEventListener('change', apply));
     $$('[data-fm-role]', fmSend).forEach(b => b.addEventListener('click', () => {
       role = b.dataset.fmRole;

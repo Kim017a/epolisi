@@ -301,8 +301,10 @@ function forms_admin_index(): void
     $tab = in_array($_GET['tab'] ?? '', ['pending', 'submitted', 'approved', 'rejected'], true) ? $_GET['tab'] : 'all';
     $tc = isset($tpls[$_GET['t'] ?? '']) ? $_GET['t'] : '';
     $q = input('q');
+    $rl = in_array($_GET['role'] ?? '', MEMBER_ROLES, true) ? $_GET['role'] : '';
     $w = []; $p = [];
     if ($tc !== '') { $w[] = 'f.template_code = ?'; $p[] = $tc; }
+    if ($rl !== '') { $w[] = 'u.role = ?'; $p[] = $rl; }
     $base = $w; $bp = $p;
     if ($tab !== 'all') { $w[] = 'f.status = ?'; $p[] = $tab; }
     if ($q !== '') { $w[] = '(u.name LIKE ? OR u.staff_no LIKE ? OR u.company LIKE ?)'; array_push($p, "%{$q}%", "%{$q}%", "%{$q}%"); }
@@ -312,7 +314,7 @@ function forms_admin_index(): void
         FROM form_submissions f JOIN users u ON u.id = f.user_id LEFT JOIN departments d ON d.id = u.department_id
         LEFT JOIN users s ON s.id = f.sent_by JOIN form_templates t ON t.code = f.template_code'
         . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . " ORDER BY FIELD(f.status, 'submitted', 'pending', 'rejected', 'approved'), COALESCE(f.submitted_at, f.sent_at) DESC";
-    $counts = array_column(rows('SELECT f.status, COUNT(*) n FROM form_submissions f' . ($base ? ' WHERE ' . implode(' AND ', $base) : '') . ' GROUP BY f.status', $bp), 'n', 'status')
+    $counts = array_column(rows('SELECT f.status, COUNT(*) n FROM form_submissions f JOIN users u ON u.id = f.user_id' . ($base ? ' WHERE ' . implode(' AND ', $base) : '') . ' GROUP BY f.status', $bp), 'n', 'status')
         + ['pending' => 0, 'submitted' => 0, 'approved' => 0, 'rejected' => 0];
     $perTpl = [];
     foreach (rows('SELECT template_code, status, COUNT(*) n FROM form_submissions GROUP BY template_code, status') as $r) $perTpl[$r['template_code']][$r['status']] = (int) $r['n'];
@@ -324,6 +326,7 @@ function forms_admin_index(): void
     // Borang wajib: bilangan penerima layak yang belum ada borang (selain yang ditolak)
     foreach ($tpls as $code => &$t) {
         $t['missing'] = 0;
+        $t['eligible'] = count(array_filter($users, fn($u) => in_array($u['role'], $t['roles_list'], true)));
         if (!$t['mandatory']) continue;
         foreach ($users as $u) {
             if (in_array($u['role'], $t['roles_list'], true) && !in_array($code, explode(',', (string) $u['pending_codes'] . ',' . $u['done_codes']), true)) $t['missing']++;
@@ -332,7 +335,7 @@ function forms_admin_index(): void
     unset($t);
     view('forms/admin_index', [
         'title' => t('Pengurusan Borang'), 'subtitle' => t('Hantar borang kepada staf, intern dan vendor, kemudian semak dan luluskan borang yang telah diisi'),
-        'pg' => paginate($sql, $p, 15), 'tab' => $tab, 'tc' => $tc, 'q' => $q, 'counts' => $counts, 'tpls' => $tpls, 'perTpl' => $perTpl, 'users' => $users,
+        'pg' => paginate($sql, $p, 15), 'tab' => $tab, 'tc' => $tc, 'rl' => $rl, 'q' => $q, 'counts' => $counts, 'tpls' => $tpls, 'perTpl' => $perTpl, 'users' => $users,
         'sendCode' => isset($tpls[$_GET['send'] ?? '']) ? $_GET['send'] : ($tc ?: array_key_first($tpls)),
     ]);
 }
@@ -511,6 +514,31 @@ function forms_cancel(): void
     log_activity('FORM_CANCEL', 'forms', "Batal borang {$f['tpl_name']} untuk {$f['staff_no']}");
     flash('success', t('Borang "{form}" untuk {name} dibatalkan.', ['form' => $f['tpl_name'], 'name' => $f['name']]));
     redirect('admin/forms');
+}
+
+function forms_bulk_delete(): void
+{
+    forms_guard_admin();
+    $ids = is_array($_POST['ids'] ?? null) ? $_POST['ids'] : [];
+    $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids)))), 0, 200);
+    $back = array_filter(['tab' => input('tab'), 't' => input('t'), 'role' => input('role'), 'q' => input('q')], fn($v) => $v !== '');
+    if (!$ids) { flash('danger', t('Sila pilih sekurang-kurangnya satu borang.')); redirect('admin/forms', $back); }
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $list = rows("SELECT f.id, f.template_code, f.file_path, f.template_path, u.staff_no, t.ref_prefix
+        FROM form_submissions f JOIN users u ON u.id = f.user_id JOIN form_templates t ON t.code = f.template_code WHERE f.id IN ($in)", $ids);
+    if (!$list) { flash('danger', t('Borang tidak ditemui.')); redirect('admin/forms', $back); }
+    db()->beginTransaction();
+    try {
+        q("DELETE FROM form_submissions WHERE id IN ($in)", $ids);
+        db()->commit();
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        throw $e;
+    }
+    foreach ($list as $f) { forms_unlink($f['file_path']); forms_unlink($f['template_path']); }
+    log_activity('FORM_DELETE', 'forms', 'Padam borang: ' . implode(', ', array_map(fn($f) => forms_ref($f) . " ({$f['staff_no']})", $list)));
+    flash('success', t('{n} borang berjaya dipadam.', ['n' => count($list)]));
+    redirect('admin/forms', $back);
 }
 
 /* ---------------- Staf / Intern / Vendor ---------------- */

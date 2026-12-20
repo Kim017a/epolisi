@@ -688,7 +688,10 @@ input[data-case]::placeholder { text-transform: none; }
 .fm-tab b { margin-left: 6px; font-size: 11.5px; background: #EEF2F6; color: var(--navy); border-radius: 20px; padding: 1px 8px; }
 .fm-tab.on { color: var(--navy); border-bottom-color: var(--navy); }
 .fm-tab.on b { background: var(--navy); color: #fff; }
-.fm-tsel { max-width: 230px; }
+.fm-tsel { max-width: 210px; }
+.fm-rsel { max-width: 150px; }
+.fm-ssel { max-width: 190px; }
+.pl-filter.fm-filter .input-icon { min-width: 150px; flex: 1 1 150px; }
 .fm-cell-tpl { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); }
 .fm-cell-tpl i { color: var(--navy-3); }
 .fm-pick { display: grid; gap: 8px; }
@@ -762,3 +765,110 @@ input[data-case]::placeholder { text-transform: none; }
 .fm-role:has(input:checked) { border-color: var(--navy-3); background: #F3F8FE; }
 .pr-signtbl .pr-signhead { background: #F1F4F8; text-transform: uppercase; letter-spacing: .02em; font-size: 11.5px; }
 .fm-tbl .fb-ab { opacity: 1; visibility: visible; width: 30px; height: 30px; margin-top: 6px; }
+
+/* Pengurusan Borang: susun atur kemas */
+.fm-sechead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.fm-sechead h2 { font-size: 1.02rem; font-weight: 700; color: var(--navy); margin: 0; }
+.fm-sechead small { color: var(--muted); font-size: 12.5px; }
+.fm-tpls { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.fm-tpl { padding: 18px; gap: 14px; height: 100%; }
+.fm-tpl-main { min-height: 64px; }
+.fm-tpl-main:hover b { color: var(--navy-3); }
+.fm-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; font-size: .95rem; }
+.fm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.fm-chips span { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: #EEF2F6; color: #5B6B80; }
+.fm-chips .fm-chip-req { background: #FDE4E4; color: var(--red); }
+.fm-tpl-nums { display: grid; grid-template-columns: repeat(3, 1fr); background: #F6F8FB; border-radius: 12px; padding: 10px 4px; text-align: center; }
+.fm-tpl-nums div + div { border-left: 1px solid #E3E8EF; }
+.fm-tpl-nums b { display: block; font-size: 1.25rem; line-height: 1.2; color: var(--navy); }
+.fm-tpl-nums small { font-size: 11px; color: var(--muted); }
+.fm-tpl-nums .hot b { color: var(--blue); }
+.fm-tpl-note { font-size: 12px; min-height: 18px; }
+.fm-tpl-acts { margin-top: auto; padding-top: 12px; }
+.fm-list th { white-space: nowrap; }
+.fm-list td { vertical-align: middle; }
+.fm-cell-tpl { font-size: 13px; font-weight: 600; align-items: flex-start; max-width: 260px; }
+.fm-cell-tpl i { margin-top: 3px; }
+.fm-modal .modal-body { padding: 22px 24px; }
+.fm-modal .modal-header, .fm-modal .modal-footer { padding: 14px 24px; }
+.fm-modal .modal-title { font-weight: 700; color: var(--navy); }
+.fm-users { max-height: 420px; }
+.fm-search { flex: 1 1 200px; }
+.fm-selcount { font-size: 13px; font-weight: 700; color: var(--navy-3); margin-right: 6px; }
+
+/* Pengurusan Borang: senarai borang (reka semula) */
+.fm-list thead th { padding-top: 12px; padding-bottom: 12px; }
+.fm-list td { padding-top: 14px; padding-bottom: 14px; }
+.fm-list tbody tr { transition: background .15s; }
+.fm-list tbody tr:hover { background: #F8FAFD; }
+.fm-list tbody tr.fm-st-submitted td:first-child { box-shadow: inset 3px 0 0 #3B82F6; }
+.fm-doc { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; min-width: 190px; max-width: 320px; }
+.fm-doc:hover b { color: var(--navy-3); text-decoration: underline; }
+.fm-doc-ic { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: #EAF0FA; color: var(--navy-3); font-size: 16px; }
+.fm-doc b { display: block; font-size: 13.5px; font-weight: 600; color: var(--navy); line-height: 1.35; }
+.fm-doc code { display: inline-block; margin-top: 3px; font-size: 11.5px; color: #64748B; background: #F1F4F9; padding: 1px 6px; border-radius: 5px; }
+.fm-who { display: flex; align-items: center; gap: 10px; min-width: 170px; }
+.fm-who b { display: block; font-size: 13.5px; font-weight: 600; color: var(--navy); line-height: 1.3; }
+.fm-who small { display: block; font-size: 12px; color: #64748B; margin-top: 2px; }
+.fm-av-staff { background: #E3EEFF; color: #1D4ED8; }
+.fm-av-vendor { background: #FFF1DC; color: #B45309; }
+.fm-dates { font-size: 12.5px; white-space: nowrap; color: var(--navy); }
+.fm-dates div + div { margin-top: 3px; }
+.fm-dates span { display: inline-block; min-width: 56px; color: #94A3B8; }
+.fm-dates .is-late, .fm-dates .is-late span { color: #DC2626; font-weight: 600; }
+.fm-prog { margin-top: 6px; }
+.fm-prog-bar { display: flex; gap: 3px; width: 96px; }
+.fm-prog-bar i { flex: 1; height: 4px; border-radius: 4px; background: #E2E8F0; }
+.fm-prog-bar i.done { background: #16A34A; }
+.fm-prog-bar i.now { background: #3B82F6; }
+.fm-prog small { display: block; font-size: 11.5px; color: #64748B; margin-top: 3px; }
+.fm-col-act { width: 150px; }
+.fm-acts { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.fm-acts .btn:not(.fm-ico) { min-width: 80px; }
+.fm-ico { display: inline-grid; place-items: center; width: 32px; height: 31px; padding: 0; }
+@media (max-width: 1399.98px) { .fm-col-act { width: auto; } .fm-list .fm-doc-ic { display: none; } .fm-tsel { max-width: 180px; } .fm-ssel { max-width: 170px; } .fm-rsel { max-width: 140px; } }
+
+/* Pengurusan Borang: kad jenis borang (reka semula) */
+.fm-tpl { --c: #2563EB; --c-soft: #EAF1FE; position: relative; overflow: hidden; padding: 20px 20px 18px; gap: 16px; border: 1px solid #E8EDF4; }
+.fm-tpl::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
+.fm-tpl.fm-c1 { --c: #7C3AED; --c-soft: #F1EAFE; }
+.fm-tpl.fm-c2 { --c: #D97706; --c-soft: #FEF3E2; }
+.fm-tpl.fm-c3 { --c: #0D9488; --c-soft: #E3F6F4; }
+.fm-tpl:hover { box-shadow: 0 10px 28px rgba(15,35,70,.09); }
+.fm-tpl.on { border-color: var(--c); box-shadow: 0 0 0 3px var(--c-soft); }
+.fm-tpl-head { display: flex; align-items: flex-start; gap: 12px; min-height: 56px; }
+.fm-tpl .fm-tpl-ic { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 13px; background: var(--c-soft); color: var(--c); font-size: 19px; }
+.fm-tpl-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700; font-size: .97rem; line-height: 1.32; color: var(--navy); text-decoration: none; }
+.fm-tpl-name:hover { color: var(--c); }
+.fm-tpl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 5px; font-size: 12px; color: #64748B; }
+.fm-tpl-meta i { margin-right: 5px; color: #94A3B8; }
+.fm-tpl-ref { font-family: var(--bs-font-monospace); font-size: 11px; font-weight: 600; color: var(--c); background: var(--c-soft); padding: 1px 7px; border-radius: 5px; }
+.fm-tpl-flag { flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: #EEF2F6; color: #64748B; }
+.fm-tpl-flag.req { background: #FDE8E8; color: #DC2626; }
+.fm-tpl .fm-tpl-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: none; padding: 0; }
+.fm-tpl .fm-tpl-nums div + div { border: 0; }
+.fm-num { display: block; text-align: center; padding: 10px 4px 9px; border-radius: 12px; background: #F6F8FB; border: 1px solid transparent; text-decoration: none; transition: background .15s, border-color .15s, transform .15s; }
+.fm-num:hover { transform: translateY(-1px); border-color: #DCE3EC; }
+.fm-num b { display: block; font-size: 1.35rem; line-height: 1.15; color: #94A3B8; }
+.fm-num small { display: block; margin-top: 2px; font-size: 11px; color: #64748B; white-space: nowrap; }
+.fm-num small i { margin-right: 4px; font-size: 10px; }
+.fm-num-o.has { background: #FFF6EB; } .fm-num-o.has b, .fm-num-o.has i { color: #D97706; }
+.fm-num-b.has { background: #EDF4FF; } .fm-num-b.has b, .fm-num-b.has i { color: #2563EB; }
+.fm-num-g.has { background: #ECFAF1; } .fm-num-g.has b, .fm-num-g.has i { color: #16A34A; }
+.fm-num.on { border-color: currentColor; box-shadow: inset 0 0 0 1px #CBD5E1; }
+.fm-tpl-cov { min-height: 58px; }
+.fm-cov-top { display: flex; justify-content: space-between; font-size: 12px; color: #64748B; margin-bottom: 5px; }
+.fm-cov-top b { color: var(--navy); font-weight: 700; }
+.fm-cov-bar { height: 6px; border-radius: 6px; background: #EEF2F6; overflow: hidden; }
+.fm-cov-bar i { display: block; height: 100%; border-radius: 6px; background: var(--c); }
+.fm-tpl-cov small { display: block; margin-top: 6px; font-size: 12px; }
+.fm-cov-opt { display: flex; align-items: center; gap: 8px; height: 100%; min-height: 58px; padding: 0 12px; border-radius: 12px; background: #F6F8FB; font-size: 12.5px; color: #64748B; }
+.fm-cov-opt i { color: #94A3B8; }
+.fm-tpl .fm-tpl-acts { border-top: 1px solid #EEF2F6; padding-top: 14px; }
+.fm-btn-send { background: var(--c); border-color: var(--c); color: #fff; font-weight: 600; }
+.fm-btn-send:hover, .fm-btn-send:focus { background: var(--c); border-color: var(--c); color: #fff; filter: brightness(.92); }
+.fm-tpls { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.fm-tpl-meta .fm-tpl-flag { padding: 1px 8px; font-size: 10.5px; }
+.fm-tpl-meta > span:last-child { flex-basis: 100%; }
+@media (max-width: 1399.98px) { .pl-filter.fm-filter .input-icon { min-width: 120px; } .fm-tsel { max-width: 160px; } }
+.fm-tpl-name { min-height: 2.64em; }
