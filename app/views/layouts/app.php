@@ -112,23 +112,32 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
         </div>
       </div>
       <div class="dropdown">
-        <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <?php $roleTxt = $isSuper ? t('Super Admin') : ($isAdmin ? t('Pentadbir') : t(['staff' => 'Staf', 'intern' => 'Intern', 'vendor' => 'Vendor'][$me['role']] ?? 'Staf'));
+              $subTxt = $me['role'] === 'vendor' ? ($me['company'] ?? '') : ($me['dept_name'] ?? ''); ?>
+        <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-offset="0,10">
           <span class="avatar"><?= e($initials) ?></span>
-          <span class="d-none d-md-block text-start"><b><?= e($me['name']) ?></b><small><?= $isSuper ? te('Super Admin') : ($isAdmin ? te('Pentadbir') : e(($me['role'] === 'vendor' ? ($me['company'] ?? '') : ($me['dept_name'] ?? '')) ?: t($me['role'] === 'vendor' ? 'Vendor' : 'Staf'))) ?></small></span>
-          <i class="fa-solid fa-chevron-down small text-muted"></i>
+          <span class="d-none d-md-block text-start"><b><?= e($me['name']) ?></b><small><?= e($isAdmin || $isSuper ? $roleTxt : ($subTxt ?: $roleTxt)) ?></small></span>
+          <i class="fa-solid fa-chevron-down um-caret"></i>
         </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li><span class="dropdown-item-text small text-muted"><?= e($me['staff_no']) ?> · <?= e($me['email']) ?></span></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="<?= url('profile') ?>"><i class="fa-solid fa-user-gear me-2"></i><?= te('Profil & Tetapan') ?></a></li>
-          <li><a class="dropdown-item" href="<?= url('notifications') ?>"><i class="fa-solid fa-bell me-2"></i><?= te('Notifikasi') ?></a></li>
-          <li><hr class="dropdown-divider"></li>
-          <li>
-            <form method="post" action="<?= url('logout') ?>" data-confirm="<?= te('Adakah anda pasti mahu log keluar daripada ePolisi?') ?>" data-confirm-tone="logout"><?= csrf_field() ?>
-              <button class="dropdown-item text-danger" type="submit"><i class="fa-solid fa-right-from-bracket me-2"></i><?= te('Log Keluar') ?></button>
-            </form>
-          </li>
-        </ul>
+        <div class="dropdown-menu dropdown-menu-end user-menu um2">
+          <div class="um2-top">
+            <span class="avatar um2-av"><?= e($initials) ?></span>
+            <b class="um2-name"><?= e($me['name']) ?></b>
+            <span class="um2-role um2-role-<?= e($isSuper ? 'super' : $me['role']) ?>"><i class="fa-solid <?= $isSuper ? 'fa-crown' : ($isAdmin ? 'fa-user-shield' : ($me['role'] === 'vendor' ? 'fa-building' : ($me['role'] === 'intern' ? 'fa-user-graduate' : 'fa-user'))) ?>"></i><?= e($roleTxt) ?></span>
+          </div>
+          <div class="um2-info">
+            <div><small><?= te('No. Staf') ?></small><b><?= e($me['staff_no']) ?></b></div>
+            <div><small><?= $me['role'] === 'vendor' ? te('Syarikat') : te('Jabatan') ?></small><b title="<?= e($subTxt ?: '—') ?>"><?= e($subTxt ?: '—') ?></b></div>
+            <?php if (!empty($me['email'])): ?><div class="um2-wide"><small><?= te('E-mel') ?></small><b title="<?= e($me['email']) ?>"><?= e($me['email']) ?></b></div><?php endif; ?>
+          </div>
+          <div class="um2-tiles">
+            <a class="um2-tile" href="<?= url('profile') ?>"><i class="fa-solid fa-user-gear"></i><span><?= te('Profil & Tetapan') ?></span></a>
+            <a class="um2-tile" href="<?= url('notifications') ?>"><i class="fa-solid fa-bell"></i><span><?= te('Notifikasi') ?></span><?php if ($unread): ?><em><?= $unread > 99 ? '99+' : $unread ?></em><?php endif; ?></a>
+          </div>
+          <form class="um-foot" method="post" action="<?= url('logout') ?>" data-confirm="<?= te('Adakah anda pasti mahu log keluar daripada ePolisi?') ?>" data-confirm-tone="logout"><?= csrf_field() ?>
+            <button class="um-logout" type="submit"><i class="fa-solid fa-right-from-bracket"></i><?= te('Log Keluar') ?></button>
+          </form>
+        </div>
       </div>
     </div>
   </header>

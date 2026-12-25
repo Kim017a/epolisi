@@ -115,4 +115,7 @@ return [
     'Cetak / Simpan PDF' => 'Print / Save PDF',
     'Adakah anda pasti mahu log keluar daripada ePolisi?' => 'Are you sure you want to log out of ePolisi?',
     'Kosongkan semua penapis' => 'Clear all filters',
+    'Maklumat akaun, bahasa & kata laluan' => 'Account details, language & password',
+    'Tiada notifikasi baharu' => 'No new notifications',
+    'Syarikat' => 'Company',
 ];
