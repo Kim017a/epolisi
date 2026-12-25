@@ -39,7 +39,7 @@ button{font-family:inherit}
   background-image:radial-gradient(#c9d2de 1px,transparent 1px);background-size:22px 22px}
 #viewport.panning{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-#edges{position:absolute;left:0;top:0;width:4000px;height:3000px;overflow:visible;pointer-events:none}
+#edges{position:absolute;left:0;top:0;width:4000px;height:4200px;overflow:visible;pointer-events:none}
 
 /* frames */
 .frame{position:absolute;background:rgba(255,255,255,.55);border:1.5px solid #d3dbe6;border-radius:18px}
@@ -208,7 +208,7 @@ g.el.cross text{fill:#1858b8}
 <body>
 
 <header id="bar">
-  <div class="brand"><div class="lg">eP</div><div><b>ePolisi · Flow Canvas</b><span>Aliran sistem &amp; reka bentuk UI/UX</span></div></div>
+  <div class="brand"><div class="lg">eP</div><div><b>ePolisi · Flow Canvas</b><span>Aliran sistem sebenar · Disember 2026</span></div></div>
   <nav class="chips" id="chips"></nav>
   <div class="tools">
     <input id="search" placeholder="Cari nod… (Enter)" autocomplete="off">
@@ -228,42 +228,53 @@ g.el.cross text{fill:#1858b8}
 
 <aside id="insp" aria-live="polite"></aside>
 <div id="mini"><svg id="miniSvg"></svg></div>
-<div id="hint">Seret latar = pan · <kbd>Scroll</kbd> = zoom · Seret nod = susun · Klik nod = butiran · <kbd>F</kbd> muat · <kbd>1</kbd>–<kbd>5</kbd> bahagian · <kbd>Esc</kbd></div>
+<div id="hint">Seret latar = pan · <kbd>Scroll</kbd> = zoom · Seret nod = susun · Klik nod = butiran · <kbd>F</kbd> muat · <kbd>1</kbd>–<kbd>7</kbd> bahagian · <kbd>Esc</kbd></div>
 
 <script>
 /* =========================================================
    DATA — Bahagian (frames)
    ========================================================= */
 const FRAMES = [
-  {id:'fA', no:'01', x:0,    y:0,    w:2600, h:520,  color:'#13315C', title:'Log Masuk & Pengesahan', sub:'M1 Login & Authentication · sesi · kawalan akses berasaskan peranan (RBAC)'},
-  {id:'fB', no:'02', x:0,    y:620,  w:2600, h:700,  color:'#1E9E61', title:'Aliran Staf — Pengakuan Polisi', sub:'M3 Staff Dashboard · M5 PDF Viewer · M6 Policy Acknowledgement · M11 Notifikasi · M12 Profil'},
-  {id:'fC', no:'03', x:0,    y:1420, w:2600, h:780,  color:'#2F80ED', title:'Aliran Admin — Pengurusan & Pemantauan', sub:'M2 Admin Dashboard · M4 Policy Mgmt · M7 Staf · M8 Jabatan · M9 Rekod · M10 Laporan'},
-  {id:'fD', no:'04', x:2750, y:620,  w:720,  h:1060, color:'#0B2545', title:'Lapisan Data (MySQL)', sub:'8 jadual hubungan · PK / FK / UNIQUE · cap masa'},
-  {id:'fE', no:'05', x:2750, y:0,    w:720,  h:520,  color:'#8DA9C4', title:'Petunjuk & Prinsip', sub:'Legenda simbol · status · keselamatan'},
+  {id:'fA', no:'01', x:0,    y:0,    w:2600, h:560,  color:'#13315C', title:'Log Masuk & Pengesahan', sub:'Log masuk · kunci akaun · lupa kata laluan · wajib tukar kata laluan · laluan mengikut peranan'},
+  {id:'fB', no:'02', x:0,    y:660,  w:2600, h:720,  color:'#1E9E61', title:'Staf & Intern — Pengakuan Polisi', sub:'Dashboard · Polisi Saya · paparan PDF · pengakuan · sejarah · notifikasi · profil'},
+  {id:'fC', no:'03', x:0,    y:1480, w:2600, h:780,  color:'#7C3AED', title:'Borang — Hantar, Isi & Kelulusan', sub:'Lampiran 2 (Akuan PKS) · Lampiran 3 (BYOD) · Lampiran 4 (Pengecualian PKS) · staf, intern & vendor'},
+  {id:'fD', no:'04', x:0,    y:2360, w:2600, h:840,  color:'#2F80ED', title:'Admin — Polisi & Pemantauan', sub:'Dashboard · polisi & versi · agihan · kunci · rekod pengakuan · laporan · log audit'},
+  {id:'fE', no:'05', x:0,    y:3300, w:2600, h:560,  color:'#D97706', title:'Pengguna & Kawalan Akses', sub:'Pengurusan pengguna · jabatan · kategori · kebenaran modul admin (Super Admin)'},
+  {id:'fF', no:'06', x:2750, y:660,  w:720,  h:1900, color:'#0B2545', title:'Lapisan Data (MySQL)', sub:'13 jadual + 1 view · PK / FK / UNIQUE · cap masa'},
+  {id:'fG', no:'07', x:2750, y:0,    w:720,  h:560,  color:'#8DA9C4', title:'Petunjuk & Prinsip', sub:'Legenda simbol · peranan · keselamatan'},
 ];
 
 /* =========================================================
-   Wireframes
+   Wireframes (berdasarkan skrin sebenar)
    ========================================================= */
 const W = {
 login:`<div class="wf wf-center">
-  <div class="wf-logo">eP</div><div class="wf-h">ePolisi</div><div class="wf-s">Sistem Pengakuan Polisi Digital</div>
+  <div class="wf-logo">eP</div><div class="wf-h">ePolisi</div><div class="wf-s">Pengakuan Polisi Digital · BM / EN</div>
   <div class="wf-lbl">No. Staf / E-mel</div><div class="wf-input">cth: S10234</div>
   <div class="wf-lbl">Kata laluan</div><div class="wf-input">••••••••<span>👁</span></div>
-  <div class="wf-row sb" style="margin:6px 0 9px"><span class="wf-chk"><i></i>Ingat saya</span><span class="wf-link">Lupa kata laluan?</span></div>
+  <div class="wf-row sb" style="margin:6px 0 9px"><span></span><span class="wf-link">Lupa kata laluan?</span></div>
   <div class="wf-btn">LOG MASUK</div>
-  <div class="wf-foot">Dilindungi token CSRF · sesi selamat</div></div>`,
+  <div class="wf-foot">Token CSRF · kunci 15 min selepas 5 cubaan gagal</div></div>`,
+
+forgot:`<div class="wf wf-center">
+  <div class="wf-h" style="font-size:12px">Lupa Kata Laluan</div><div class="wf-s">Admin akan menetapkan semula kata laluan anda</div>
+  <div class="wf-lbl">No. Staf / E-mel</div><div class="wf-input">S10234</div>
+  <div class="wf-btn" style="margin-top:6px">Hantar Permintaan</div>
+  <div class="wf-foot">Mesej generik · had 1 permintaan / 5 minit</div></div>`,
+
+chgpw:`<div class="wf"><div class="wf-h2">Tukar Kata Laluan</div>
+  <div class="wf-decl" style="font-style:normal">⚠ Anda perlu menukar kata laluan sementara sebelum meneruskan.</div>
+  <div class="wf-input" style="margin-top:6px">Kata laluan semasa</div><div class="wf-input">Kata laluan baharu</div><div class="wf-input">Sahkan kata laluan</div>
+  <div class="wf-btn">Simpan</div></div>`,
 
 stfDash:`<div class="wf-app"><div class="wf-sb"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="wf-main">
-  <div class="wf-row sb"><div class="wf-h2">Selamat datang, Aisyah</div><span class="pill b">3 notifikasi</span></div>
+  <div class="wf-row sb"><div class="wf-h2">Selamat datang, AISYAH</div><span class="pill b">3 notifikasi</span></div>
   <div class="wf-cards c3"><div class="wf-card b"><b>12</b><span>Diagihkan</span></div><div class="wf-card g"><b>9</b><span>Selesai</span></div><div class="wf-card o"><b>3</b><span>Belum</span></div></div>
   <div class="wf-prog"><i style="width:75%"></i></div><div style="font-size:8px;margin-top:3px;color:#64748b">Kemajuan pengakuan: 75%</div>
+  <div class="wf-decl" style="font-style:normal;margin-top:6px">📝 1 borang perlu diisi · <b>Borang Saya</b></div>
   <div class="wf-sec">Perlu pengakuan</div>
   <div class="wf-li"><span>Polisi Keselamatan ICT v2.1</span><em class="pill b">Baru</em></div>
-  <div class="wf-li"><span>Kod Etika &amp; Integriti</span><em class="pill o">Belum</em></div>
-  <div class="wf-li"><span>Perlindungan Data Peribadi</span><em class="pill o">Belum</em></div>
-  <div class="wf-sec">Pengumuman terkini</div>
-  <div class="wf-line" style="width:92%"></div><div class="wf-line" style="width:70%"></div></div></div>`,
+  <div class="wf-li"><span>Kod Etika &amp; Integriti</span><em class="pill o">Belum</em></div></div></div>`,
 
 stfList:`<div class="wf"><div class="wf-h2">Polisi Saya</div>
   <div class="wf-tabs"><span class="on">Semua (12)</span><span>Belum (3)</span><span>Selesai (9)</span></div>
@@ -272,106 +283,178 @@ stfList:`<div class="wf"><div class="wf-h2">Polisi Saya</div>
   <div class="wf-li"><span>EP/HR/2025/011 · Kod Etika</span><em class="pill o">Belum</em></div>
   <div class="wf-li"><span>EP/ICT/2025/002 · Data Peribadi</span><em class="pill o">Belum</em></div>
   <div class="wf-li"><span>EP/FIN/2025/007 · Perolehan</span><em class="pill g">Selesai</em></div>
-  <div class="wf-li"><span>EP/HR/2024/003 · Kehadiran</span><em class="pill g">Selesai</em></div>
-  <div class="wf-li"><span>EP/GEN/2024/001 · Pakaian</span><em class="pill g">Selesai</em></div></div>`,
+  <div class="wf-li"><span>EP/HR/2024/003 · Kehadiran</span><em class="pill g">Selesai</em></div></div>`,
 
 stfView:`<div class="wf">
   <div class="wf-row sb"><div class="wf-h2" style="margin:0">Polisi Keselamatan ICT</div><span class="pill b">Baru</span></div>
-  <div class="wf-meta" style="margin-top:5px"><span>Rujukan: <b>EP/ICT/2026/004</b></span><span>Kategori: <b>ICT</b></span><span>Versi: <b>2.1</b></span><span>Berkuat kuasa: <b>01/01/2027</b></span></div>
-  <div class="wf-pdf"><div class="wf-pdfbar"><span>PDF · Hlm 1 / 12</span><span>− 100% + · ⤓ Muat turun</span></div>
-   <div class="wf-page"><div class="wf-line" style="width:55%;background:#b8c4d4"></div><div class="wf-line"></div><div class="wf-line" style="width:94%"></div><div class="wf-line" style="width:88%"></div><div class="wf-line"></div><div class="wf-line" style="width:76%"></div><div class="wf-line" style="width:90%"></div><div class="wf-line" style="width:60%"></div></div></div>
-  <div class="wf-decl">“I hereby confirm that I have read, understood and agreed to comply with all the terms, conditions, rules and regulations stated in this policy document.”</div>
-  <div class="wf-chk" style="margin:7px 0"><i></i>I have read, understood and agree to the contents of this document.</div>
-  <div class="wf-btn dis">SUBMIT ACKNOWLEDGEMENT</div></div>`,
+  <div class="wf-meta" style="margin-top:5px"><span>Rujukan: <b>EP/ICT/2026/004</b></span><span>Kategori: <b>ICT</b></span><span>Versi: <b>2.1</b></span><span>Tarikh akhir: <b>31/01/2027</b></span></div>
+  <div class="wf-pdf"><div class="wf-pdfbar"><span>PDF · Hlm 1 / 12</span><span>− 100% + · ⤓</span></div>
+   <div class="wf-page"><div class="wf-line" style="width:55%;background:#b8c4d4"></div><div class="wf-line"></div><div class="wf-line" style="width:94%"></div><div class="wf-line" style="width:88%"></div><div class="wf-line"></div><div class="wf-line" style="width:76%"></div></div></div>
+  <div class="wf-decl">“Saya mengesahkan bahawa saya telah membaca, memahami dan bersetuju untuk mematuhi semua terma dalam dokumen polisi ini.”</div>
+  <div class="wf-chk" style="margin:7px 0"><i></i>Saya telah membaca dan bersetuju.</div>
+  <div class="wf-btn dis">HANTAR PENGAKUAN</div></div>`,
 
 success:`<div class="wf wf-center" style="text-align:center">
-  <div class="wf-ok">✓</div><div class="wf-h" style="font-size:12px">Pengakuan Berjaya Dihantar</div>
-  <div class="wf-meta" style="margin:8px 0;text-align:left"><span>Polisi: <b>Keselamatan ICT</b></span><span>Versi: <b>2.1</b></span><span>Tarikh: <b>13/12/2026</b></span><span>Masa: <b>10:42:07</b></span></div>
-  <div style="font-size:8.5px;color:#64748b;margin-bottom:7px">No. rujukan: ACK-2026-000128</div>
+  <div class="wf-ok">✓</div><div class="wf-h" style="font-size:12px">Pengakuan Berjaya Direkod</div>
+  <div class="wf-meta" style="margin:8px 0;text-align:left"><span>Polisi: <b>Keselamatan ICT</b></span><span>Versi: <b>2.1</b></span><span>Tarikh: <b>21/12/2026</b></span><span>Masa: <b>10:42:07</b></span></div>
+  <div style="font-size:8.5px;color:#64748b;margin-bottom:7px">Cap hash rekod SHA-256 disimpan</div>
   <div class="wf-btn">Kembali ke Dashboard</div></div>`,
 
 hist:`<div class="wf"><div class="wf-h2">Sejarah Pengakuan</div>
   <div class="wf-tbl" style="--cols:1.6fr .5fr 1fr .8fr">
    <div class="wf-tr h"><span>Polisi</span><span>Versi</span><span>Tarikh &amp; masa</span><span>Status</span></div>
-   <div class="wf-tr"><span>Keselamatan ICT</span><span>2.1</span><span>13/12/26 10:42</span><span><em class="pill g">Selesai</em></span></div>
+   <div class="wf-tr"><span>Keselamatan ICT</span><span>2.1</span><span>21/12/26 10:42</span><span><em class="pill g">Selesai</em></span></div>
    <div class="wf-tr"><span>Perolehan</span><span>1.3</span><span>02/11/26 09:15</span><span><em class="pill g">Selesai</em></span></div>
    <div class="wf-tr"><span>Kehadiran</span><span>3.0</span><span>14/08/26 16:03</span><span><em class="pill g">Selesai</em></span></div>
-   <div class="wf-tr"><span>Pakaian</span><span>1.0</span><span>05/03/26 11:27</span><span><em class="pill g">Selesai</em></span></div>
   </div>
-  <div style="font-size:8px;color:#94a3b8;margin-top:6px">🔒 Rekod baca sahaja — tidak boleh disunting oleh staf</div></div>`,
+  <div style="font-size:8px;color:#94a3b8;margin-top:6px">🔒 Rekod baca sahaja</div></div>`,
 
 notif:`<div class="wf"><div class="wf-h2">Notifikasi</div>
-  <div class="wf-li"><span><b style="color:#1858b8">●</b> Polisi baharu: Keselamatan ICT v2.1</span><small>2j lalu</small></div>
-  <div class="wf-li"><span><b style="color:#b86a00">●</b> Peringatan: Kod Etika belum diakui</span><small>1h lalu</small></div>
-  <div class="wf-li"><span style="color:#94a3b8">Pengakuan Perolehan direkodkan</span><small>6m lalu</small></div></div>`,
+  <div class="wf-li"><span><b style="color:#1858b8">●</b> Polisi baharu: Keselamatan ICT v2.1</span><small>2j</small></div>
+  <div class="wf-li"><span><b style="color:#7C3AED">●</b> Borang perlu diisi: BYOD</span><small>5j</small></div>
+  <div class="wf-li"><span style="color:#94a3b8">Borang anda telah diluluskan</span><small>2h</small></div></div>`,
 
 profile:`<div class="wf"><div class="wf-h2">Profil &amp; Tetapan</div>
-  <div class="wf-row" style="margin-bottom:5px"><div style="width:26px;height:26px;border-radius:50%;background:#8DA9C4"></div><div><b style="font-size:9.5px;color:#0B2545">Aisyah Rahman</b><div style="font-size:8px">S10234 · Jabatan ICT</div></div></div>
-  <div class="wf-input">Kata laluan semasa</div><div class="wf-input">Kata laluan baharu</div></div>`,
+  <div class="wf-row" style="margin-bottom:5px"><div style="width:26px;height:26px;border-radius:50%;background:#8DA9C4"></div><div><b style="font-size:9.5px;color:#0B2545">AISYAH RAHMAN</b><div style="font-size:8px">S10234 · Teknologi Maklumat</div></div></div>
+  <div class="wf-input">Bahasa: BM ▾</div><div class="wf-input">Tukar kata laluan</div></div>`,
+
+myForms:`<div class="wf"><div class="wf-h2">Borang Saya</div>
+  <div class="wf-li"><span>📝 Permohonan BYOD · BYOD-00021</span><em class="pill o">Belum diisi</em></div>
+  <div class="wf-li"><span>📄 Surat Akuan Pematuhan PKS</span><em class="pill b">Menunggu</em></div>
+  <div class="wf-li"><span>📄 Pengecualian PKS · PKP-00018</span><em class="pill g">Diluluskan</em></div>
+  <div style="font-size:8px;color:#94a3b8;margin-top:6px">Vendor hanya nampak menu ini</div></div>`,
+
+fill:`<div class="wf"><div class="wf-h2">Permohonan Penggunaan Peranti Peribadi (BYOD)</div>
+  <div class="wf-sec" style="margin-top:4px">1. Maklumat Pemohon</div>
+  <div class="wf-cards c2" style="gap:5px"><div class="wf-input" style="margin:0">MUHAMMAD ALIFF</div><div class="wf-input" style="margin:0">Intern</div></div>
+  <div class="wf-sec">2. Maklumat Peranti</div>
+  <div class="wf-cards c2" style="gap:5px"><div class="wf-input" style="margin:0">Komputer riba ▾</div><div class="wf-input" style="margin:0">No. siri</div></div>
+  <div class="wf-sec">5–6. Persetujuan &amp; Undang-undang</div>
+  <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>Saya bersetuju dengan syarat</div>
+  <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>Akta 88 · Akta 563 · DKICT</div>
+  <div class="wf-btn" style="margin-top:5px">Hantar Borang</div></div>`,
+
+admForms:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">Pengurusan Borang</div><span class="wf-btn sm">Hantar kepada Penerima</span></div>
+  <div class="wf-cards c3" style="gap:5px;margin-top:5px"><div class="wf-card b"><b>AKP</b><span>Wajib · 1/27</span></div><div class="wf-card" style="border-top:2px solid #7C3AED"><b>BYOD</b><span>Pilihan</span></div><div class="wf-card o"><b>PKP</b><span>Wajib · 2/27</span></div></div>
+  <div class="wf-row" style="margin:5px 0"><div class="wf-input" style="flex:1;margin:0">Status ▾</div><div class="wf-input" style="flex:1;margin:0">Borang ▾</div><div class="wf-input" style="flex:1;margin:0">Peranan ▾</div></div>
+  <div class="wf-tbl" style="--cols:.2fr 1.4fr 1.1fr .9fr">
+   <div class="wf-tr h"><span>☐</span><span>Borang</span><span>Pemohon</span><span>Status</span></div>
+   <div class="wf-tr"><span>☐</span><span>BYOD · BYOD-00010</span><span>GOH DANIAL</span><span><em class="pill b">Menunggu</em></span></div>
+   <div class="wf-tr"><span>☐</span><span>PKP · PKP-00020</span><span>M. ALIFF</span><span><em class="pill o">Belum</em></span></div>
+  </div></div>`,
+
+sendModal:`<div class="wf"><div class="wf-h2">Hantar kepada Penerima</div>
+  <div class="wf-cards c2" style="gap:6px">
+   <div><div class="wf-sec" style="margin-top:0">① Pilih borang</div>
+    <div class="wf-chk wf-rad" style="display:flex;margin:3px 0"><i class="on"></i>BYOD</div>
+    <div class="wf-chk wf-rad" style="display:flex;margin:3px 0"><i></i>Akuan PKS</div>
+    <div class="wf-sec">③ Tarikh akhir</div><div class="wf-input">31/12/2026</div></div>
+   <div><div class="wf-sec" style="margin-top:0">② Penerima</div>
+    <div class="wf-tabs" style="margin:2px 0"><span class="on">Semua</span><span>Staf</span><span>Intern</span><span>Vendor</span></div>
+    <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>GOH DANIAL</div>
+    <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>M. ALIFF</div></div></div>
+  <div class="wf-btn" style="margin-top:4px">Hantar (2 dipilih)</div></div>`,
+
+review:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">BYOD-00010 · GOH DANIAL</div><span class="pill b">Peringkat 1/2</span></div>
+  <div class="wf-meta" style="margin-top:5px"><span>Peranti: <b>Komputer riba</b></span><span>OS: <b>Windows 11</b></span><span>Antivirus: <b>Ada</b></span><span>Tempoh: <b>6 bulan</b></span></div>
+  <div class="wf-sec">Keputusan — Disokong oleh</div>
+  <div class="wf-input">Nama pegawai: ENCIK RAZAK</div><div class="wf-input">Catatan (wajib jika tolak)</div>
+  <div class="wf-row"><div class="wf-btn grn" style="flex:1">Sokong / Lulus</div><div class="wf-btn" style="flex:1;background:#D64545">Tolak</div></div></div>`,
+
+builder:`<div class="wf"><div class="wf-h2">Edit Borang · BYOD</div>
+  <div class="wf-tabs"><span class="on">Soalan (16)</span><span>Tajuk</span><span>Akuan</span><span>Penerima &amp; Kelulusan</span></div>
+  <div class="wf-li"><span>Aa Nama penuh</span><em class="pill o">Wajib</em></div>
+  <div class="wf-li"><span>▾ Jenis peranti</span><em class="pill o">Wajib</em></div>
+  <div class="wf-li"><span>📅 Tempoh dari</span><em class="pill x">Pilihan</em></div>
+  <div class="wf-li"><span>▦ Jadual pengecualian</span><em class="pill x">Pilihan</em></div>
+  <div class="wf-btn sm ghost" style="margin-top:4px">+ Tambah Soalan</div></div>`,
+
+print:`<div class="wf"><div class="wf-row sb"><b style="font-size:9px;color:#0B2545">MAJLIS BANDARAYA ALOR SETAR</b><span class="pill g">LULUS</span></div>
+  <div class="wf-h2" style="margin-top:4px">Borang Permohonan BYOD</div>
+  <div class="wf-line"></div><div class="wf-line" style="width:85%"></div><div class="wf-line" style="width:70%"></div>
+  <div class="wf-tbl" style="--cols:1fr 1fr 1fr;margin-top:6px">
+   <div class="wf-tr h"><span>Dimohon</span><span>Disokong</span><span>Diluluskan</span></div>
+   <div class="wf-tr"><span>✔ Pemohon</span><span>✔ DISOKONG</span><span>✔ LULUS</span></div></div></div>`,
 
 admDash:`<div class="wf-app"><div class="wf-sb"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><div class="wf-main">
   <div class="wf-h2">Dashboard Pentadbir</div>
-  <div class="wf-cards c5"><div class="wf-card"><b>248</b><span>Jumlah Staf</span></div><div class="wf-card b"><b>18</b><span>Polisi</span></div><div class="wf-card g"><b>3,912</b><span>Selesai</span></div><div class="wf-card o"><b>552</b><span>Belum</span></div><div class="wf-card g"><b>87.6%</b><span>Peratus</span></div></div>
+  <div class="wf-cards c5"><div class="wf-card"><b>48</b><span>Staf</span></div><div class="wf-card b"><b>18</b><span>Polisi</span></div><div class="wf-card g"><b>612</b><span>Selesai</span></div><div class="wf-card o"><b>74</b><span>Belum</span></div><div class="wf-card g"><b>89%</b><span>Pematuhan</span></div></div>
   <div class="wf-sec">Pengakuan mengikut polisi</div>
-  <div class="wf-chart"><i style="height:92%"></i><i style="height:70%"></i><i style="height:84%"></i><i style="height:55%"></i><i style="height:96%"></i><i style="height:40%"></i><i style="height:78%"></i></div>
+  <div class="wf-chart"><i style="height:92%"></i><i style="height:70%"></i><i style="height:84%"></i><i style="height:55%"></i><i style="height:96%"></i><i style="height:40%"></i></div>
   <div class="wf-sec">Aktiviti terkini</div>
-  <div class="wf-li"><span>Daniel Lim · Keselamatan ICT</span><small>10:42</small></div>
-  <div class="wf-li"><span>Nurul Huda · Kod Etika</span><small>10:31</small></div>
-  <div class="wf-li"><span>Kumar Raj · Data Peribadi</span><small>09:58</small></div></div></div>`,
+  <div class="wf-li"><span>GOH DANIAL · Keselamatan ICT</span><small>10:42</small></div></div></div>`,
 
 admPol:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">Pengurusan Polisi</div><span class="wf-btn sm">+ Tambah Polisi</span></div>
-  <div class="wf-row" style="margin:5px 0"><div class="wf-input" style="flex:1;margin:0">Cari…</div><div class="wf-input" style="width:70px;margin:0">Kategori ▾</div></div>
-  <div class="wf-tbl" style="--cols:1fr 1.5fr .5fr .7fr .8fr">
-   <div class="wf-tr h"><span>Rujukan</span><span>Tajuk</span><span>Versi</span><span>Status</span><span>Tindakan</span></div>
-   <div class="wf-tr"><span>ICT/004</span><span>Keselamatan ICT</span><span>2.1</span><span><em class="pill g">Aktif</em></span><span class="wf-link">Edit · Padam</span></div>
-   <div class="wf-tr"><span>HR/011</span><span>Kod Etika</span><span>1.4</span><span><em class="pill g">Aktif</em></span><span class="wf-link">Edit · Padam</span></div>
-   <div class="wf-tr"><span>FIN/009</span><span>Tuntutan Perjalanan</span><span>0.9</span><span><em class="pill x">Draf</em></span><span class="wf-link">Edit · Padam</span></div>
-   <div class="wf-tr"><span>ICT/004</span><span>Keselamatan ICT</span><span>2.0</span><span><em class="pill x">Arkib</em></span><span class="wf-link">Lihat</span></div>
+  <div class="wf-row" style="margin:5px 0"><div class="wf-input" style="flex:1;margin:0">Cari…</div><div class="wf-input" style="width:60px;margin:0">Status ▾</div><div class="wf-input" style="width:66px;margin:0">Kategori ▾</div></div>
+  <div class="wf-tbl" style="--cols:1fr 1.5fr .5fr .8fr .4fr">
+   <div class="wf-tr h"><span>Rujukan</span><span>Tajuk</span><span>Versi</span><span>Status</span><span></span></div>
+   <div class="wf-tr"><span>EP/ICT/26/004</span><span>Keselamatan ICT</span><span>2.1</span><span><em class="pill g">Aktif</em></span><span>🔒</span></div>
+   <div class="wf-tr"><span>EP/HR/25/011</span><span>Kod Etika</span><span>1.0</span><span><em class="pill g">Aktif</em></span><span></span></div>
+   <div class="wf-tr"><span>EP/ICT/26/009</span><span>Penggunaan Emel</span><span>1.0</span><span><em class="pill x">Draf</em></span><span></span></div>
   </div></div>`,
 
 admForm:`<div class="wf"><div class="wf-h2">Tambah / Edit Polisi</div>
   <div class="wf-lbl">Tajuk polisi</div><div class="wf-input">Polisi Keselamatan ICT</div>
   <div class="wf-cards c2" style="gap:6px"><div><div class="wf-lbl">No. rujukan</div><div class="wf-input">EP/ICT/2026/004</div></div><div><div class="wf-lbl">Kategori</div><div class="wf-input">ICT ▾</div></div>
-  <div><div class="wf-lbl">Versi</div><div class="wf-input">2.1</div></div><div><div class="wf-lbl">Tarikh berkuat kuasa</div><div class="wf-input">01/01/2027 📅</div></div></div>
-  <div class="wf-drop">⤒ Seret fail PDF ke sini atau klik untuk pilih<br><b>PDF sahaja · maks 10 MB</b></div>
-  <div class="wf-row sb" style="font-size:9px;margin:4px 0 7px"><span>Benarkan staf muat turun PDF</span><span class="wf-toggle"></span></div>
+  <div><div class="wf-lbl">Versi</div><div class="wf-input">2.1</div></div><div><div class="wf-lbl">Berkuat kuasa</div><div class="wf-input">01/01/2027</div></div></div>
+  <div class="wf-drop">⤒ Seret fail PDF ke sini<br><b>PDF sahaja · maks 10 MB</b></div>
+  <div class="wf-row sb" style="font-size:9px;margin:4px 0 7px"><span>Benarkan muat turun PDF</span><span class="wf-toggle"></span></div>
   <div class="wf-row"><div class="wf-btn" style="flex:1">Simpan</div><div class="wf-btn ghost" style="flex:1">Batal</div></div></div>`,
 
-admAssign:`<div class="wf"><div class="wf-h2">Agihan Polisi</div>
-  <div style="font-size:8.5px;margin-bottom:5px">Keselamatan ICT · v2.1</div>
-  <div class="wf-chk wf-rad" style="display:flex;margin:4px 0"><i></i>Semua staf (248)</div>
-  <div class="wf-chk wf-rad" style="display:flex;margin:4px 0"><i class="on"></i>Jabatan terpilih</div>
+admShow:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">Keselamatan ICT · v2.1</div><span class="pill g">Aktif</span></div>
+  <div class="wf-sec">Agihan</div>
+  <div class="wf-chk wf-rad" style="display:flex;margin:3px 0"><i></i>Semua staf</div>
+  <div class="wf-chk wf-rad" style="display:flex;margin:3px 0"><i class="on"></i>Jabatan terpilih</div>
   <div style="padding-left:14px">
-   <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>ICT (32)</div>
-   <div class="wf-chk" style="display:flex;margin:3px 0"><i class="on"></i>Kewangan (41)</div>
-   <div class="wf-chk" style="display:flex;margin:3px 0"><i></i>Sumber Manusia (18)</div>
-   <div class="wf-chk" style="display:flex;margin:3px 0"><i></i>Kejuruteraan (77)</div></div>
-  <div class="wf-lbl">Tarikh akhir pengakuan</div><div class="wf-input">31/01/2027 📅</div>
-  <div class="wf-btn" style="margin-top:6px">Agih &amp; Hantar Notifikasi</div></div>`,
-
-admStaff:`<div class="wf"><div class="wf-row sb"><div class="wf-tabs" style="margin:0"><span class="on">Staf</span><span>Jabatan</span></div><span class="wf-btn sm">+ Tambah Staf</span></div>
-  <div class="wf-tbl" style="--cols:.7fr 1.3fr 1fr .7fr .7fr;margin-top:6px">
-   <div class="wf-tr h"><span>No.</span><span>Nama</span><span>Jabatan</span><span>Peranan</span><span>Status</span></div>
-   <div class="wf-tr"><span>S10234</span><span>Aisyah Rahman</span><span>ICT</span><span>Staf</span><span><em class="pill g">Aktif</em></span></div>
-   <div class="wf-tr"><span>S10511</span><span>Daniel Lim</span><span>Kewangan</span><span>Staf</span><span><em class="pill g">Aktif</em></span></div>
-   <div class="wf-tr"><span>S10022</span><span>Faizal Hakim</span><span>Pentadbiran</span><span>Admin</span><span><em class="pill g">Aktif</em></span></div>
-   <div class="wf-tr"><span>S10398</span><span>Kumar Raj</span><span>Kejuruteraan</span><span>Staf</span><span><em class="pill x">Tidak aktif</em></span></div>
-  </div></div>`,
+   <div class="wf-chk" style="display:flex;margin:2px 0"><i class="on"></i>Teknologi Maklumat</div>
+   <div class="wf-chk" style="display:flex;margin:2px 0"><i></i>Kewangan</div>
+   <div class="wf-chk" style="display:flex;margin:2px 0"><i class="on"></i>Intern <em class="pill o">HR sahaja</em></div></div>
+  <div class="wf-input" style="margin-top:4px">Tarikh akhir: 31/01/2027</div>
+  <div class="wf-row"><div class="wf-btn" style="flex:1">Agih</div><div class="wf-btn ghost" style="flex:1">🔒 Kunci</div></div></div>`,
 
 admRec:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">Rekod Pengakuan</div><span class="wf-btn sm grn">Hantar peringatan</span></div>
   <div class="wf-row" style="margin:5px 0"><div class="wf-input" style="flex:1;margin:0">Polisi ▾</div><div class="wf-input" style="flex:1;margin:0">Jabatan ▾</div><div class="wf-input" style="flex:1;margin:0">Status ▾</div></div>
   <div class="wf-tbl" style="--cols:1.2fr .9fr .5fr 1fr .8fr">
    <div class="wf-tr h"><span>Staf</span><span>Jabatan</span><span>Versi</span><span>Tarikh</span><span>Status</span></div>
-   <div class="wf-tr"><span>Daniel Lim</span><span>Kewangan</span><span>2.1</span><span>13/12 10:42</span><span><em class="pill g">Selesai</em></span></div>
-   <div class="wf-tr"><span>Nurul Huda</span><span>ICT</span><span>2.1</span><span>13/12 10:31</span><span><em class="pill g">Selesai</em></span></div>
-   <div class="wf-tr"><span>Kumar Raj</span><span>ICT</span><span>2.1</span><span>—</span><span><em class="pill o">Belum</em></span></div>
+   <div class="wf-tr"><span>GOH DANIAL</span><span>Kewangan</span><span>2.1</span><span>21/12 10:42</span><span><em class="pill g">Selesai</em></span></div>
+   <div class="wf-tr"><span>NURUL HUDA</span><span>ICT</span><span>2.1</span><span>—</span><span><em class="pill o">Belum</em></span></div>
   </div></div>`,
 
 admRep:`<div class="wf"><div class="wf-h2">Laporan &amp; Analitik</div>
-  <div class="wf-row" style="gap:10px"><div class="wf-donut"><b>87.6%</b></div>
-   <div style="flex:1"><div class="wf-chart" style="height:58px"><i style="height:95%"></i><i style="height:82%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:71%"></i></div><div style="font-size:7.5px;color:#94a3b8;margin-top:2px">Mengikut jabatan</div></div></div>
-  <div class="wf-row" style="margin-top:8px"><div class="wf-input" style="flex:1;margin:0">Julat tarikh</div><div class="wf-input" style="flex:1;margin:0">Polisi ▾</div></div>
-  <div class="wf-row" style="margin-top:7px"><span class="wf-btn sm">⤓ PDF</span><span class="wf-btn sm">⤓ Excel</span><span class="wf-btn sm ghost">⤓ CSV</span></div></div>`,
+  <div class="wf-row" style="gap:10px"><div class="wf-donut"><b>89%</b></div>
+   <div style="flex:1"><div class="wf-chart" style="height:58px"><i style="height:95%"></i><i style="height:82%"></i><i style="height:64%"></i><i style="height:88%"></i></div><div style="font-size:7.5px;color:#94a3b8;margin-top:2px">Mengikut jabatan</div></div></div>
+  <div class="wf-row" style="margin-top:7px"><span class="wf-btn sm">⎙ Cetak PDF</span><span class="wf-btn sm ghost">⤓ CSV</span></div></div>`,
+
+logs:`<div class="wf"><div class="wf-h2">Log Audit</div>
+  <div class="wf-tbl" style="--cols:.9fr 1fr 1.6fr">
+   <div class="wf-tr h"><span>Masa</span><span>Tindakan</span><span>Butiran</span></div>
+   <div class="wf-tr"><span>10:42</span><span>ACKNOWLEDGE</span><span>S10234 · EP/ICT/26/004</span></div>
+   <div class="wf-tr"><span>10:31</span><span>FORM_DECIDE</span><span>BYOD-00010 disokong</span></div>
+   <div class="wf-tr"><span>09:58</span><span>LOGIN_FAILED</span><span>S10511 · ::1</span></div>
+  </div></div>`,
+
+users:`<div class="wf"><div class="wf-row sb"><div class="wf-h2" style="margin:0">Pengurusan Pengguna</div><span class="wf-btn sm">+ Tambah</span></div>
+  <div class="wf-tbl" style="--cols:.2fr .7fr 1.3fr .9fr .7fr;margin-top:6px">
+   <div class="wf-tr h"><span>☐</span><span>No.</span><span>Nama</span><span>Jabatan</span><span>Peranan</span></div>
+   <div class="wf-tr"><span>☐</span><span>S10234</span><span>AISYAH RAHMAN</span><span>ICT</span><span><em class="pill b">Staf</em></span></div>
+   <div class="wf-tr"><span>☐</span><span>P043</span><span>GOH DANIAL</span><span>Kewangan</span><span><em class="pill x">Intern</em></span></div>
+   <div class="wf-tr"><span>☐</span><span>V001</span><span>ALPHA TECH</span><span>—</span><span><em class="pill o">Vendor</em></span></div>
+  </div></div>`,
+
+userForm:`<div class="wf"><div class="wf-h2">Tambah Pengguna</div>
+  <div class="wf-cards c2" style="gap:6px"><div><div class="wf-lbl">Peranan</div><div class="wf-input">Intern ▾</div></div><div><div class="wf-lbl">Jabatan</div><div class="wf-input">ICT ▾</div></div></div>
+  <div class="wf-lbl">Nama penuh (huruf besar automatik)</div><div class="wf-input">MUHAMMAD ALIFF</div>
+  <div class="wf-lbl">Kata laluan awal</div><div class="wf-input">Student@123<span>👁</span></div>
+  <div style="font-size:8px;color:#64748b">Staf: Staff@123 · Intern: Student@123 · Vendor: Vendor@123</div>
+  <div class="wf-btn" style="margin-top:6px">Simpan</div></div>`,
+
+access:`<div class="wf"><div class="wf-h2">Kawalan Akses Admin</div>
+  <div style="font-size:8.5px;margin-bottom:4px"><b>FAIZAL HAKIM</b> · Admin · Sumber Manusia</div>
+  <div class="wf-row sb" style="font-size:8.5px;margin:3px 0"><span>Pengurusan Polisi</span><span class="wf-toggle"></span></div>
+  <div class="wf-row sb" style="font-size:8.5px;margin:3px 0"><span>Pengurusan Staf</span><span class="wf-toggle"></span></div>
+  <div class="wf-row sb" style="font-size:8.5px;margin:3px 0"><span>Pengurusan Borang</span><span class="wf-toggle"></span></div>
+  <div class="wf-row sb" style="font-size:8.5px;margin:3px 0;opacity:.45"><span>Log Audit</span><span class="wf-toggle" style="background:#cbd5e1"></span></div>
+  <div class="wf-btn" style="margin-top:5px">Simpan Kebenaran</div></div>`,
 };
 
 /* =========================================================
@@ -379,98 +462,152 @@ admRep:`<div class="wf"><div class="wf-h2">Laporan &amp; Analitik</div>
    type: start | screen | process | decision | link | note | db
    ========================================================= */
 const NODES = [
- /* ---------- 01 AUTH ---------- */
- {id:'start', type:'start', x:40, y:232, w:150, h:56, t:'Mula', sub:'Pengguna buka ePolisi', role:'Semua',
-  desc:['Pengguna akses URL sistem (cth. http://epolisi.test).','Jika sesi aktif wujud → terus ke dashboard mengikut peranan.']},
- {id:'scr_login', type:'screen', x:240, y:95, w:250, h:330, t:'Log Masuk', mod:'M1', route:'/login', role:'Semua', wf:'login',
-  desc:['Medan No. Staf / E-mel dan kata laluan.','Pilihan “Ingat saya” dan pautan “Lupa kata laluan”.','Butang LOG MASUK menghantar POST bersama token CSRF.'],
+ /* ---------- 01 LOG MASUK ---------- */
+ {id:'start', type:'start', x:40, y:252, w:150, h:56, t:'Mula', sub:'Pengguna buka ePolisi', role:'Semua',
+  desc:['Pengguna akses http://localhost/epolisi/.','Jika sesi aktif wujud → terus ke halaman utama mengikut peranan.','Bahasa antara muka boleh ditukar BM / EN bila-bila masa.']},
+ {id:'scr_login', type:'screen', x:240, y:110, w:250, h:340, t:'Log Masuk', route:'?r=login', role:'Semua', wf:'login',
+  desc:['Medan No. Staf / E-mel dan kata laluan (butang tunjuk kata laluan).','Pautan “Lupa kata laluan?”.','LOG MASUK menghantar POST bersama token CSRF.'],
   sec:['Token CSRF tersembunyi dalam borang.','Kata laluan tidak pernah dipaparkan semula.']},
- {id:'p_forgot', type:'process', x:560, y:62, w:210, h:84, tag:'PROSES', t:'Lupa kata laluan', s:'Pautan reset bertoken (sah 30 min) dihantar ke e-mel', role:'Semua',
-  desc:['Pengguna masukkan e-mel berdaftar.','Token rawak disimpan (hash) dengan masa luput.','Pautan satu-kali untuk tetapkan kata laluan baharu.'],
-  sec:['Mesej generik — tidak dedahkan sama ada e-mel wujud.']},
- {id:'p_validate', type:'process', x:560, y:220, w:200, h:80, tag:'PROSES', t:'Validasi input & token CSRF', s:'Sanitasi · semak medan wajib',
-  desc:['Semak medan tidak kosong & format sah.','Sahkan token CSRF sepadan dengan sesi.'],
-  sec:['Prepared statement untuk carian pengguna.','Had kadar: 5 percubaan gagal → kunci 15 minit.']},
- {id:'d_cred', type:'decision', x:830, y:195, w:150, h:130, t:'Kredensial sah?',
-  desc:['password_verify() terhadap password_hash dalam jadual users.','Akaun mesti berstatus Aktif.']},
- {id:'e_error', type:'process', variant:'err', x:815, y:405, w:180, h:80, tag:'RALAT', t:'Papar ralat & log percubaan gagal', s:'Kembali ke borang log masuk',
-  desc:['Mesej: “No. staf atau kata laluan tidak sah.”','Kiraan percubaan gagal ditambah.'], sec:['Rekod ke activity_logs (IP, masa).']},
- {id:'p_session', type:'process', x:1050, y:215, w:210, h:90, tag:'PROSES', t:'Cipta sesi selamat', s:'session_regenerate_id() · simpan user_id, role · log aktiviti',
-  desc:['Jana semula ID sesi untuk elak session fixation.','Simpan user_id, nama, role, department_id dalam $_SESSION.','Kemas kini last_login.'],
-  sec:['Cookie: HttpOnly, SameSite=Lax.','Log “LOGIN” ke activity_logs.']},
- {id:'d_role', type:'decision', x:1330, y:195, w:150, h:130, t:'Peranan pengguna?', desc:['role = admin → Admin Dashboard','role = staff → Staff Dashboard']},
- {id:'go_staff', type:'link', x:1570, y:150, w:230, h:56, t:'Ke Staff Dashboard', target:'stf_dash'},
- {id:'go_admin', type:'link', x:1570, y:314, w:230, h:56, t:'Ke Admin Dashboard', target:'adm_dash'},
- {id:'note_rbac', type:'note', x:1880, y:100, w:330, h:200, t:'Kawalan Akses — setiap permintaan',
-  list:['Middleware semak sesi aktif; jika tiada → /login','Semak peranan: laluan /admin/* hanya untuk admin','Akses tanpa kebenaran → 403 + direkod','Sesi tamat selepas 30 min tidak aktif','Semua POST wajib token CSRF sah']},
- {id:'note_logout', type:'note', x:2240, y:100, w:310, h:160, t:'Log Keluar',
-  list:['Klik “Log keluar” di menu profil','session_destroy() + padam cookie sesi','Log “LOGOUT” ke activity_logs','Redirect ke /login dengan mesej berjaya']},
+ {id:'scr_forgot', type:'screen', x:560, y:60, w:230, h:200, t:'Lupa Kata Laluan', route:'?r=forgot', role:'Semua', wf:'forgot',
+  desc:['Pengguna masukkan No. Staf atau e-mel.','Notifikasi dihantar kepada Super Admin dan admin bermodul Pengurusan Staf.','Admin sahkan identiti, kemudian reset kata laluan sementara.'],
+  sec:['Mesej generik — tidak dedahkan sama ada akaun wujud.','Had 1 permintaan setiap 5 minit.','Direkod sebagai PASSWORD_RESET_REQUEST.']},
+ {id:'d_locked', type:'decision', x:580, y:300, w:150, h:130, t:'Akaun dikunci?',
+  desc:['Semak users.locked_until > NOW().'], sec:['Cubaan semasa dikunci direkod sebagai LOGIN_LOCKED.']},
+ {id:'e_locked', type:'process', variant:'err', x:565, y:455, w:180, h:80, tag:'RALAT', t:'Akaun dikunci sementara', s:'Cuba semula selepas baki minit dipaparkan'},
+ {id:'d_cred', type:'decision', x:820, y:300, w:150, h:130, t:'Kredensial sah & aktif?',
+  desc:['password_verify() terhadap password_hash.','Akaun mesti berstatus Aktif.']},
+ {id:'e_error', type:'process', variant:'err', x:805, y:455, w:180, h:84, tag:'RALAT', t:'Tambah kiraan gagal', s:'5 kali gagal → akaun dikunci 15 minit',
+  desc:['Mesej: “No. staf atau kata laluan tidak sah.”'], sec:['LOGIN_FAILED / ACCOUNT_LOCKED ke activity_logs.']},
+ {id:'p_session', type:'process', x:1050, y:320, w:210, h:90, tag:'PROSES', t:'Cipta sesi selamat', s:'session_regenerate_id() · kosongkan kiraan gagal · last_login · log LOGIN',
+  sec:['Cookie HttpOnly, SameSite=Lax.','Sesi tamat selepas 30 minit tidak aktif (SESSION_TIMEOUT).']},
+ {id:'d_mustchg', type:'decision', x:1320, y:300, w:150, h:130, t:'Wajib tukar kata laluan?',
+  desc:['must_change_password = 1 untuk akaun baharu dan selepas reset.','Hanya Profil, tukar kata laluan dan Log Keluar dibenarkan sehingga ditukar.']},
+ {id:'scr_chgpw', type:'screen', x:1300, y:40, w:220, h:210, t:'Tukar Kata Laluan', route:'?r=profile', role:'Semua', wf:'chgpw',
+  desc:['Kata laluan semasa (kata laluan lalai) + kata laluan baharu.'], sec:['Kata laluan baharu disemak kekuatannya dan di-hash.']},
+ {id:'d_role', type:'decision', x:1580, y:300, w:150, h:130, t:'Peranan pengguna?',
+  desc:['staff / intern → Staff Dashboard','vendor → Borang Saya','superadmin → Admin Dashboard','admin → modul pertama yang dibenarkan']},
+ {id:'go_staff', type:'link', x:1820, y:160, w:250, h:56, t:'Staf / Intern → Dashboard', target:'stf_dash'},
+ {id:'go_vendor', type:'link', x:1820, y:337, w:250, h:56, t:'Vendor → Borang Saya', target:'mem_forms'},
+ {id:'go_admin', type:'link', x:1820, y:470, w:250, h:56, t:'Admin → modul dibenarkan', target:'adm_dash'},
+ {id:'note_rbac', type:'note', x:2120, y:100, w:440, h:220, t:'Kawalan Akses — setiap permintaan',
+  list:['Tiada sesi → ke log masuk','Laluan admin/* hanya untuk admin yang ada kebenaran modul berkenaan','admin/access hanya untuk Super Admin (seorang sahaja)','Akses tanpa kebenaran → 403','Semua POST wajib token CSRF sah']},
+ {id:'note_logout', type:'note', x:2120, y:350, w:440, h:170, t:'Log Keluar',
+  list:['Popup pengesahan “Adakah anda pasti?”','session_destroy() + padam cookie sesi','Log LOGOUT ke activity_logs']},
 
- /* ---------- 02 STAFF ---------- */
- {id:'stf_dash', type:'screen', x:40, y:700, w:280, h:360, t:'Staff Dashboard', mod:'M3', route:'/staff/dashboard', role:'Staf', wf:'stfDash',
-  desc:['Mesej selamat datang.','Kad: jumlah diagihkan, selesai, belum.','Bar kemajuan peratus selesai.','Senarai polisi perlu pengakuan + pengumuman terkini.'],
-  sec:['Data ditapis mengikut user_id sesi sahaja.'], status:true},
- {id:'stf_notif', type:'screen', x:40, y:1100, w:280, h:170, t:'Notifikasi', mod:'M11', route:'/staff/notifications', role:'Staf', wf:'notif',
-  desc:['Polisi baharu diagihkan, peringatan tarikh akhir, pengesahan pengakuan.','Klik notifikasi → buka polisi & tanda dibaca.']},
- {id:'stf_list', type:'screen', x:400, y:710, w:260, h:340, t:'Polisi Saya', mod:'M4', route:'/staff/policies', role:'Staf', wf:'stfList',
-  desc:['Tab: Semua / Belum / Selesai.','Carian tajuk atau no. rujukan.','Lencana status: Baru (biru), Belum (oren), Selesai (hijau).'], status:true},
- {id:'stf_profile', type:'screen', x:400, y:1100, w:260, h:170, t:'Profil & Tetapan', mod:'M12', route:'/profile', role:'Semua', wf:'profile',
-  desc:['Lihat maklumat peribadi & jabatan.','Tukar kata laluan (perlu kata laluan semasa).'], sec:['Kata laluan baharu: min 8 aksara, di-hash dengan password_hash().']},
- {id:'stf_view', type:'screen', x:740, y:680, w:310, h:430, t:'Halaman Pengakuan Polisi', mod:'M5 · M6', route:'/staff/policy/view?id=12', role:'Staf', wf:'stfView',
-  desc:['Paparan: tajuk, no. rujukan, kategori, versi, tarikh berkuat kuasa.','PDF viewer terbenam (zoom, halaman, muat turun jika dibenarkan).','Kenyataan pengakuan di bahagian bawah dokumen.','Checkbox persetujuan + butang SUBMIT ACKNOWLEDGEMENT.'],
-  sec:['Butang disabled sehingga checkbox ditanda (JS + semakan server).','PDF dihidang melalui skrip berpengesahan, bukan URL awam.']},
- {id:'d_tick', type:'decision', x:1120, y:825, w:150, h:130, t:'Checkbox ditanda?'},
- {id:'n_disabled', type:'process', variant:'warn', x:1105, y:1035, w:180, h:80, tag:'UI STATE', t:'Butang SUBMIT kekal disabled', s:'Staf perlu baca & tanda dahulu'},
- {id:'p_submit', type:'process', x:1340, y:850, w:190, h:80, tag:'PROSES', t:'POST pengakuan ke server', s:'policy_id · version · token CSRF',
-  sec:['Semak CSRF, sesi & polisi memang diagihkan kepada staf ini.','Semak semula checkbox di sisi server.']},
- {id:'d_dup', type:'decision', x:1600, y:825, w:150, h:130, t:'Sudah akui versi ini?',
-  desc:['SELECT pada acknowledgements WHERE user_id, policy_id, policy_version.','Dikuatkuasa juga oleh indeks UNIQUE di MySQL.']},
- {id:'n_already', type:'process', variant:'warn', x:1585, y:1035, w:190, h:84, tag:'MAKLUMAN', t:'“Polisi ini telah diakui”', s:'Tiada rekod pendua dicipta'},
- {id:'p_save', type:'process', variant:'ok', x:1830, y:830, w:240, h:120, tag:'SIMPAN REKOD', t:'Status → COMPLETED', s:'Simpan staff_id, policy_id, versi, tarikh & masa, IP. Tulis jejak audit + notifikasi pengesahan.',
-  desc:['Transaksi: INSERT acknowledgements + INSERT activity_logs.','Notifikasi pengesahan kepada staf.'], sec:['Rekod tidak boleh disunting/dipadam oleh staf.','Cap masa dari server (NOW()), bukan dari pelayar.']},
- {id:'scr_success', type:'screen', x:2140, y:700, w:250, h:250, t:'Pengesahan Berjaya', mod:'M6', route:'modal · /staff/policy/view', role:'Staf', wf:'success',
-  desc:['Mesej berjaya + ringkasan: polisi, versi, tarikh, masa, no. rujukan.','Halaman polisi kini papar lencana Selesai & checkbox dikunci.']},
- {id:'stf_hist', type:'screen', x:2140, y:995, w:250, h:270, t:'Sejarah Pengakuan', mod:'M9', route:'/staff/history', role:'Staf', wf:'hist',
-  desc:['Senarai semua pengakuan staf dengan versi & cap masa.'], sec:['Baca sahaja.']},
+ /* ---------- 02 STAF & INTERN ---------- */
+ {id:'stf_dash', type:'screen', x:40, y:740, w:280, h:370, t:'Staff Dashboard', route:'?r=staff/dashboard', role:'Staf · Intern', wf:'stfDash',
+  desc:['Kad: diagihkan, selesai, belum + bar kemajuan.','Amaran borang yang perlu diisi.','Senarai polisi perlu pengakuan.'], sec:['Data ditapis mengikut pengguna sesi sahaja.'], status:true},
+ {id:'note_intern', type:'note', x:40, y:1150, w:280, h:170, t:'Siapa nampak polisi apa?',
+  list:['Staf: polisi “Semua staf” + polisi jabatannya','Intern: hanya polisi yang diagihkan kepada intern','Agihan kepada intern hanya oleh Admin HR atau Super Admin']},
+ {id:'stf_list', type:'screen', x:400, y:750, w:260, h:340, t:'Polisi Saya', route:'?r=staff/policies', role:'Staf · Intern', wf:'stfList',
+  desc:['Tab: Semua / Belum / Selesai.','Carian tajuk atau no. rujukan.'], status:true},
+ {id:'stf_notif', type:'screen', x:400, y:1130, w:260, h:190, t:'Notifikasi', route:'?r=notifications', role:'Semua', wf:'notif',
+  desc:['Polisi baharu, peringatan, borang perlu diisi, keputusan borang.','Klik → buka halaman berkaitan dan tanda dibaca.']},
+ {id:'stf_view', type:'screen', x:740, y:720, w:310, h:440, t:'Halaman Pengakuan Polisi', route:'?r=staff/policy&id=12', role:'Staf · Intern', wf:'stfView',
+  desc:['Maklumat polisi + PDF terbenam (muat turun jika dibenarkan).','Kenyataan pengakuan, kotak tanda dan butang HANTAR PENGAKUAN.'],
+  sec:['Butang disabled sehingga kotak ditanda (JS + semakan server).','PDF dihidang melalui ?r=file berpengesahan.']},
+ {id:'stf_profile', type:'screen', x:740, y:1190, w:310, h:170, t:'Profil & Tetapan', route:'?r=profile', role:'Semua', wf:'profile',
+  desc:['Maklumat akaun, bahasa, tukar kata laluan.']},
+ {id:'d_tick', type:'decision', x:1120, y:875, w:150, h:130, t:'Kotak ditanda?'},
+ {id:'n_disabled', type:'process', variant:'warn', x:1105, y:1080, w:180, h:80, tag:'UI STATE', t:'Butang kekal disabled', s:'Perlu baca & tanda dahulu'},
+ {id:'p_submit', type:'process', x:1340, y:900, w:190, h:80, tag:'PROSES', t:'POST pengakuan', s:'policy_id · versi · token CSRF',
+  sec:['Semak polisi memang diagihkan kepada pengguna ini (v_assigned).']},
+ {id:'d_dup', type:'decision', x:1600, y:875, w:150, h:130, t:'Sudah akui versi ini?', desc:['UNIQUE (user_id, policy_id, policy_version).']},
+ {id:'n_already', type:'process', variant:'warn', x:1585, y:1080, w:190, h:84, tag:'MAKLUMAN', t:'“Polisi ini telah diakui”', s:'Tiada rekod pendua'},
+ {id:'p_save', type:'process', variant:'ok', x:1830, y:870, w:240, h:130, tag:'SIMPAN REKOD', t:'Pengakuan direkod', s:'Versi, kenyataan, tarikh & masa server, IP, user agent + hash SHA-256 rekod. Log audit + notifikasi.',
+  sec:['Rekod tidak boleh disunting oleh staf.','Cap masa dari server.']},
+ {id:'scr_success', type:'screen', x:2140, y:740, w:250, h:260, t:'Pengesahan Berjaya', route:'?r=staff/policy', role:'Staf · Intern', wf:'success',
+  desc:['Ringkasan pengakuan; polisi kini berstatus Selesai.']},
+ {id:'stf_hist', type:'screen', x:2140, y:1040, w:250, h:260, t:'Sejarah Pengakuan', route:'?r=staff/history', role:'Staf · Intern', wf:'hist', sec:['Baca sahaja.']},
 
- /* ---------- 03 ADMIN ---------- */
- {id:'adm_dash', type:'screen', x:40, y:1500, w:300, h:380, t:'Admin Dashboard', mod:'M2', route:'/admin/dashboard', role:'Admin', wf:'admDash',
-  desc:['Kad: Jumlah Staf, Jumlah Polisi, Selesai, Belum, Peratus Selesai.','Carta pengakuan mengikut polisi.','Aktiviti terkini, senarai belum selesai, gambaran status polisi.']},
- {id:'adm_staff', type:'screen', x:40, y:1915, w:300, h:240, t:'Pengurusan Staf & Jabatan', mod:'M7 · M8', route:'/admin/staff · /admin/departments', role:'Admin', wf:'admStaff',
-  desc:['Tambah, edit, nyahaktif staf; tetapkan peranan & jabatan.','Urus senarai jabatan (kod, nama, status).'], sec:['Kata laluan awal di-hash; staf dipaksa tukar semasa log masuk pertama.','Padam = nyahaktif (soft delete) supaya rekod pengakuan kekal.']},
- {id:'adm_pol', type:'screen', x:420, y:1500, w:280, h:300, t:'Pengurusan Polisi', mod:'M4', route:'/admin/policies', role:'Admin', wf:'admPol',
-  desc:['Senarai polisi dengan versi & status (Aktif / Draf / Arkib).','Tambah, Edit, Padam (dengan dialog pengesahan).','Lihat sejarah versi setiap polisi.']},
- {id:'adm_form', type:'screen', x:780, y:1480, w:280, h:360, t:'Borang Polisi & Muat Naik PDF', mod:'M4', route:'/admin/policies/create', role:'Admin', wf:'admForm',
-  desc:['Tajuk, no. rujukan, kategori, versi, tarikh berkuat kuasa.','Muat naik PDF + togol benarkan muat turun.'], sec:['Validasi sisi server untuk semua medan.']},
- {id:'d_file', type:'decision', x:1140, y:1595, w:150, h:130, t:'Fail PDF sah?',
-  desc:['Sambungan .pdf & MIME application/pdf (finfo).','Saiz ≤ 10 MB.'], sec:['Nama fail dijana semula (rawak), disimpan di luar web root.']},
- {id:'n_reject', type:'process', variant:'err', x:1125, y:1790, w:180, h:80, tag:'RALAT', t:'Tolak muat naik', s:'Papar mesej ralat pada borang'},
- {id:'p_version', type:'process', x:1370, y:1615, w:210, h:90, tag:'PROSES', t:'Simpan polisi / versi baharu', s:'Versi lama diarkib · staf perlu akui semula versi baharu',
-  desc:['Edit kandungan utama = versi baharu; versi lama ditukar ke status Arkib.','Rekod pengakuan versi lama kekal untuk audit.']},
- {id:'adm_assign', type:'screen', x:1660, y:1510, w:260, h:300, t:'Agihan Polisi', mod:'M4', route:'/admin/policies/12/assign', role:'Admin', wf:'admAssign',
-  desc:['Agih kepada semua staf atau jabatan terpilih.','Tetapkan tarikh akhir pengakuan.']},
- {id:'p_notify', type:'process', x:2000, y:1615, w:220, h:90, tag:'PROSES', t:'Jana agihan & hantar notifikasi', s:'policy_assignments + notifications kepada staf berkenaan'},
- {id:'go_staff2', type:'link', x:2290, y:1632, w:250, h:56, t:'Staf terima notifikasi', target:'stf_notif'},
- {id:'adm_records', type:'screen', x:420, y:1915, w:280, h:240, t:'Rekod Pengakuan', mod:'M9', route:'/admin/acknowledgements', role:'Admin', wf:'admRec',
-  desc:['Tapis mengikut polisi, jabatan, status.','Jejak Selesai vs Belum; lihat sejarah pengakuan.','Hantar peringatan kepada staf yang belum.']},
- {id:'adm_reports', type:'screen', x:780, y:1915, w:280, h:240, t:'Laporan & Analitik', mod:'M10', route:'/admin/reports', role:'Admin', wf:'admRep',
-  desc:['Peratus selesai keseluruhan & mengikut jabatan.','Tapis julat tarikh & polisi.']},
- {id:'p_export', type:'process', x:1140, y:1995, w:210, h:84, tag:'PROSES', t:'Jana & muat turun laporan', s:'PDF · Excel · CSV', sec:['Eksport direkod dalam activity_logs.']},
+ /* ---------- 03 BORANG ---------- */
+ {id:'adm_forms', type:'screen', x:40, y:1560, w:310, h:380, t:'Pengurusan Borang', route:'?r=admin/forms', role:'Admin (modul Borang)', wf:'admForms',
+  desc:['Kad ringkasan status + 3 kad jenis borang (liputan penerima untuk borang wajib).','Tapisan Status, Borang, Peranan + carian.','Pilih semua → Padam Terpilih (dengan popup pengesahan).'],
+  sec:['Hanya Super Admin & admin bermodul Pengurusan Borang.','Padam pukal direkod sebagai FORM_DELETE.']},
+ {id:'adm_builder', type:'screen', x:40, y:1975, w:310, h:250, t:'Edit Borang (Pembina)', route:'?r=admin/forms/settings&t=byod', role:'Admin (modul Borang)', wf:'builder',
+  desc:['Tambah / ubah / susun / buang soalan (teks, nombor, tarikh, pilihan, IC, kotak tanda, jadual).','Edit tajuk, arahan, persetujuan, undang-undang.','Tetapkan peranan penerima, status wajib dan peringkat kelulusan (maks 5).'],
+  sec:['Borang yang sudah dihantar menyimpan salinan medan — tidak terjejas bila templat diubah.']},
+ {id:'adm_send', type:'screen', x:420, y:1570, w:290, h:300, t:'Popup Hantar kepada Penerima', route:'modal · admin/forms/send', role:'Admin (modul Borang)', wf:'sendModal',
+  desc:['Pilih borang, penerima (tapis Staf / Intern / Vendor), arahan & tarikh akhir.'],
+  sec:['Penerima yang perananya tidak layak atau masih ada borang sama yang belum diisi akan dilangkau.']},
+ {id:'p_fsend', type:'process', x:780, y:1665, w:200, h:90, tag:'PROSES', t:'Cipta borang & notifikasi', s:'form_submissions (pending) + notifications · log FORM_SEND'},
+ {id:'mem_forms', type:'screen', x:1040, y:1560, w:260, h:230, t:'Borang Saya', route:'?r=forms/my', role:'Staf · Intern · Vendor', wf:'myForms',
+  desc:['Senarai borang dengan status: Belum diisi, Menunggu, Diluluskan, Ditolak.','Vendor hanya nampak menu ini.']},
+ {id:'mem_fill', type:'screen', x:1040, y:1830, w:260, h:390, t:'Isi Borang', route:'?r=forms/fill&id=21', role:'Staf · Intern · Vendor', wf:'fill',
+  desc:['Medan dibina daripada templat; nama, jabatan, telefon, e-mel diisi awal.','Vendor: syarikat diisi sebagai bahagian.','Kotak tanda persetujuan & undang-undang wajib.'],
+  sec:['Semak IC, tarikh, had 6 bulan (Lampiran 4), baris jadual lengkap.']},
+ {id:'d_fvalid', type:'decision', x:1370, y:1840, w:150, h:130, t:'Input sah?'},
+ {id:'e_fvalid', type:'process', variant:'err', x:1355, y:2050, w:180, h:80, tag:'RALAT', t:'Papar ralat pada medan', s:'Jawapan dikekalkan'},
+ {id:'p_fsave', type:'process', variant:'ok', x:1590, y:1855, w:210, h:100, tag:'SIMPAN', t:'Status → Menunggu kelulusan', s:'Simpan jawapan + salinan medan, teks & peringkat · notifikasi admin'},
+ {id:'adm_review', type:'screen', x:1590, y:1560, w:280, h:260, t:'Semak & Putuskan', route:'?r=admin/forms/view&id=10', role:'Admin (modul Borang)', wf:'review',
+  desc:['Jawapan pemohon + garis masa kelulusan.','Setiap peringkat: Sokong / Lulus atau Tolak, nama pegawai, catatan.'],
+  sec:['Catatan wajib jika tolak.','Peringkat lapuk ditolak (elak keputusan berganda).']},
+ {id:'d_decide', type:'decision', x:1940, y:1600, w:150, h:130, t:'Keputusan?'},
+ {id:'d_laststep', type:'decision', x:1940, y:1840, w:150, h:130, t:'Peringkat akhir?'},
+ {id:'n_rejected', type:'process', variant:'err', x:2170, y:1625, w:180, h:84, tag:'DITOLAK', t:'Status → Ditolak', s:'Pemohon dimaklumkan dengan catatan'},
+ {id:'n_approved', type:'process', variant:'ok', x:2170, y:1863, w:180, h:84, tag:'LULUS', t:'Status → Diluluskan', s:'Pemohon dimaklumkan'},
+ {id:'scr_print', type:'screen', x:2380, y:1790, w:200, h:250, t:'Cetak Borang', route:'?r=forms/print&id=10', role:'Admin · Pemilik', wf:'print',
+  desc:['Susun atur borang rasmi MBAS + blok tandatangan setiap peringkat.']},
 
- /* ---------- 04 DATA ---------- */
- {id:'t_users', type:'db', x:2790, y:700, w:300, t:'users', cols:[['pk','id','INT'],['uq','staff_no','VARCHAR(20)'],['no','name','VARCHAR(120)'],['uq','email','VARCHAR(150)'],['no','password_hash','VARCHAR(255)'],['no','role','ENUM(admin,staff)'],['fk','department_id','INT'],['no','status','ENUM'],['no','last_login','DATETIME'],['no','created_at / updated_at','TIMESTAMP']]},
- {id:'t_dept', type:'db', x:2790, y:990, w:300, t:'departments', cols:[['pk','id','INT'],['uq','code','VARCHAR(10)'],['no','name','VARCHAR(120)'],['no','status','ENUM'],['no','created_at','TIMESTAMP']]},
- {id:'t_cat', type:'db', x:2790, y:1170, w:300, t:'policy_categories', cols:[['pk','id','INT'],['no','name','VARCHAR(100)'],['no','description','TEXT'],['no','created_at','TIMESTAMP']]},
- {id:'t_policies', type:'db', x:2790, y:1340, w:300, t:'policies', cols:[['pk','id','INT'],['no','ref_no','VARCHAR(40)'],['no','title','VARCHAR(200)'],['fk','category_id','INT'],['no','version','VARCHAR(10)'],['no','effective_date','DATE'],['no','file_path','VARCHAR(255)'],['no','allow_download','TINYINT(1)'],['no','status','ENUM(draft,active,archived)'],['fk','parent_id','INT (versi asal)'],['fk','created_by','INT'],['no','created_at / updated_at','TIMESTAMP']]},
- {id:'t_assign', type:'db', x:3130, y:700, w:300, t:'policy_assignments', cols:[['pk','id','INT'],['fk','policy_id','INT'],['no','target_type','ENUM(all,department)'],['fk','department_id','INT NULL'],['no','due_date','DATE'],['fk','assigned_by','INT'],['no','assigned_at','TIMESTAMP']]},
- {id:'t_ack', type:'db', x:3130, y:920, w:300, t:'acknowledgements', cols:[['pk','id','INT'],['fk','user_id','INT'],['fk','policy_id','INT'],['no','policy_version','VARCHAR(10)'],['no','status','ENUM(completed)'],['no','acknowledged_at','DATETIME'],['no','ip_address','VARCHAR(45)'],['no','user_agent','VARCHAR(255)'],['uq','UNIQUE(user_id, policy_id, policy_version)','']]},
- {id:'t_notif', type:'db', x:3130, y:1190, w:300, t:'notifications', cols:[['pk','id','INT'],['fk','user_id','INT'],['no','title','VARCHAR(150)'],['no','message','TEXT'],['no','link','VARCHAR(255)'],['no','is_read','TINYINT(1)'],['no','created_at','TIMESTAMP']]},
- {id:'t_activity', type:'db', x:3130, y:1420, w:300, t:'activity_logs', cols:[['pk','id','INT'],['fk','user_id','INT NULL'],['no','action','VARCHAR(50)'],['no','module','VARCHAR(50)'],['no','description','TEXT'],['no','ip_address','VARCHAR(45)'],['no','created_at','TIMESTAMP']]},
+ /* ---------- 04 ADMIN ---------- */
+ {id:'adm_dash', type:'screen', x:40, y:2440, w:300, h:380, t:'Admin Dashboard', route:'?r=admin/dashboard', role:'Admin', wf:'admDash',
+  desc:['Kad statistik + carta pematuhan mengikut polisi.','Aktiviti terkini.']},
+ {id:'adm_pol', type:'screen', x:420, y:2440, w:290, h:290, t:'Pengurusan Polisi', route:'?r=admin/policies', role:'Admin (modul Polisi)', wf:'admPol',
+  desc:['Senarai polisi: Draf / Aktif / Arkib, ikon kunci.','Tapis status, kategori; carian.']},
+ {id:'adm_form', type:'screen', x:780, y:2420, w:280, h:360, t:'Tambah / Edit Polisi', route:'?r=admin/policy/form', role:'Admin (modul Polisi)', wf:'admForm',
+  desc:['Tajuk, rujukan, kategori, versi, tarikh berkuat kuasa, PDF, togol muat turun.']},
+ {id:'d_file', type:'decision', x:1140, y:2535, w:150, h:130, t:'Fail PDF sah?', sec:['Semakan MIME (finfo) + saiz ≤ 10 MB; nama fail rawak, di luar web root.']},
+ {id:'n_reject', type:'process', variant:'err', x:1125, y:2730, w:180, h:80, tag:'RALAT', t:'Tolak muat naik', s:'Mesej ralat pada borang'},
+ {id:'p_version', type:'process', x:1370, y:2555, w:210, h:90, tag:'PROSES', t:'Simpan polisi / versi baharu', s:'Versi lama ke policy_versions · staf perlu akui semula'},
+ {id:'adm_show', type:'screen', x:1660, y:2430, w:280, h:330, t:'Butiran Polisi & Agihan', route:'?r=admin/policy/show&id=12', role:'Admin (modul Polisi)', wf:'admShow',
+  desc:['Terbit / Arkib, agih kepada Semua staf atau jabatan terpilih + tarikh akhir.','Pilihan Intern hanya untuk Admin HR & Super Admin.','Kunci / buka kunci (Super Admin sahaja).'],
+  sec:['Polisi dikunci tidak boleh dipadam oleh sesiapa.','Padam polisi yang ada pengakuan = padam lembut; rekod pengakuan kekal.']},
+ {id:'p_notify', type:'process', x:2010, y:2550, w:220, h:90, tag:'PROSES', t:'Simpan agihan & notifikasi', s:'policy_assignments + notifications kepada pengguna berkenaan'},
+ {id:'go_staff2', type:'link', x:2300, y:2567, w:250, h:56, t:'Pengguna terima notifikasi', target:'stf_notif'},
+ {id:'adm_records', type:'screen', x:420, y:2860, w:290, h:260, t:'Rekod Pengakuan', route:'?r=admin/records', role:'Admin (modul Rekod)', wf:'admRec',
+  desc:['Tapis polisi, jabatan, status.','Hantar peringatan kepada yang belum; eksport CSV.']},
+ {id:'adm_reports', type:'screen', x:780, y:2860, w:280, h:240, t:'Laporan & Analitik', route:'?r=admin/reports', role:'Admin (modul Laporan)', wf:'admRep',
+  desc:['Peratus pematuhan keseluruhan & mengikut jabatan.','Cetak PDF dan eksport CSV.']},
+ {id:'adm_logs', type:'screen', x:1140, y:2880, w:280, h:220, t:'Log Audit', route:'?r=admin/logs', role:'Admin (modul Log)', wf:'logs',
+  desc:['Jejak semua tindakan: log masuk, pengakuan, agihan, borang, pemadaman.'], sec:['Baca sahaja.']},
 
- /* ---------- 05 LEGEND ---------- */
- {id:'legend', type:'note', x:2790, y:90, w:310, h:400, t:'Legenda Simbol', legend:true},
- {id:'note_sec', type:'note', x:3130, y:90, w:310, h:400, t:'Prinsip Keselamatan & UX',
-  list:['password_hash() / password_verify()','Prepared statements (PDO) — elak SQL injection','Token CSRF pada setiap borang POST','RBAC: Admin vs Staf, disemak di server','Validasi fail: jenis MIME, saiz, nama rawak','Rekod pengakuan tidak boleh disunting staf','Jejak audit untuk setiap pengakuan','UNIQUE index elak pengakuan pendua','Responsif: desktop · tablet · mudah alih','Palet: Navy #0B2545 · Putih · Biru muda #8DA9C4 · Kelabu #EEF1F5']},
+ /* ---------- 05 PENGGUNA & AKSES ---------- */
+ {id:'adm_users', type:'screen', x:40, y:3380, w:310, h:250, t:'Pengurusan Pengguna', route:'?r=admin/staff', role:'Admin (modul Staf) · Admin HR', wf:'users',
+  desc:['Tapis peranan (Staf / Intern / Vendor / Admin) dan jabatan.','Aktif / nyahaktif, reset kata laluan.','Pilih semua → Padam Terpilih.'],
+  sec:['Pengguna yang ada rekod pengakuan atau borang diisi dinyahaktif, bukan dipadam.','Admin bukan-Super hanya boleh urus staf, intern & vendor.']},
+ {id:'adm_userform', type:'screen', x:420, y:3370, w:280, h:290, t:'Tambah / Edit Pengguna', route:'?r=admin/staff/form', role:'Admin (modul Staf) · Admin HR', wf:'userForm',
+  desc:['Peranan menentukan kata laluan lalai yang diisi automatik.','Vendor: Nama syarikat wajib.','Nama ditukar ke huruf besar.'],
+  sec:['Kata laluan di-hash; must_change_password = 1.']},
+ {id:'p_reset', type:'process', x:780, y:3460, w:200, h:90, tag:'PROSES', t:'Reset kata laluan', s:'Kata laluan sementara · wajib tukar semasa log masuk', role:'Admin'},
+ {id:'go_forgot', type:'link', x:1040, y:3477, w:230, h:56, t:'Daripada permintaan Lupa', target:'scr_forgot'},
+ {id:'note_masters', type:'note', x:40, y:3690, w:660, h:130, t:'Data Induk',
+  list:['Jabatan (?r=admin/departments): kod & nama; jabatan bermodul SM = Admin HR','Kategori polisi (?r=admin/categories)','Jabatan / kategori yang masih digunakan tidak boleh dipadam']},
+ {id:'adm_access', type:'screen', x:1360, y:3380, w:280, h:270, t:'Kawalan Akses Admin', route:'?r=admin/access', role:'Super Admin', wf:'access',
+  desc:['Beri / tarik balik modul kepada setiap admin: Dashboard, Polisi, Kategori, Staf, Jabatan, Rekod, Laporan, Log, Borang.'],
+  sec:['Hanya seorang Super Admin (UNIQUE super_slot).']},
+ {id:'note_roles', type:'note', x:1720, y:3380, w:840, h:180, t:'Peranan dalam sistem',
+  list:['Super Admin — semua modul, kunci polisi, kawalan akses','Admin — hanya modul yang diberi; Admin HR (jabatan SM) boleh urus intern & agih polisi kepada intern','Staf — polisi jabatan & “Semua staf”, borang','Intern — polisi daripada HR sahaja, borang','Vendor — Borang Saya sahaja (tiada polisi)']},
+
+ /* ---------- 06 DATA ---------- */
+ {id:'t_users', type:'db', x:2790, y:740, w:300, t:'users', cols:[['pk','id','INT'],['uq','staff_no','VARCHAR(20)'],['no','name','VARCHAR(120)'],['uq','email','VARCHAR(150)'],['no','company','VARCHAR(150)'],['no','password_hash','VARCHAR(255)'],['no','role','ENUM(superadmin,admin,staff,intern,vendor)'],['fk','department_id','INT'],['no','status','ENUM'],['no','must_change_password','TINYINT'],['no','failed_attempts','TINYINT'],['no','locked_until','DATETIME'],['uq','super_slot','TINYINT (gen.)']]},
+ {id:'t_perm', type:'db', x:2790, y:1150, w:300, t:'admin_permissions', cols:[['pk','user_id','INT'],['pk','permission','VARCHAR(30)'],['fk','granted_by','INT'],['no','granted_at','TIMESTAMP']]},
+ {id:'t_dept', type:'db', x:2790, y:1330, w:300, t:'departments', cols:[['pk','id','INT'],['uq','code','VARCHAR(10)'],['no','name','VARCHAR(120)'],['no','status','ENUM']]},
+ {id:'t_cat', type:'db', x:2790, y:1490, w:300, t:'policy_categories', cols:[['pk','id','INT'],['no','name','VARCHAR(100)'],['no','description','TEXT']]},
+ {id:'t_policies', type:'db', x:2790, y:1640, w:300, t:'policies', cols:[['pk','id','INT'],['no','ref_no','VARCHAR(40)'],['no','title','VARCHAR(200)'],['fk','category_id','INT'],['no','version','VARCHAR(10)'],['no','file_path','VARCHAR(255)'],['no','allow_download','TINYINT'],['no','status','ENUM(draft,active,archived)'],['no','locked','TINYINT'],['no','deleted_at','TIMESTAMP']]},
+ {id:'t_versions', type:'db', x:2790, y:1990, w:300, t:'policy_versions', cols:[['pk','id','INT'],['fk','policy_id','INT'],['no','version','VARCHAR(10)'],['no','file_path','VARCHAR(255)'],['no','change_note','VARCHAR(255)']]},
+ {id:'t_assign', type:'db', x:3130, y:740, w:300, t:'policy_assignments', cols:[['pk','id','INT'],['fk','policy_id','INT'],['no','target_type','ENUM(all,department,intern)'],['fk','department_id','INT NULL'],['no','due_date','DATE'],['fk','assigned_by','INT']]},
+ {id:'t_view', type:'db', x:3130, y:960, w:300, t:'v_assigned (view)', cols:[['no','policy_id','INT'],['no','user_id','INT'],['no','due_date','DATE']]},
+ {id:'t_ack', type:'db', x:3130, y:1110, w:300, t:'acknowledgements', cols:[['pk','id','INT'],['fk','user_id','INT'],['fk','policy_id','INT'],['no','policy_version','VARCHAR(10)'],['no','declaration','VARCHAR(500)'],['no','acknowledged_at','DATETIME'],['no','ip_address','VARCHAR(45)'],['no','record_hash','CHAR(64)']]},
+ {id:'t_tpl', type:'db', x:3130, y:1420, w:300, t:'form_templates', cols:[['pk','code','VARCHAR(30)'],['no','ref_prefix','VARCHAR(10)'],['no','name','VARCHAR(120)'],['no','roles','VARCHAR(60)'],['no','mandatory','TINYINT'],['no','fields','JSON'],['no','steps','JSON']]},
+ {id:'t_sub', type:'db', x:3130, y:1690, w:300, t:'form_submissions', cols:[['pk','id','INT'],['fk','user_id','INT'],['fk','template_code','VARCHAR(30)'],['fk','sent_by','INT'],['no','due_date','DATE'],['no','status','ENUM(pending,submitted,approved,rejected)'],['no','answers','JSON'],['no','fields_json','JSON'],['no','steps_json','JSON'],['no','submitted_at','DATETIME']]},
+ {id:'t_appr', type:'db', x:3130, y:2040, w:300, t:'form_approvals', cols:[['pk','id','INT'],['fk','form_id','INT'],['no','step_no','TINYINT'],['no','decision','ENUM(approved,rejected)'],['no','officer_name','VARCHAR(150)'],['no','remarks','VARCHAR(1000)'],['fk','acted_by','INT']]},
+ {id:'t_notif', type:'db', x:2790, y:2240, w:300, t:'notifications', cols:[['pk','id','INT'],['fk','user_id','INT'],['no','title','VARCHAR(150)'],['no','message','TEXT'],['no','link','VARCHAR(255)'],['no','is_read','TINYINT']]},
+ {id:'t_activity', type:'db', x:3130, y:2340, w:300, t:'activity_logs', cols:[['pk','id','INT'],['fk','user_id','INT NULL'],['no','action','VARCHAR(50)'],['no','module','VARCHAR(50)'],['no','description','TEXT'],['no','ip_address','VARCHAR(45)'],['no','created_at','TIMESTAMP']]},
+
+ /* ---------- 07 LEGENDA ---------- */
+ {id:'legend', type:'note', x:2790, y:90, w:310, h:430, t:'Legenda Simbol', legend:true},
+ {id:'note_sec', type:'note', x:3130, y:90, w:310, h:430, t:'Prinsip Keselamatan & UX',
+  list:['password_hash() / password_verify()','Prepared statements (PDO)','Token CSRF pada setiap POST','Kunci akaun selepas 5 cubaan gagal','Kebenaran modul disemak di server','Fail PDF: MIME, saiz, nama rawak','Hash SHA-256 pada setiap pengakuan','Padam lembut — rekod pematuhan kekal','Jejak audit setiap tindakan','Popup pengesahan sebelum tindakan berisiko','Antara muka BM / EN']},
 ];
 
 /* =========================================================
@@ -478,22 +615,29 @@ const NODES = [
    gaya: ok (utama) | no (gagal/tidak) | alt (pilihan) | cross (rentas bahagian) | data (ke DB)
    ========================================================= */
 const EDGES = [
+ /* 01 */
  ['start','scr_login','Buka'],
- ['scr_login','p_forgot','Lupa kata laluan','alt'],
- ['scr_login','p_validate','Hantar'],
- ['p_validate','d_cred'],
+ ['scr_login','scr_forgot','Lupa kata laluan','alt'],
+ ['scr_login','d_locked','Hantar'],
+ ['d_locked','e_locked','Ya','no'],
+ ['e_locked','scr_login','','no'],
+ ['d_locked','d_cred','Tidak'],
  ['d_cred','e_error','Tidak','no'],
- ['e_error','scr_login','Cuba semula','no'],
  ['d_cred','p_session','Ya'],
- ['p_session','d_role'],
- ['d_role','go_staff','Staf'],
+ ['p_session','d_mustchg'],
+ ['d_mustchg','scr_chgpw','Ya','alt'],
+ ['scr_chgpw','d_role','Selepas tukar','alt'],
+ ['d_mustchg','d_role','Tidak'],
+ ['d_role','go_staff','Staf / Intern'],
+ ['d_role','go_vendor','Vendor'],
  ['d_role','go_admin','Admin'],
 
+ /* 02 */
  ['stf_dash','stf_list','Lihat polisi'],
  ['stf_dash','stf_notif','Loceng','alt'],
- ['stf_dash','stf_profile','Profil','alt'],
- ['stf_notif','stf_view','Buka dari notifikasi','alt'],
+ ['stf_notif','stf_view','Buka','alt'],
  ['stf_list','stf_view','Buka polisi'],
+ ['stf_dash','stf_profile','Profil','alt'],
  ['stf_view','d_tick','Baca & tanda'],
  ['d_tick','n_disabled','Tidak','no'],
  ['n_disabled','stf_view','','no'],
@@ -505,33 +649,65 @@ const EDGES = [
  ['scr_success','stf_hist','Lihat sejarah'],
  ['n_already','stf_hist','','alt'],
 
+ /* 03 */
+ ['adm_forms','adm_send','Hantar'],
+ ['adm_forms','adm_builder','Edit Borang','alt'],
+ ['adm_send','p_fsend','Hantar'],
+ ['p_fsend','mem_forms','Notifikasi','cross'],
+ ['mem_forms','mem_fill','Isi'],
+ ['mem_fill','d_fvalid','Hantar'],
+ ['d_fvalid','e_fvalid','Tidak','no'],
+ ['e_fvalid','mem_fill','','no'],
+ ['d_fvalid','p_fsave','Ya'],
+ ['p_fsave','adm_review','Notifikasi admin','cross'],
+ ['adm_review','d_decide','Putuskan'],
+ ['d_decide','n_rejected','Tolak','no'],
+ ['d_decide','d_laststep','Sokong / Lulus'],
+ ['d_laststep','adm_review','Peringkat seterusnya','alt'],
+ ['d_laststep','n_approved','Ya'],
+ ['n_approved','scr_print','Cetak'],
+
+ /* 04 */
  ['adm_dash','adm_pol','Urus polisi'],
- ['adm_dash','adm_staff','Urus staf','alt'],
  ['adm_dash','adm_records','Pantau','alt'],
  ['adm_pol','adm_form','Tambah / Edit'],
  ['adm_form','d_file','Simpan'],
  ['d_file','n_reject','Tidak','no'],
  ['n_reject','adm_form','','no'],
  ['d_file','p_version','Ya'],
- ['p_version','adm_assign'],
- ['adm_assign','p_notify','Agih'],
+ ['p_version','adm_show'],
+ ['adm_show','p_notify','Agih'],
  ['p_notify','go_staff2','','cross'],
  ['adm_records','adm_reports','Analisis'],
- ['adm_reports','p_export','Eksport'],
+ ['adm_reports','adm_logs','Audit','alt'],
 
+ /* 05 */
+ ['adm_users','adm_userform','Tambah / Edit'],
+ ['adm_userform','p_reset','Reset','alt'],
+ ['go_forgot','p_reset','','cross'],
+
+ /* data */
  ['d_cred','t_users','SELECT','data'],
  ['p_session','t_activity','INSERT log','data'],
  ['p_save','t_ack','INSERT','data'],
+ ['p_submit','t_view','SEMAK','data'],
  ['p_version','t_policies','INSERT / UPDATE','data'],
+ ['p_version','t_versions','INSERT','data'],
  ['p_notify','t_assign','INSERT','data'],
  ['p_notify','t_notif','INSERT','data'],
+ ['p_fsend','t_sub','INSERT','data'],
+ ['p_fsave','t_sub','UPDATE','data'],
+ ['d_decide','t_appr','INSERT','data'],
+ ['adm_builder','t_tpl','UPDATE','data'],
+ ['adm_userform','t_users','INSERT / UPDATE','data'],
+ ['adm_access','t_perm','INSERT / DELETE','data'],
  ['adm_records','t_ack','SELECT','data'],
 ];
 
 /* =========================================================
    Render
    ========================================================= */
-const KEY = 'epolisi-flow-pos-v1';
+const KEY = 'epolisi-flow-pos-v2';
 const S = {tx:0, ty:0, s:1, sel:null, showData:true, showLabels:true};
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 const els = {};
@@ -561,7 +737,7 @@ function nodeHTML(n){
         <div class="lg-row"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#D64545" stroke-width="2" stroke-dasharray="5 4"/></svg>Gagal / ditolak</div>
         <div class="lg-row"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#7a8799" stroke-width="2" stroke-dasharray="5 4"/></svg>Laluan pilihan</div>
         <div class="lg-row"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#94A3B8" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/></svg>Aliran data ke MySQL</div>
-        <div class="lg-row" style="margin-top:10px"><em class="pill g">Selesai</em><em class="pill o">Belum</em><em class="pill b">Polisi Baru</em></div>`;
+        <div class="lg-row" style="margin-top:10px"><em class="pill g">Selesai</em><em class="pill o">Belum</em><em class="pill b">Baru / Menunggu</em><em class="pill r">Ditolak</em></div>`;
       return `<h4>${esc(n.t)}</h4><ul>${(n.list||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
     case 'db': return `<div class="dbh">${esc(n.t)}<small>jadual</small></div>${n.cols.map(([k,c,t])=>`<div class="dbr"><span class="k ${k}">${k==='no'?'':k.toUpperCase()}</span>${esc(c)}<em>${esc(t)}</em></div>`).join('')}`;
   }
@@ -787,7 +963,7 @@ document.addEventListener('keydown', e => {
   else if(e.key === '-') zoomCenter(1/1.2);
   else if(e.key === '0'){ S.s = 1; apply(); }
   else if(e.key === 'Escape') select(null);
-  else if(/^[1-5]$/.test(e.key)) focusRect(FRAMES[+e.key - 1], 50);
+  else if(/^[1-7]$/.test(e.key)) focusRect(FRAMES[+e.key - 1], 50);
 });
 window.addEventListener('resize', updateMini);
 
