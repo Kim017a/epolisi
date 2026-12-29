@@ -62,8 +62,11 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
       </div>
 
       <div class="fm-tpl-acts">
-        <button class="btn btn-sm fm-btn-send" type="button" data-bs-toggle="modal" data-bs-target="#fmSendModal" data-fm-open="<?= e($code) ?>"><i class="fa-solid fa-paper-plane me-1"></i><?= te('Hantar') ?></button>
-        <a class="btn btn-sm btn-light" href="<?= e(url('admin/forms/settings', ['t' => $code])) ?>"><i class="fa-solid fa-pen-to-square me-1"></i><?= te('Edit Borang') ?></a>
+        <a class="fm-edit" href="<?= e(url('admin/forms/settings', ['t' => $code])) ?>">
+          <span class="fm-edit-ic"><i class="fa-solid fa-pen-to-square"></i></span>
+          <span class="fm-edit-t"><b><?= te('Edit Borang') ?></b><small><?= te('Soalan, teks & aliran kelulusan') ?></small></span>
+          <i class="fa-solid fa-arrow-right fm-edit-go"></i>
+        </a>
       </div>
     </div>
   <?php endforeach; ?>
@@ -167,13 +170,14 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <form class="modal-content fm-modal" method="post" action="<?= url('admin/forms/send') ?>" data-fm-send data-count-msg="<?= te('{n} penerima boleh dipilih') ?>" data-sel-msg="<?= te('{n} dipilih') ?>" data-tpls="<?= e(json_encode($tplJs, JSON_UNESCAPED_UNICODE)) ?>">
       <?= csrf_field() ?>
-      <div class="modal-header">
-        <h5 class="modal-title" id="fmSendTitle"><i class="fa-solid fa-paper-plane me-2 text-muted"></i><?= te('Hantar kepada Penerima') ?></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= te('Tutup') ?>"></button>
+      <div class="modal-header fm-mhead">
+        <span class="fm-mhead-ic"><i class="fa-solid fa-paper-plane"></i></span>
+        <div class="flex-grow-1 min-w-0"><h5 class="modal-title" id="fmSendTitle"><?= te('Hantar kepada Penerima') ?></h5><small><?= te('Pilih borang, tetapkan arahan dan pilih penerima.') ?></small></div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= te('Tutup') ?>"></button>
       </div>
-      <div class="modal-body">
-        <div class="row g-4">
-          <div class="col-lg-5">
+      <div class="modal-body p-0">
+        <div class="row g-0">
+          <div class="col-lg-5 fm-mleft">
             <div class="bd-sendstep"><span>1</span><?= te('Pilih borang') ?></div>
             <div class="fm-pick mb-4">
               <?php foreach ($tpls as $code => $t): ?>
@@ -182,16 +186,17 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
                   <span class="fm-pick-ic"><i class="fa-solid <?= e($t['icon']) ?>"></i></span>
                   <span class="min-w-0 flex-grow-1"><b><?= tce($t['name']) ?></b><small><?= implode(' · ', array_map(fn($r) => e($roleLbl[$r]), $t['roles_list'])) ?></small></span>
                   <?php if ($t['mandatory']): ?><span class="bdg bdg-bad"><?= te('Wajib') ?></span><?php endif; ?>
+                  <i class="fa-solid fa-circle-check fm-pick-ok"></i>
                 </label>
               <?php endforeach; ?>
             </div>
-            <div class="bd-sendstep"><span>3</span><?= te('Arahan & tarikh akhir') ?> <small class="text-muted fw-normal"><?= te('(pilihan)') ?></small></div>
+            <div class="bd-sendstep"><span>2</span><?= te('Arahan & tarikh akhir') ?> <small class="text-muted fw-normal"><?= te('(pilihan)') ?></small></div>
             <textarea class="form-control mb-2" name="note" rows="3" maxlength="500" placeholder="<?= te('cth: Sila lengkapkan borang sebelum tarikh akhir.') ?>"></textarea>
-            <label class="form-label small text-muted mb-1" for="fm_due"><?= te('Tarikh akhir') ?></label>
+            <label class="form-label small fw-semibold text-navy mb-1 mt-2" for="fm_due"><i class="fa-regular fa-calendar me-1"></i><?= te('Tarikh akhir') ?></label>
             <input class="form-control" id="fm_due" type="date" name="due_date" min="<?= date('Y-m-d') ?>">
           </div>
-          <div class="col-lg-7">
-            <div class="bd-sendstep"><span>2</span><?= te('Pilih penerima') ?></div>
+          <div class="col-lg-7 fm-mright">
+            <div class="bd-sendstep"><span>3</span><?= te('Pilih penerima') ?></div>
             <div class="d-flex flex-wrap gap-2 mb-2">
               <div class="fm-rolef flex-grow-1" role="group">
                 <button type="button" class="on" data-fm-role=""><?= te('Semua') ?></button>
@@ -219,7 +224,7 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
           </div>
         </div>
       </div>
-      <div class="modal-footer justify-content-between">
+      <div class="modal-footer fm-mfoot justify-content-between">
         <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i><?= te('Penerima akan menerima notifikasi dan mengisi borang dalam sistem.') ?></small>
         <div class="d-flex align-items-center gap-2">
           <span class="fm-selcount" data-fm-selected></span>

@@ -437,4 +437,6 @@ return [
     'Hantar kepada Penerima' => 'Send to Recipients',
     'Tapis senarai' => 'Filter list',
     'Liputan penerima' => 'Recipient coverage',
+    'Soalan, teks & aliran kelulusan' => 'Questions, text & approval flow',
+    'Pilih borang, tetapkan arahan dan pilih penerima.' => 'Choose a form, set instructions and choose recipients.',
 ];
