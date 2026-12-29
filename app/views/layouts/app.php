@@ -76,9 +76,21 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
 <div class="main">
   <header class="topbar">
     <button class="icon-btn d-lg-none" type="button" data-sidebar-toggle aria-label="<?= te('Buka menu') ?>"><i class="fa-solid fa-bars"></i></button>
+    <?php
+    // Banner halaman untuk bahagian admin (ikon mengikut laluan). Halaman yang ada kepala sendiri tidak disenaraikan.
+    $heroIcons = ['admin/policies' => 'fa-file-shield', 'admin/policy/form' => 'fa-file-pen', 'admin/categories' => 'fa-tags',
+        'admin/staff' => 'fa-users', 'admin/staff/form' => 'fa-user-pen', 'admin/departments' => 'fa-sitemap', 'admin/access' => 'fa-key',
+        'admin/records' => 'fa-list-check', 'admin/reports' => 'fa-chart-pie', 'admin/logs' => 'fa-clock-rotate-left',
+        'admin/forms' => 'fa-file-signature', 'admin/forms/settings' => 'fa-sliders'];
+    $heroIc = $heroIcons[$_GET['r'] ?? ''] ?? null;
+    ?>
     <div class="tb-title">
-      <h1><?= e($title ?? '') ?></h1>
-      <?php if (!empty($subtitle)): ?><small><?= e($subtitle) ?></small><?php endif; ?>
+      <?php if ($heroIc): ?>
+        <nav class="tb-crumb" aria-label="<?= te('Laluan halaman') ?>"><a href="<?= url(home_route($me)) ?>"><i class="fa-solid fa-house"></i><?= te('Dashboard') ?></a><i class="fa-solid fa-chevron-right"></i><span><?= e($title ?? '') ?></span></nav>
+      <?php else: ?>
+        <h1><?= e($title ?? '') ?></h1>
+        <?php if (!empty($subtitle)): ?><small><?= e($subtitle) ?></small><?php endif; ?>
+      <?php endif; ?>
     </div>
     <div class="tb-actions">
       <div class="dropdown">
@@ -145,6 +157,13 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
   </header>
 
   <main class="content">
+    <?php if ($heroIc): ?>
+    <section class="pg-hero">
+      <span class="pg-hero-ic"><i class="fa-solid <?= $heroIc ?>"></i></span>
+      <div class="pg-hero-txt"><h1><?= e($title ?? '') ?></h1><?php if (!empty($subtitle)): ?><p><?= e($subtitle) ?></p><?php endif; ?></div>
+      <span class="pg-hero-date"><i class="fa-regular fa-calendar"></i><?= e(fdate(date('Y-m-d'))) ?></span>
+    </section>
+    <?php endif; ?>
     <?php foreach (take_flashes() as [$type, $msg]): ?>
       <div class="alert alert-<?= e($type) ?> alert-dismissible fade show" role="alert">
         <i class="fa-solid <?= ['success' => 'fa-circle-check', 'danger' => 'fa-circle-xmark', 'warning' => 'fa-triangle-exclamation'][$type] ?? 'fa-circle-info' ?> me-2"></i><?= e($msg) ?>

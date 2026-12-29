@@ -20,19 +20,18 @@ $cls = fn($a) => match (true) {
   <div class="alert alert-light border small py-2"><i class="fa-solid fa-lock me-1"></i><?= te('Log audit dilindungi oleh TRIGGER pangkalan data — tidak boleh diubah atau dipadam oleh sesiapa melalui aplikasi.') ?></div>
   <div class="table-responsive">
     <table class="table tbl tbl-sm align-middle">
-      <thead><tr><th><?= te('Masa') ?></th><th><?= te('Pengguna') ?></th><th><?= te('Tindakan') ?></th><th><?= te('Modul') ?></th><th><?= te('Keterangan') ?></th><th><?= te('Alamat IP') ?></th></tr></thead>
+      <thead><tr><th><?= te('Masa') ?></th><th><?= te('Pengguna') ?></th><th><?= te('Tindakan') ?></th><th><?= te('Keterangan') ?></th><th><?= te('Alamat IP') ?></th></tr></thead>
       <tbody>
       <?php foreach ($pg['rows'] as $l): ?>
         <tr>
           <td class="small text-nowrap"><?= fdate($l['created_at'], 'd/m/Y H:i:s') ?></td>
-          <td><?= $l['name'] ? e($l['name']) . '<div class="small text-muted">' . e($l['staff_no']) . ((int) $l['actor_deleted'] ? ' · <span class="text-danger"><i class="fa-solid fa-user-slash me-1"></i>' . te('akaun dipadam') . '</span>' : '') . '</div>' : '<span class="text-muted">—</span>' ?></td>
-          <td><span class="bdg <?= $cls($l['action']) ?>"><?= e($l['action']) ?></span></td>
-          <td class="small"><?= e($l['module']) ?></td>
+          <td><?php if ($l['name']): ?><div class="who"><span class="who-av"><?= e(mb_substr($l['name'], 0, 1)) ?></span><span class="who-t"><b title="<?= e($l['name']) ?>"><?= e($l['name']) ?></b><small><?= e($l['staff_no']) ?><?= (int) $l['actor_deleted'] ? ' · <span class="text-danger"><i class="fa-solid fa-user-slash me-1"></i>' . te('akaun dipadam') . '</span>' : '' ?></small></span></div><?php else: ?><span class="text-muted">—</span><?php endif; ?></td>
+          <td><span class="bdg <?= $cls($l['action']) ?>"><?= e($l['action']) ?></span><div class="small text-muted mt-1"><?= e($l['module']) ?></div></td>
           <td class="small"><?= e(tl($l['description'])) ?></td>
           <td class="small text-muted"><?= e($l['ip_address']) ?></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$pg['rows']): ?><tr><td colspan="6" class="text-center text-muted py-4"><?= te('Tiada log.') ?></td></tr><?php endif; ?>
+      <?php if (!$pg['rows']): ?><tr><td colspan="5" class="text-center text-muted py-4"><?= te('Tiada log.') ?></td></tr><?php endif; ?>
       </tbody>
     </table>
   </div>

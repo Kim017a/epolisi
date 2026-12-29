@@ -10,10 +10,22 @@ $total = (int) $sum['total']; $doneN = (int) $sum['done'];
 </div>
 
 <div class="card-x">
-  <ul class="nav nav-tabs tabs-x mb-3">
+  <div class="rec-head">
+  <ul class="nav nav-tabs tabs-x flex-grow-1">
     <li class="nav-item"><a class="nav-link <?= $view === 'status' ? 'active' : '' ?>" href="<?= e(url('admin/records', $fq)) ?>"><i class="fa-solid fa-table-list me-1"></i><?= te('Status Semasa') ?></a></li>
     <li class="nav-item"><a class="nav-link <?= $view === 'history' ? 'active' : '' ?>" href="<?= e(url('admin/records', ['view' => 'history'] + $fq)) ?>"><i class="fa-solid fa-clock-rotate-left me-1"></i><?= te('Sejarah Pengakuan (semua versi)') ?></a></li>
   </ul>
+    <div class="d-flex gap-2 rec-acts">
+      <?php if ($view === 'status'): ?>
+      <form method="post" action="<?= url('admin/records/remind') ?>" data-confirm="<?= te('Hantar notifikasi peringatan kepada semua staf BELUM membuat pengakuan dalam penapis semasa?') ?>">
+        <?= csrf_field() ?>
+        <?php foreach ($fq as $k => $v): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e($v) ?>"><?php endforeach; ?>
+        <button class="btn btn-sm btn-warning"><i class="fa-solid fa-bell me-1"></i><?= te('Hantar Peringatan') ?></button>
+      </form>
+      <?php endif; ?>
+      <a class="btn btn-sm btn-navy" href="<?= e(url('admin/records/export', $fq)) ?>"><i class="fa-solid fa-file-csv me-1"></i><?= te('Eksport CSV / Excel') ?></a>
+    </div>
+  </div>
   <div class="d-flex flex-wrap gap-2 justify-content-between align-items-end mb-3">
     <form class="d-flex gap-2 flex-wrap" method="get">
       <input type="hidden" name="r" value="admin/records"><?php if ($view === 'history'): ?><input type="hidden" name="view" value="history"><?php endif; ?>
@@ -29,27 +41,16 @@ $total = (int) $sum['total']; $doneN = (int) $sum['done'];
       <button class="btn btn-sm btn-outline-navy"><?= te('Tapis') ?></button>
       <?php if ($fq): ?><a class="btn-reset btn-reset-sm" title="<?= te('Kosongkan semua penapis') ?>" href="<?= e(url('admin/records', $view === 'history' ? ['view' => 'history'] : [])) ?>"><i class="fa-solid fa-rotate-left"></i><?= te('Set semula') ?></a><?php endif; ?>
     </form>
-    <div class="d-flex gap-2">
-      <?php if ($view === 'status'): ?>
-      <form method="post" action="<?= url('admin/records/remind') ?>" data-confirm="<?= te('Hantar notifikasi peringatan kepada semua staf BELUM membuat pengakuan dalam penapis semasa?') ?>">
-        <?= csrf_field() ?>
-        <?php foreach ($fq as $k => $v): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e($v) ?>"><?php endforeach; ?>
-        <button class="btn btn-sm btn-warning"><i class="fa-solid fa-bell me-1"></i><?= te('Hantar Peringatan') ?></button>
-      </form>
-      <?php endif; ?>
-      <a class="btn btn-sm btn-navy" href="<?= e(url('admin/records/export', $fq)) ?>"><i class="fa-solid fa-file-csv me-1"></i><?= te('Eksport CSV / Excel') ?></a>
-    </div>
   </div>
 
   <div class="table-responsive">
   <?php if ($view === 'status'): ?>
     <table class="table tbl tbl-sm align-middle">
-      <thead><tr><th><?= te('Staf') ?></th><th><?= te('Jabatan') ?></th><th><?= te('Polisi') ?></th><th><?= te('Versi') ?></th><th><?= te('Tarikh Akhir') ?></th><th><?= te('Status') ?></th><th><?= te('Tarikh & Masa') ?></th><th><?= te('Integriti') ?></th></tr></thead>
+      <thead><tr><th><?= te('Staf') ?></th><th><?= te('Polisi') ?></th><th><?= te('Versi') ?></th><th><?= te('Tarikh Akhir') ?></th><th><?= te('Status') ?></th><th><?= te('Tarikh & Masa') ?></th><th><?= te('Integriti') ?></th></tr></thead>
       <tbody>
       <?php foreach ($pg['rows'] as $r): $st = ack_status($r); ?>
         <tr>
-          <td><b><?= e($r['name']) ?></b><div class="small text-muted"><?= e($r['staff_no']) ?></div></td>
-          <td><?= e($r['dept'] ?? '—') ?></td>
+          <td><div class="who"><span class="who-av"><?= e(mb_substr($r['name'], 0, 1)) ?></span><span class="who-t"><b title="<?= e($r['name']) ?>"><?= e($r['name']) ?></b><small><?= e($r['staff_no']) ?> · <?= e($r['dept'] ?? '—') ?></small></span></div></td>
           <td><a href="<?= can('policies') ? e(url('admin/policy/show', ['id' => $r['pid']])) : '#' ?>"><?= e($r['title']) ?></a><div class="small text-muted"><?= e($r['ref_no']) ?></div></td>
           <td><span class="ver">v<?= e($r['version']) ?></span></td>
           <td class="<?= $st === 'overdue' ? 'text-danger fw-semibold' : '' ?>"><?= fdate($r['due_date']) ?></td>
@@ -60,25 +61,24 @@ $total = (int) $sum['total']; $doneN = (int) $sum['done'];
           <?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$pg['rows']): ?><tr><td colspan="8" class="text-center text-muted py-4"><?= te('Tiada rekod untuk penapis ini.') ?></td></tr><?php endif; ?>
+      <?php if (!$pg['rows']): ?><tr><td colspan="7" class="text-center text-muted py-4"><?= te('Tiada rekod untuk penapis ini.') ?></td></tr><?php endif; ?>
       </tbody>
     </table>
   <?php else: ?>
     <table class="table tbl tbl-sm align-middle">
-      <thead><tr><th><?= te('No. Pengakuan') ?></th><th><?= te('Staf') ?></th><th><?= te('Jabatan') ?></th><th><?= te('Polisi') ?></th><th><?= te('Versi Diakui') ?></th><th><?= te('Tarikh & Masa') ?></th><th><?= te('Alamat IP') ?></th></tr></thead>
+      <thead><tr><th><?= te('No. Pengakuan') ?></th><th><?= te('Staf') ?></th><th><?= te('Polisi') ?></th><th><?= te('Versi Diakui') ?></th><th><?= te('Tarikh & Masa') ?></th><th><?= te('Alamat IP') ?></th></tr></thead>
       <tbody>
       <?php foreach ($pg['rows'] as $r): ?>
         <tr>
           <td><code>ACK-<?= str_pad((string) $r['id'], 6, '0', STR_PAD_LEFT) ?></code></td>
-          <td><b><?= e($r['name']) ?></b><div class="small text-muted"><?= e($r['staff_no']) ?></div></td>
-          <td><?= e($r['dept'] ?? '—') ?></td>
+          <td><div class="who"><span class="who-av"><?= e(mb_substr($r['name'], 0, 1)) ?></span><span class="who-t"><b title="<?= e($r['name']) ?>"><?= e($r['name']) ?></b><small><?= e($r['staff_no']) ?> · <?= e($r['dept'] ?? '—') ?></small></span></div></td>
           <td><?= e($r['title']) ?><div class="small text-muted"><?= e($r['ref_no']) ?></div></td>
           <td><span class="ver">v<?= e($r['policy_version']) ?></span><?= $r['policy_version'] !== $r['current_version'] ? ' <small class="text-muted">' . te('(lama)') . '</small>' : '' ?></td>
           <td class="small"><?= fdt($r['acknowledged_at']) ?></td>
           <td class="small text-muted"><?= e($r['ip_address']) ?></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$pg['rows']): ?><tr><td colspan="7" class="text-center text-muted py-4"><?= te('Tiada rekod.') ?></td></tr><?php endif; ?>
+      <?php if (!$pg['rows']): ?><tr><td colspan="6" class="text-center text-muted py-4"><?= te('Tiada rekod.') ?></td></tr><?php endif; ?>
       </tbody>
     </table>
   <?php endif; ?>

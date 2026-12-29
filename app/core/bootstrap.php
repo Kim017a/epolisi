@@ -43,7 +43,7 @@ if (PHP_SAPI !== 'cli') {
         echo '<!DOCTYPE html><html lang="' . lang() . '"><meta charset="utf-8"><title>' . te('Ralat') . '</title>'
            . '<body style="font-family:Segoe UI,sans-serif;background:#EEF1F5;display:grid;place-items:center;height:100vh;margin:0">'
            . '<div style="background:#fff;padding:32px 40px;border-radius:14px;max-width:520px;box-shadow:0 8px 30px rgba(0,0,0,.08)">'
-           . '<h2 style="color:#0B2545;margin-top:0">' . te('Ralat sistem') . '</h2><p>' . te('Maaf, berlaku ralat yang tidak dijangka. Sila cuba lagi atau hubungi pentadbir sistem.') . '</p>'
+           . '<h2 style="color:#0F1C3F;margin-top:0">' . te('Ralat sistem') . '</h2><p>' . te('Maaf, berlaku ralat yang tidak dijangka. Sila cuba lagi atau hubungi pentadbir sistem.') . '</p>'
            . '<a href="index.php" style="color:#2F80ED">' . te('Kembali ke laman utama') . '</a></div></body></html>';
     });
 }

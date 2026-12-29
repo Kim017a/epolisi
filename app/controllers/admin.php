@@ -20,32 +20,10 @@ function admin_dashboard(): void
         ORDER BY (s.done / s.total), u.name LIMIT 8");
     $depts = dept_progress();
 
-    $charts = [
-        'policy' => [
-            'type' => 'bar',
-            'data' => [
-                'labels' => array_map(fn($p) => mb_strimwidth($p['title'], 0, 26, '…'), $progress),
-                'datasets' => [
-                    ['label' => t('Selesai'), 'data' => array_map(fn($p) => (int) $p['done'], $progress), 'backgroundColor' => '#1E9E61', 'borderRadius' => 4],
-                    ['label' => t('Belum'), 'data' => array_map(fn($p) => (int) $p['total'] - (int) $p['done'], $progress), 'backgroundColor' => '#F2A541', 'borderRadius' => 4],
-                ],
-            ],
-            'options' => ['indexAxis' => 'y', 'scales' => ['x' => ['stacked' => true], 'y' => ['stacked' => true]]],
-        ],
-        'overall' => [
-            'type' => 'doughnut',
-            'data' => [
-                'labels' => [t('Selesai'), t('Belum')],
-                'datasets' => [['data' => [$stats['done'], $stats['pending']], 'backgroundColor' => ['#1E9E61', '#F2A541'], 'borderWidth' => 0]],
-            ],
-            'options' => ['cutout' => '72%'],
-        ],
-    ];
-
     view('admin/dashboard', [
         'title' => t('Dashboard Pentadbir'), 'subtitle' => t('Gambaran keseluruhan pematuhan polisi organisasi'),
         'totalStaff' => (int) val("SELECT COUNT(*) FROM users WHERE role IN ('staff','intern') AND status = 'active'"),
         'stats' => $stats, 'policyCounts' => $policyCounts, 'progress' => $progress, 'recent' => $recent,
-        'pendingList' => $pendingList, 'staffTable' => $staffTable, 'depts' => $depts, 'charts' => $charts,
+        'pendingList' => $pendingList, 'staffTable' => $staffTable, 'depts' => $depts,
     ]);
 }

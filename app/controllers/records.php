@@ -113,7 +113,7 @@ function reports_index(): void
             'type' => 'bar',
             'data' => [
                 'labels' => array_column($d['depts'], 'name'),
-                'datasets' => [['label' => t('% Selesai'), 'data' => array_map(fn($r) => pct($r['done'], $r['total']), $d['depts']), 'backgroundColor' => '#13315C', 'borderRadius' => 6, 'maxBarThickness' => 44]],
+                'datasets' => [['label' => t('% Selesai'), 'data' => array_map(fn($r) => pct($r['done'], $r['total']), $d['depts']), 'backgroundColor' => '#172A5A', 'borderRadius' => 6, 'maxBarThickness' => 44]],
             ],
             'options' => ['scales' => ['y' => ['min' => 0, 'max' => 100]], 'plugins' => ['legend' => ['display' => false]]],
         ],

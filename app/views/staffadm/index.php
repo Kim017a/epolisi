@@ -37,23 +37,22 @@
   </div>
   <div class="table-responsive">
     <table class="table tbl align-middle">
-      <thead><tr><th class="bulk-col"><input class="form-check-input" type="checkbox" data-bulk-all title="<?= te('Pilih semua') ?>" aria-label="<?= te('Pilih semua') ?>"></th><th><?= te('No. Staf') ?></th><th><?= te('Nama') ?></th><th><?= te('Jabatan') ?></th><th><?= te('Peranan') ?></th><th><?= te('Status') ?></th><th style="min-width:150px"><?= te('Pengakuan') ?></th><th><?= te('Log Masuk Terakhir') ?></th><th class="text-end"></th></tr></thead>
+      <thead><tr><th class="bulk-col"><input class="form-check-input" type="checkbox" data-bulk-all title="<?= te('Pilih semua') ?>" aria-label="<?= te('Pilih semua') ?>"></th><th><?= te('Nama') ?></th><th><?= te('Jabatan') ?></th><th><?= te('Peranan') ?></th><th><?= te('Status') ?></th><th style="min-width:150px"><?= te('Pengakuan') ?></th><th><?= te('Log Masuk Terakhir') ?></th><th class="text-end"></th></tr></thead>
       <tbody>
       <?php foreach ($pg['rows'] as $u): $locked = $u['locked_until'] && strtotime($u['locked_until']) > time();
             $selectable = (int) $u['id'] !== (int) current_user()['id'] && $u['role'] !== 'superadmin' && ($super || is_member_role($u['role'])); ?>
         <tr>
           <td class="bulk-col"><?php if ($selectable): ?><input class="form-check-input bulk-box" type="checkbox" name="ids[]" value="<?= (int) $u['id'] ?>" aria-label="<?= te('Pilih') ?> <?= e($u['staff_no']) ?>"><?php endif; ?></td>
-          <td><code><?= e($u['staff_no']) ?></code></td>
-          <td><b class="text-navy"><?= e($u['name']) ?></b><div class="small text-muted"><?= e($u['email']) ?></div></td>
+          <td><div class="who"><span class="who-av"><?= e(mb_substr($u['name'], 0, 1)) ?></span><span class="who-t"><b title="<?= e($u['name']) ?>"><?= e($u['name']) ?></b><small><code><?= e($u['staff_no']) ?></code> <?= e($u['email']) ?></small></span></div></td>
           <td><?= e($u['dept_name'] ?? '—') ?><div class="small text-muted"><?= e($u['position'] ?? '') ?></div></td>
           <td><?= badge($u['role']) ?></td>
           <td><?= badge($u['status']) ?><?= $locked ? ' <span class="bdg bdg-bad"><i class="fa-solid fa-lock"></i>' . te('Dikunci') . '</span>' : '' ?></td>
           <td><?php if (is_staff_role($u['role']) && $u['total']): ?><?= progress_bar(pct($u['done'], $u['total'])) ?><small class="text-muted"><?= (int) $u['done'] ?>/<?= (int) $u['total'] ?></small><?php else: ?><small class="text-muted">—</small><?php endif; ?></td>
           <td class="small"><?= fdt($u['last_login']) ?></td>
-          <td class="text-end"><?php if ($super || is_member_role($u['role'])): ?><a class="btn btn-sm btn-light" href="<?= e(url('admin/staff/form', ['id' => $u['id']])) ?>"><i class="fa-solid fa-pen me-1"></i><?= te('Urus') ?></a><?php else: ?><span class="text-muted small" title="<?= te('Hanya Super Admin boleh mengurus akaun pentadbir') ?>"><i class="fa-solid fa-lock"></i></span><?php endif; ?></td>
+          <td class="text-end"><?php if ($super || is_member_role($u['role'])): ?><a class="btn btn-sm btn-light text-nowrap" href="<?= e(url('admin/staff/form', ['id' => $u['id']])) ?>"><i class="fa-solid fa-pen me-1"></i><?= te('Urus') ?></a><?php else: ?><span class="text-muted small" title="<?= te('Hanya Super Admin boleh mengurus akaun pentadbir') ?>"><i class="fa-solid fa-lock"></i></span><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$pg['rows']): ?><tr><td colspan="9"><div class="empty"><i class="fa-solid fa-users-slash"></i><p><?= te('Tiada pengguna ditemui.') ?></p></div></td></tr><?php endif; ?>
+      <?php if (!$pg['rows']): ?><tr><td colspan="8"><div class="empty"><i class="fa-solid fa-users-slash"></i><p><?= te('Tiada pengguna ditemui.') ?></p></div></td></tr><?php endif; ?>
       </tbody>
     </table>
   </div>
