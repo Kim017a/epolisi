@@ -15,6 +15,7 @@ try {
 }
 
 check_idle();
+purge_old_notifications();
 
 $routes = require BASE_PATH . '/app/routes.php';
 $r = is_string($_GET['r'] ?? null) ? $_GET['r'] : '';

@@ -144,8 +144,157 @@ function tn(?string $s): string
     }
     foreach ($rx as $tpl => $re) {
         if (preg_match($re, $s, $m)) {
-            return t($tpl, array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY));
+            $v = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
+            foreach (['form', 'title', 'step', 'next'] as $k) if (isset($v[$k])) $v[$k] = tc($v[$k]);
+            return t($tpl, $v);
         }
+    }
+    return $s;
+}
+
+/**
+ * Kandungan dari pangkalan data (templat borang: nama, tajuk, label, pilihan, syarat, peringkat).
+ * Dicari dahulu sebagai "c|teks", kemudian "teks". Teks berbilang baris diterjemah baris demi baris
+ * (penomboran / bullet dikekalkan). Teks yang tiada dalam kamus (cth. telah diubah admin) dipaparkan asal.
+ */
+function tc(?string $s): string
+{
+    $s = (string) $s;
+    if ($s === '' || lang() === 'ms') return $s;
+    if (preg_match('/\R/', $s)) return implode("\n", array_map('tc', preg_split('/\R/', $s)));
+    if (!preg_match('/^(\s*(?:(?:\d+[.)]|\([a-z]\)|[-•*])\s*)?)(.*?)(\s*)$/su', $s, $m) || $m[2] === '') return $s;
+    $d = lang_dict(lang());
+    $core = $m[2];
+    if (isset($d["c|{$core}"])) $out = $d["c|{$core}"];
+    elseif (isset($d[$core])) $out = $d[$core];
+    elseif (preg_match('/^cth[:.]+\s*(.*)$/su', $core, $x)) $out = 'e.g. ' . tc($x[1]);
+    else return $s;
+    return $m[1] . $out . $m[3];
+}
+
+/** Escape + tc() untuk HTML. */
+function tce(?string $s): string
+{
+    return e(tc($s));
+}
+
+/**
+ * Penerangan log aktiviti disimpan dalam BM. Semasa dipaparkan dipadankan dengan templat di bawah
+ * (sama seperti notifikasi) dan diterjemah. Tambah templat di sini jika memanggil log_activity()
+ * dengan ayat baharu. Templat yang lebih khusus mesti diletakkan dahulu.
+ */
+const LOG_TEMPLATES = [
+    'Cubaan log masuk semasa akaun dikunci ({login})',
+    'Log masuk berjaya',
+    'Akaun dikunci {min} minit selepas {max} percubaan gagal',
+    'Log masuk gagal untuk: {login}',
+    'Permintaan reset kata laluan',
+    'Log keluar',
+    'Cubaan akses fail polisi #{id} tanpa agihan',
+    'Cubaan muat turun polisi {ref} yang tidak dibenarkan',
+    'Muat turun {ref}',
+    'Kemas kini profil',
+    'Kata laluan semasa salah',
+    'Kata laluan ditukar',
+    'Cubaan akses fail borang #{id}',
+    'Hantar borang {form} kepada {to} (tarikh akhir {due})',
+    'Hantar borang {form} kepada {to}',
+    'Hantar borang {ref} ({form})',
+    'Lihat borang {ref} ({no})',
+    'Tolak borang {ref} ({no}) pada peringkat "{step}"',
+    'Lulus borang {ref} ({no}) - peringkat akhir "{step}"',
+    'Sokong borang {ref} ({no}) pada peringkat "{step}"',
+    'Cubaan cetak borang #{id}',
+    'Cetak borang {ref} ({no})',
+    'Kemas kini templat borang {form} ({fields})',
+    'Batal borang {form} untuk {no}',
+    'Padam borang: {list}',
+    'Cipta polisi {ref} v{ver}',
+    'Agih {ref} kepada {who} (tarikh akhir {due})',
+    'Agih {ref} kepada {who}',
+    'Versi baharu {ref}: v{old} → v{new}',
+    'Kemas kini maklumat polisi {ref} (status: {status})',
+    'Padam polisi {ref} ({title}); {n} rekod pengakuan disimpan',
+    'Padam polisi {ref} ({title})',
+    'Buka kunci polisi {ref}',
+    'Kunci polisi {ref}',
+    'Buang agihan {ref} daripada {who}',
+    'Kemas kini kategori {name}',
+    'Cipta kategori {name}',
+    'Padam kategori {name}',
+    'Hantar {n} peringatan pengakuan',
+    'Eksport rekod pengakuan ({n} baris)',
+    'Eksport laporan jabatan',
+    'Eksport laporan polisi',
+    'Jana laporan cetak / PDF',
+    'Buka polisi {ref} v{ver}',
+    'Pengakuan polisi {ref} versi {ver} ({ack})',
+    'Admin cuba mengurus akaun {role} {no}',
+    'Admin cuba mengubah akaun {role} {no}',
+    'Kemas kini akaun {no} ({changes})',
+    'Kemas kini akaun {no}',
+    'Cipta akaun {no} ({role})',
+    'Akses modul {no}: {mods}',
+    '{no} → {status} (padam pukal: ada rekod pengakuan)',
+    'Tetapan semula kata laluan {no} (akaun turut dibuka kunci)',
+    'Kemas kini jabatan {code}',
+    'Cipta jabatan {code}',
+    'Padam jabatan {code}',
+    'Padam akaun {no} ({name})',
+    'Sesi tamat kerana tidak aktif',
+    'Token CSRF tidak sah pada laluan: {route}',
+    // Format lama (rekod daripada versi sistem terdahulu)
+    'Pengakuan polisi {ref} versi {ver}',
+    'Lihat borang {form} {no}',
+    'Cetak borang {form} {no}',
+    'Batal borang {form} {no}',
+    'Cubaan akses fail borang {form} #{id}',
+    'Hantar borang {form} dalam talian{rest}',
+    'Hantar borang {form} dalam talian',
+    'Kemas kini kandungan borang {form} ({fields})',
+    'Admin tiada kebenaran modul \'{mod}\' (laluan \'{route}\')',
+    'Cubaan akses laluan \'{route}\' tanpa kebenaran',
+    '{no} → {status} (padam pukal: ada rekod audit)',
+    'Pemasangan sistem dan data contoh',
+    'Tukar semua nama pengguna sedia ada kepada huruf besar ({n} akaun)',
+    'rekod ujian padam pukal',
+    'Pembetulan: {no} dikembalikan kepada Admin ({mods}). Peranan Super Admin terpilih akibat pepijat borang kosong; sistem kini hanya membenarkan seorang Super Admin.',
+    'Jana kod QR log masuk untuk {no}',
+    'Batal kod QR log masuk {no}',
+    'Kod QR {no} dibatalkan kerana peranan bukan lagi Intern',
+    'PIN QR salah',
+    'Log masuk melalui kod QR',
+    'PIN log masuk QR ditukar',
+    'Imbasan kod QR yang tidak sah atau telah dibatalkan',
+];
+
+/** Terjemah penerangan log aktiviti tersimpan. Teks tanpa templat dipulangkan asal. */
+function tl(?string $s): string
+{
+    $s = (string) $s;
+    if (lang() === 'ms' || $s === '') return $s;
+    static $rx = null;
+    if ($rx === null) {
+        $rx = [];
+        foreach (LOG_TEMPLATES as $tpl) {
+            $re = preg_replace_callback('/\\\\\{(\w+)\\\\\}/', fn($m) => '(?<' . $m[1] . '>.+?)', preg_quote($tpl, '/'));
+            $rx[$tpl] = '/^' . $re . '$/su';
+        }
+    }
+    foreach ($rx as $tpl => $re) {
+        if (!preg_match($re, $s, $m)) continue;
+        $v = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
+        foreach (['form', 'step'] as $k) if (isset($v[$k])) $v[$k] = tc($v[$k]);
+        if (isset($v['who'])) {
+            $v['who'] = implode(' + ', array_map(function ($p) {
+                if ($p === 'semua staf') return t('semua staf');
+                if ($p === 'pelajar intern') return t('pelajar intern');
+                if ($p === 'tiada') return t('tiada');
+                if (str_starts_with($p, 'jabatan ')) return t('jabatan {names}', ['names' => substr($p, 8)]);
+                return $p;
+            }, explode(' + ', $v['who'])));
+        }
+        return t($tpl, $v);
     }
     return $s;
 }

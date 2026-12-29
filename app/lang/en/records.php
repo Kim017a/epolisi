@@ -119,7 +119,7 @@ return [
     '2. Pematuhan Mengikut Polisi' => '2. Compliance by Policy',
     '3. Pematuhan Mengikut Jabatan' => '3. Compliance by Department',
     'Agihan' => 'Assignments',
-    'Laporan ini dijana secara automatik oleh sistem ePolisi. Rekod pengakuan dilindungi daripada pengubahsuaian dan disahkan dengan cap integriti HMAC-SHA256.' => 'This report was generated automatically by the ePolisi system. Acknowledgement records are protected against modification and verified with an HMAC-SHA256 integrity seal.',
+    'Laporan ini dijana secara automatik oleh sistem e-Polisi MBAS. Rekod pengakuan dilindungi daripada pengubahsuaian dan disahkan dengan cap integriti HMAC-SHA256.' => 'This report was generated automatically by the e-Polisi MBAS system. Acknowledgement records are protected against modification and verified with an HMAC-SHA256 integrity seal.',
 
     // Log audit
     'Jejak audit semua aktiviti sistem (tidak boleh diubah)' => 'Audit trail of all system activity (immutable)',

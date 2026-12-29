@@ -28,7 +28,7 @@ $cls = fn($a) => match (true) {
           <td><?= $l['name'] ? e($l['name']) . '<div class="small text-muted">' . e($l['staff_no']) . ((int) $l['actor_deleted'] ? ' · <span class="text-danger"><i class="fa-solid fa-user-slash me-1"></i>' . te('akaun dipadam') . '</span>' : '') . '</div>' : '<span class="text-muted">—</span>' ?></td>
           <td><span class="bdg <?= $cls($l['action']) ?>"><?= e($l['action']) ?></span></td>
           <td class="small"><?= e($l['module']) ?></td>
-          <td class="small"><?= e($l['description']) ?></td>
+          <td class="small"><?= e(tl($l['description'])) ?></td>
           <td class="small text-muted"><?= e($l['ip_address']) ?></td>
         </tr>
       <?php endforeach; ?>

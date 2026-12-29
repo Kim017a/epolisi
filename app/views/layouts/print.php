@@ -2,7 +2,7 @@
 <html lang="<?= lang() ?>">
 <head>
 <meta charset="utf-8">
-<title><?= e($title ?? t('Laporan')) ?> · ePolisi</title>
+<title><?= e($title ?? t('Laporan')) ?> · e-Polisi MBAS</title>
 <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">

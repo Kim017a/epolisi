@@ -3,6 +3,7 @@ storage/app.key
 storage/installed.lock
 storage/migrations.json
 storage/i18n_missing.log
+storage/notif_purge.txt
 storage/policies/*
 !storage/policies/.gitkeep
 storage/byod/*

@@ -4,7 +4,7 @@
  * Ubah tetapan pangkalan data di sini jika MySQL anda menggunakan kata laluan.
  */
 return [
-    'app_name'   => 'ePolisi',
+    'app_name'   => 'e-Polisi MBAS',
     'org_name'   => 'Sistem Pengakuan Polisi Digital',
     'timezone'   => 'Asia/Kuala_Lumpur',
 
@@ -22,6 +22,7 @@ return [
     'lock_minutes'         => 15,            // tempoh kunci akaun
     'upload_max_bytes'     => 10 * 1024 * 1024, // had saiz PDF: 10 MB
     'new_policy_days'      => 7,             // polisi dianggap "Baru" dalam tempoh ini
+    'notification_keep_days' => 7,           // notifikasi dipadam automatik selepas tempoh ini (0 = simpan selama-lamanya)
 
     // Bahasa
     'default_locale'   => 'ms',          // ms = Bahasa Melayu, en = English

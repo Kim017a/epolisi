@@ -201,6 +201,7 @@ function forms_value_text(array $fd, $v): string
     $v = (string) ($v ?? '');
     if ($fd['type'] === 'tick') return $v === '1' ? t('Ya') : t('Tidak');
     if ($v === '') return '';
+    if ($fd['type'] === 'select') return tc($v);
     return $fd['type'] === 'date' && valid_date($v) ? fdate($v) : $v;
 }
 
@@ -379,7 +380,7 @@ function forms_admin_view(): void
     $f = forms_load(input_int('id'));
     if (!$f) abort(404);
     if ($f['status'] !== 'pending') log_activity('FORM_VIEW', 'forms', 'Lihat borang ' . forms_ref($f) . " ({$f['staff_no']})");
-    view('forms/admin_view', ['title' => $f['tpl_name'], 'subtitle' => forms_ref($f) . ' · ' . $f['name'], 'f' => $f,
+    view('forms/admin_view', ['title' => tc($f['tpl_name']), 'subtitle' => forms_ref($f) . ' · ' . $f['name'], 'f' => $f,
         'steps' => forms_steps($f), 'approvals' => forms_approvals((int) $f['id'])]);
 }
 
@@ -444,7 +445,7 @@ function forms_print(): void
     if ($f['status'] === 'pending' || !$f['full_name']) abort(404, t('Borang ini belum diisi dalam talian.'));
     if ($isAdmin) log_activity('FORM_PRINT', 'forms', 'Cetak borang ' . forms_ref($f) . " ({$f['staff_no']})");
     view('forms/print', [
-        'title' => $f['form_title'] ?: $f['tpl_name'], 'f' => $f, 'steps' => forms_steps($f), 'approvals' => forms_approvals((int) $f['id']),
+        'title' => tc($f['form_title'] ?: $f['tpl_name']), 'f' => $f, 'steps' => forms_steps($f), 'approvals' => forms_approvals((int) $f['id']),
         'back' => $isAdmin ? url('admin/forms/view', ['id' => $f['id']]) : url('forms/fill', ['id' => $f['id']]),
     ], 'print');
 }
@@ -498,7 +499,7 @@ function forms_settings_edit(): void
         }
     }
     view('forms/settings', [
-        'title' => t('Edit Borang'), 'subtitle' => $cur['name'],
+        'title' => t('Edit Borang'), 'subtitle' => tc($cur['name']),
         'tpls' => $tpls, 'code' => $code, 'cur' => $cur, 'data' => $data, 'fields' => $fields, 'errors' => $errors,
     ]);
 }
@@ -601,7 +602,7 @@ function forms_fill(): void
     }
     $f = forms_load((int) $f['id']);
     view('forms/fill', [
-        'title' => $f['tpl_name'], 'subtitle' => forms_ref($f),
+        'title' => tc($f['tpl_name']), 'subtitle' => forms_ref($f),
         'f' => $f, 'tpl' => $tpl, 'errors' => $errors, 'ans' => $ans, 'agree' => $agree, 'fields' => $fields, 'consent' => $consent, 'law' => $law,
         'steps' => forms_steps($f), 'approvals' => forms_approvals((int) $f['id']),
     ]);

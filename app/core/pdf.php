@@ -40,7 +40,7 @@ function pdf_policy(string $title, string $ref, string $version, string $effecti
     $kids = [];
     foreach ($pages as $pi => $pl) {
         $s = "0.043 0.145 0.271 rg 0 792 595 50 re f\n";
-        $s .= "BT 1 1 1 rg /F2 13 Tf 40 812 Td (ePolisi) Tj ET\n";
+        $s .= "BT 1 1 1 rg /F2 13 Tf 40 812 Td (e-Polisi MBAS) Tj ET\n";
         $s .= "BT 0.75 0.82 0.9 rg /F1 9 Tf 100 812 Td (" . pdf_esc('Dokumen Polisi Rasmi  |  ' . $ref . '  |  Versi ' . $version) . ") Tj ET\n";
         $y = 760;
         if ($pi === 0) {
@@ -74,7 +74,7 @@ function pdf_policy(string $title, string $ref, string $version, string $effecti
     }
     $objects[2] = '<< /Type /Pages /Kids [' . implode(' ', $kids) . "] /Count $n >>";
     $infoId = $id;
-    $objects[$infoId] = '<< /Title (' . pdf_esc($title) . ') /Producer (ePolisi) /Creator (ePolisi) >>';
+    $objects[$infoId] = '<< /Title (' . pdf_esc($title) . ') /Producer (e-Polisi MBAS) /Creator (e-Polisi MBAS) >>';
     ksort($objects);
 
     $out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";

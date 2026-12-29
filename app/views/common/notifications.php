@@ -8,6 +8,9 @@
       <button class="btn btn-sm btn-outline-navy"><i class="fa-solid fa-check-double me-1"></i><?= te('Tanda semua sebagai dibaca') ?></button>
     </form>
   </div>
+  <?php if ($keep = (int) config('notification_keep_days', 0)): ?>
+    <p class="small text-muted mb-3"><i class="fa-regular fa-clock me-1"></i><?= te('Notifikasi dipadam secara automatik selepas {n} hari.', ['n' => $keep]) ?></p>
+  <?php endif; ?>
   <?php if (!$pg['rows']): ?>
     <div class="empty"><i class="fa-regular fa-bell-slash"></i><p><?= te('Tiada notifikasi.') ?></p></div>
   <?php endif; ?>

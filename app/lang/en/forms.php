@@ -179,7 +179,7 @@ return [
     'Dihantar:' => 'Submitted:',
     'Dicetak:' => 'Printed:',
     'A. Maklumat Pelajar' => 'A. Student Details',
-    'No. pengguna ePolisi' => 'ePolisi user no.',
+    'No. pengguna e-Polisi MBAS' => 'e-Polisi MBAS user no.',
     'B. Spesifikasi Laptop' => 'B. Laptop Specifications',
     'C. Borang Persetujuan' => 'C. Consent Form',
     'D. Undang-undang & Peraturan' => 'D. Laws & Regulations',

@@ -11,7 +11,7 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($title ?? '') ?> · ePolisi</title>
+<title><?= e($title ?? '') ?> · e-Polisi MBAS</title>
 <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
@@ -21,8 +21,8 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
 
 <aside class="sidebar" id="sidebar">
   <a class="brand" href="index.php">
-    <span class="logo"><img src="assets/img/logo.png" alt="<?= te('Logo ePolisi') ?>"></span>
-    <span><b>ePolisi</b><small><?= te('Pengakuan Polisi Digital') ?></small></span>
+    <span class="logo"><img src="assets/img/logo.png" alt="<?= te('Logo e-Polisi MBAS') ?>"></span>
+    <span class="brand-txt"><b>e-Polisi MBAS</b><small class="brand-org">Majlis Bandaraya Alor Setar</small></span>
   </a>
   <nav class="side-nav">
   <?php if ($isAdmin): ?>
@@ -119,24 +119,26 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
           <span class="d-none d-md-block text-start"><b><?= e($me['name']) ?></b><small><?= e($isAdmin || $isSuper ? $roleTxt : ($subTxt ?: $roleTxt)) ?></small></span>
           <i class="fa-solid fa-chevron-down um-caret"></i>
         </button>
-        <div class="dropdown-menu dropdown-menu-end user-menu um2">
-          <div class="um2-top">
-            <span class="avatar um2-av"><?= e($initials) ?></span>
-            <b class="um2-name"><?= e($me['name']) ?></b>
-            <span class="um2-role um2-role-<?= e($isSuper ? 'super' : $me['role']) ?>"><i class="fa-solid <?= $isSuper ? 'fa-crown' : ($isAdmin ? 'fa-user-shield' : ($me['role'] === 'vendor' ? 'fa-building' : ($me['role'] === 'intern' ? 'fa-user-graduate' : 'fa-user'))) ?>"></i><?= e($roleTxt) ?></span>
+        <div class="dropdown-menu dropdown-menu-end user-menu um3">
+          <div class="um3-head">
+            <span class="avatar um3-av"><?= e($initials) ?></span>
+            <div class="um3-id">
+              <b title="<?= e($me['name']) ?>"><?= e($me['name']) ?></b>
+              <span class="um3-role um3-role-<?= e($isSuper ? 'super' : $me['role']) ?>"><i class="fa-solid <?= $isSuper ? 'fa-crown' : ($isAdmin ? 'fa-user-shield' : ($me['role'] === 'vendor' ? 'fa-building' : ($me['role'] === 'intern' ? 'fa-user-graduate' : 'fa-user'))) ?>"></i><?= e($roleTxt) ?></span>
+            </div>
           </div>
-          <div class="um2-info">
-            <div><small><?= te('No. Staf') ?></small><b><?= e($me['staff_no']) ?></b></div>
-            <div><small><?= $me['role'] === 'vendor' ? te('Syarikat') : te('Jabatan') ?></small><b title="<?= e($subTxt ?: '—') ?>"><?= e($subTxt ?: '—') ?></b></div>
-            <?php if (!empty($me['email'])): ?><div class="um2-wide"><small><?= te('E-mel') ?></small><b title="<?= e($me['email']) ?>"><?= e($me['email']) ?></b></div><?php endif; ?>
+          <ul class="um3-info">
+            <li><i class="fa-solid fa-id-badge"></i><span><small><?= te('No. Staf') ?></small><b><?= e($me['staff_no']) ?></b></span></li>
+            <li><i class="fa-solid <?= $me['role'] === 'vendor' ? 'fa-building' : 'fa-sitemap' ?>"></i><span><small><?= $me['role'] === 'vendor' ? te('Syarikat') : te('Jabatan') ?></small><b title="<?= e($subTxt ?: '—') ?>"><?= e($subTxt ?: '—') ?></b></span></li>
+            <?php if (!empty($me['email'])): ?><li><i class="fa-regular fa-envelope"></i><span><small><?= te('E-mel') ?></small><b title="<?= e($me['email']) ?>"><?= e($me['email']) ?></b></span></li><?php endif; ?>
+          </ul>
+          <div class="um3-acts">
+            <a class="um3-act" href="<?= url('profile') ?>"><i class="fa-solid fa-user-gear"></i><span><?= te('Profil') ?></span></a>
+            <a class="um3-act" href="<?= url('notifications') ?>"><i class="fa-solid fa-bell"></i><span><?= te('Notifikasi') ?></span><?php if ($unread): ?><em><?= $unread > 99 ? '99+' : $unread ?></em><?php endif; ?></a>
+            <form class="um3-actf" method="post" action="<?= url('logout') ?>" data-confirm="<?= te('Adakah anda pasti mahu log keluar daripada e-Polisi MBAS?') ?>" data-confirm-tone="logout"><?= csrf_field() ?>
+              <button class="um3-act um3-out" type="submit"><i class="fa-solid fa-right-from-bracket"></i><span><?= te('Log Keluar') ?></span></button>
+            </form>
           </div>
-          <div class="um2-tiles">
-            <a class="um2-tile" href="<?= url('profile') ?>"><i class="fa-solid fa-user-gear"></i><span><?= te('Profil & Tetapan') ?></span></a>
-            <a class="um2-tile" href="<?= url('notifications') ?>"><i class="fa-solid fa-bell"></i><span><?= te('Notifikasi') ?></span><?php if ($unread): ?><em><?= $unread > 99 ? '99+' : $unread ?></em><?php endif; ?></a>
-          </div>
-          <form class="um-foot" method="post" action="<?= url('logout') ?>" data-confirm="<?= te('Adakah anda pasti mahu log keluar daripada ePolisi?') ?>" data-confirm-tone="logout"><?= csrf_field() ?>
-            <button class="um-logout" type="submit"><i class="fa-solid fa-right-from-bracket"></i><?= te('Log Keluar') ?></button>
-          </form>
         </div>
       </div>
     </div>
@@ -151,7 +153,7 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
     <?php endforeach; ?>
     <?= $content ?>
   </main>
-  <footer class="foot">© <?= date('Y') ?> ePolisi · <?= te('Sistem Pengakuan Polisi Digital') ?></footer>
+  <footer class="foot">© <?= date('Y') ?> e-Polisi MBAS · <?= te('Sistem Pengakuan Polisi Digital') ?></footer>
 </div>
 
 <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>

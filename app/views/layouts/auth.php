@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($title ?? 'ePolisi') ?> · ePolisi</title>
+<title><?= e($title ?? 'e-Polisi MBAS') ?> · e-Polisi MBAS</title>
 <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
@@ -13,8 +13,8 @@
 <div class="auth-wrap">
   <section class="auth-hero">
     <div class="d-flex align-items-center gap-3">
-      <span class="logo-lg"><img src="assets/img/logo.png" alt="<?= te('Logo ePolisi') ?>"></span>
-      <div><b class="fs-4">ePolisi</b><div class="opacity-75 small"><?= te('Sistem Pengakuan Polisi Digital') ?></div></div>
+      <span class="logo-lg"><img src="assets/img/logo.png" alt="<?= te('Logo e-Polisi MBAS') ?>"></span>
+      <div class="brand-txt brand-txt-lg"><b>e-Polisi MBAS</b><small class="brand-org">Majlis Bandaraya Alor Setar</small></div>
     </div>
     <div class="auth-copy">
       <h2><?= te('Baca. Fahami. Akui.') ?></h2>
@@ -25,7 +25,7 @@
         <li><i class="fa-solid fa-chart-line"></i><?= te('Pemantauan pematuhan masa nyata') ?></li>
       </ul>
     </div>
-    <small class="opacity-50">© <?= date('Y') ?> ePolisi</small>
+    <small class="opacity-50">© <?= date('Y') ?> e-Polisi MBAS</small>
   </section>
   <section class="auth-panel">
     <nav class="lang-switch lang-switch-auth" aria-label="<?= te('Bahasa') ?>">
@@ -35,7 +35,7 @@
       <?php endforeach; ?>
     </nav>
     <div class="auth-card">
-      <img class="auth-logo" src="assets/img/logo.png" alt="ePolisi">
+      <img class="auth-logo" src="assets/img/logo.png" alt="e-Polisi MBAS">
       <?php foreach (take_flashes() as [$type, $msg]): ?>
         <div class="alert alert-<?= e($type) ?> py-2 small"><?= e($msg) ?></div>
       <?php endforeach; ?>

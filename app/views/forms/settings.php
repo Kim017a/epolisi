@@ -10,7 +10,7 @@ $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor
 
 <div class="fm-tswitch mb-4">
   <?php foreach ($tpls as $tk => $tt): ?>
-    <a class="fm-tswitch-item<?= $tk === $code ? ' on' : '' ?>" href="<?= e(url('admin/forms/settings', ['t' => $tk])) ?>"><i class="fa-solid <?= e($tt['icon']) ?>"></i><span><?= e($tt['name']) ?></span></a>
+    <a class="fm-tswitch-item<?= $tk === $code ? ' on' : '' ?>" href="<?= e(url('admin/forms/settings', ['t' => $tk])) ?>"><i class="fa-solid <?= e($tt['icon']) ?>"></i><span><?= tce($tt['name']) ?></span></a>
   <?php endforeach; ?>
 </div>
 

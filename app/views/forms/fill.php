@@ -35,8 +35,8 @@ $done = [
 <div class="card-x mb-4 bd-formhead">
   <span class="bd-formhead-ic"><i class="fa-solid <?= e($tpl['icon']) ?>"></i></span>
   <div class="flex-grow-1 min-w-0">
-    <h2><?= e($tpl['title']) ?></h2>
-    <?php if (trim((string) $tpl['intro']) !== ''): ?><p><?= nl2br(e($tpl['intro'])) ?></p><?php endif; ?>
+    <h2><?= tce($tpl['title']) ?></h2>
+    <?php if (trim((string) $tpl['intro']) !== ''): ?><p><?= nl2br(tce($tpl['intro'])) ?></p><?php endif; ?>
   </div>
 </div>
 
@@ -48,7 +48,7 @@ $done = [
 
       <?php $no = 0; foreach (forms_sections($fields) as $secName => $secFields): $no++; ?>
       <section class="card-x pf-card<?= $no > 1 ? ' mt-4' : '' ?>">
-        <div class="pf-step"><span class="pf-step-no"><?= $no ?></span><div class="flex-grow-1"><h3><?= e($secName) ?></h3></div><i class="fa-solid fa-pen-to-square pf-step-ic"></i></div>
+        <div class="pf-step"><span class="pf-step-no"><?= $no ?></span><div class="flex-grow-1"><h3><?= tce($secName) ?></h3></div><i class="fa-solid fa-pen-to-square pf-step-ic"></i></div>
         <div class="row g-3">
           <?php foreach ($secFields as $fd): $k = $fd['key']; $id = 'a_' . $k; $nm = 'a[' . $k . ']'; $v = $ans[$k] ?? ''; $req = $fd['required'];
             $wide = in_array($fd['type'], ['textarea', 'tick', 'table'], true) || $k === 'full_name'; ?>
@@ -56,15 +56,15 @@ $done = [
               <?php if ($fd['type'] === 'tick'): ?>
                 <label class="bd-agree bd-agree-sm<?= $inv($k) ?>">
                   <input class="form-check-input" type="checkbox" name="<?= e($nm) ?>" value="1" <?= $v === '1' ? 'checked' : '' ?> <?= $req ? 'required' : '' ?>>
-                  <span><?= e($fd['label']) ?><?= $req ? ' <span class="text-danger">*</span>' : '' ?></span>
+                  <span><?= tce($fd['label']) ?><?= $req ? ' <span class="text-danger">*</span>' : '' ?></span>
                 </label>
               <?php elseif ($fd['type'] === 'table'):
                 $tRows = is_array($v) && $v ? $v : [array_fill(0, count($fd['options']), '')];
                 $cell = function ($ri, $c, $val) use ($nm, $fd) { return '<textarea class="form-control form-control-sm" rows="2" maxlength="500" name="' . e($nm) . '[' . $ri . '][' . $c . ']" aria-label="' . e($fd['options'][$c]) . '">' . e($val) . '</textarea>'; }; ?>
-                <label class="form-label"><?= e($fd['label']) ?> <?= $req ? '<span class="text-danger">*</span>' : '<small class="text-muted fw-normal">' . te('(pilihan)') . '</small>' ?></label>
+                <label class="form-label"><?= tce($fd['label']) ?> <?= $req ? '<span class="text-danger">*</span>' : '<small class="text-muted fw-normal">' . te('(pilihan)') . '</small>' ?></label>
                 <div class="fm-tbl<?= $inv($k) ?>" data-fm-table data-max="<?= FORM_MAX_ROWS ?>">
                   <div class="table-responsive"><table class="table table-sm align-top mb-2">
-                    <thead><tr><th class="fm-no">#</th><?php foreach ($fd['options'] as $col): ?><th><?= e($col) ?></th><?php endforeach; ?><th class="fm-x"></th></tr></thead>
+                    <thead><tr><th class="fm-no">#</th><?php foreach ($fd['options'] as $col): ?><th><?= tce($col) ?></th><?php endforeach; ?><th class="fm-x"></th></tr></thead>
                     <tbody data-fm-rows>
                     <?php foreach (array_values($tRows) as $ri => $r): ?>
                       <tr><td class="fm-no" data-fm-no><?= $ri + 1 ?></td><?php foreach ($fd['options'] as $c => $col): ?><td><?= $cell($ri, $c, (string) ($r[$c] ?? '')) ?></td><?php endforeach; ?>
@@ -76,16 +76,16 @@ $done = [
                   <button class="btn btn-sm btn-outline-navy" type="button" data-fm-add><i class="fa-solid fa-plus me-1"></i><?= te('Tambah baris') ?></button>
                 </div>
               <?php else: ?>
-                <label class="form-label" for="<?= e($id) ?>"><?= e($fd['label']) ?> <?= $req ? '<span class="text-danger">*</span>' : '<small class="text-muted fw-normal">' . te('(pilihan)') . '</small>' ?></label>
+                <label class="form-label" for="<?= e($id) ?>"><?= tce($fd['label']) ?> <?= $req ? '<span class="text-danger">*</span>' : '<small class="text-muted fw-normal">' . te('(pilihan)') . '</small>' ?></label>
                 <?php if ($fd['type'] === 'textarea'): ?>
-                  <textarea class="form-control<?= $inv($k) ?>" id="<?= e($id) ?>" name="<?= e($nm) ?>" rows="3" maxlength="1000" placeholder="<?= e($fd['placeholder']) ?>" <?= $req ? 'required' : '' ?>><?= e($v) ?></textarea>
+                  <textarea class="form-control<?= $inv($k) ?>" id="<?= e($id) ?>" name="<?= e($nm) ?>" rows="3" maxlength="1000" placeholder="<?= tce($fd['placeholder']) ?>" <?= $req ? 'required' : '' ?>><?= e($v) ?></textarea>
                 <?php elseif ($fd['type'] === 'select'): ?>
                   <select class="form-select<?= $inv($k) ?>" id="<?= e($id) ?>" name="<?= e($nm) ?>" <?= $req ? 'required' : '' ?>>
                     <option value=""><?= te('— Pilih —') ?></option>
-                    <?php foreach ($fd['options'] as $o): ?><option value="<?= e($o) ?>" <?= $v === $o ? 'selected' : '' ?>><?= e($o) ?></option><?php endforeach; ?>
+                    <?php foreach ($fd['options'] as $o): ?><option value="<?= e($o) ?>" <?= $v === $o ? 'selected' : '' ?>><?= tce($o) ?></option><?php endforeach; ?>
                   </select>
                 <?php else: ?>
-                  <input class="form-control<?= $inv($k) ?>" id="<?= e($id) ?>" name="<?= e($nm) ?>" value="<?= e($v) ?>" placeholder="<?= e($fd['placeholder']) ?>"
+                  <input class="form-control<?= $inv($k) ?>" id="<?= e($id) ?>" name="<?= e($nm) ?>" value="<?= e($v) ?>" placeholder="<?= tce($fd['placeholder']) ?>"
                     <?php if ($fd['type'] === 'date'): ?>type="date"<?php elseif ($fd['type'] === 'number'): ?>inputmode="decimal" maxlength="30"<?php elseif ($fd['type'] === 'ic'): ?>inputmode="numeric" maxlength="14" data-ic<?php else: ?>maxlength="150"<?php endif; ?>
                     <?= $fd['upper'] ? 'data-case="upper" autocapitalize="characters"' : '' ?> <?= $req ? 'required' : '' ?>>
                 <?php endif; ?>
@@ -99,8 +99,8 @@ $done = [
 
       <?php if ($consent): $no++; ?>
       <section class="card-x pf-card mt-4">
-        <div class="pf-step"><span class="pf-step-no"><?= $no ?></span><div class="flex-grow-1"><h3><?= e($tpl['consent_title']) ?></h3><small><?= te('Baca setiap perkara sebelum menanda akuan') ?></small></div><i class="fa-solid fa-file-signature pf-step-ic"></i></div>
-        <ol class="bd-terms"><?php foreach ($consent as $p): ?><li><?= e($p) ?></li><?php endforeach; ?></ol>
+        <div class="pf-step"><span class="pf-step-no"><?= $no ?></span><div class="flex-grow-1"><h3><?= tce($tpl['consent_title']) ?></h3><small><?= te('Baca setiap perkara sebelum menanda akuan') ?></small></div><i class="fa-solid fa-file-signature pf-step-ic"></i></div>
+        <ol class="bd-terms"><?php foreach ($consent as $p): ?><li><?= tce($p) ?></li><?php endforeach; ?></ol>
         <label class="bd-agree<?= $inv('agree_consent') ?>">
           <input class="form-check-input" type="checkbox" name="agree_consent" value="1" <?= $agree['consent'] ? 'checked' : '' ?> required>
           <span><?= te('Saya telah membaca, memahami dan bersetuju dengan semua perkara di atas.') ?></span>
@@ -111,8 +111,8 @@ $done = [
 
       <?php if ($law): $no++; ?>
       <section class="card-x pf-card mt-4">
-        <div class="pf-step"><span class="pf-step-no"><?= $no ?></span><div class="flex-grow-1"><h3><?= e($tpl['law_title']) ?></h3><small><?= te('Akta dan peraturan yang perlu dipatuhi') ?></small></div><i class="fa-solid fa-scale-balanced pf-step-ic"></i></div>
-        <ol class="bd-terms bd-terms-law"><?php foreach ($law as $p): ?><li><?= e($p) ?></li><?php endforeach; ?></ol>
+        <div class="pf-step"><span class="pf-step-no"><?= $no ?></span><div class="flex-grow-1"><h3><?= tce($tpl['law_title']) ?></h3><small><?= te('Akta dan peraturan yang perlu dipatuhi') ?></small></div><i class="fa-solid fa-scale-balanced pf-step-ic"></i></div>
+        <ol class="bd-terms bd-terms-law"><?php foreach ($law as $p): ?><li><?= tce($p) ?></li><?php endforeach; ?></ol>
         <label class="bd-agree<?= $inv('agree_law') ?>">
           <input class="form-check-input" type="checkbox" name="agree_law" value="1" <?= $agree['law'] ? 'checked' : '' ?> required>
           <span><?= te('Saya faham dan akan mematuhi undang-undang dan peraturan di atas. Saya sedar pelanggaran boleh menyebabkan tindakan diambil terhadap saya.') ?></span>
@@ -135,7 +135,7 @@ $done = [
           <?php if ($f['note']): ?><div class="bd-note mb-3"><small><i class="fa-solid fa-comment-dots me-1"></i><?= te('Arahan daripada pentadbir') ?></small><p class="mb-0"><?= nl2br(e($f['note'])) ?></p></div><?php endif; ?>
           <?php if ($steps): ?>
             <div class="fm-flow mb-3"><small><?= te('Selepas dihantar, borang akan melalui:') ?></small>
-              <ol><?php foreach ($steps as $s): ?><li><?= e($s) ?></li><?php endforeach; ?></ol></div>
+              <ol><?php foreach ($steps as $s): ?><li><?= tce($s) ?></li><?php endforeach; ?></ol></div>
           <?php endif; ?>
           <button class="btn btn-navy w-100" data-loading><i class="fa-solid fa-paper-plane me-1"></i><?= te('Hantar Borang') ?></button>
         </div>

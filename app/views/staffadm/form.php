@@ -30,7 +30,7 @@ $step = function (int $n, string $title, string $sub, string $icon) {
           </div>
           <div class="col-md-7">
             <label class="form-label" for="email"><?= te('E-mel') ?> <span class="text-danger">*</span></label>
-            <div class="input-icon"><i class="fa-regular fa-envelope"></i><input class="form-control<?= $inv('email') ?>" type="email" data-case="lower" id="email" name="email" value="<?= e($data['email']) ?>" required maxlength="150" placeholder="nama@organisasi.gov.my"></div>
+            <div class="input-icon"><i class="fa-regular fa-envelope"></i><input class="form-control<?= $inv('email') ?>" type="email" data-case="lower" id="email" name="email" value="<?= e($data['email']) ?>" required maxlength="150" placeholder="<?= te('nama@organisasi.gov.my') ?>"></div>
             <?= $err('email') ?><div class="invalid-feedback"><?= te('E-mel tidak sah.') ?></div>
           </div>
           <div class="col-md-5">

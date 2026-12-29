@@ -22,7 +22,7 @@ return [
     'Anda menggunakan kata laluan sementara. Sila tukar kata laluan sebelum meneruskan.' => 'You are using a temporary password. Please change your password before continuing.',
     'Sesi anda telah tamat kerana tidak aktif. Sila log masuk semula.' => 'Your session has expired due to inactivity. Please log in again.',
     'Pangkalan data tidak tersedia' => 'Database unavailable',
-    'ePolisi tidak dapat menyambung ke MySQL. Sila semak:' => 'ePolisi cannot connect to MySQL. Please check:',
+    'e-Polisi MBAS tidak dapat menyambung ke MySQL. Sila semak:' => 'e-Polisi MBAS cannot connect to MySQL. Please check:',
     'Laragon telah dimulakan (<b>Start All</b>) dan MySQL sedang berjalan.' => 'Laragon has been started (<b>Start All</b>) and MySQL is running.',
     'Tetapan dalam <code>config/config.php</code> (host, nama DB, pengguna, kata laluan) betul.' => 'The settings in <code>config/config.php</code> (host, DB name, user, password) are correct.',
     'Jika ini pemasangan pertama, jalankan pemasang.' => 'If this is the first installation, run the installer.',
@@ -78,7 +78,7 @@ return [
     'Lihat jejak audit sistem' => 'View the system audit trail',
 
     // Susun atur
-    'Logo ePolisi' => 'ePolisi logo',
+    'Logo e-Polisi MBAS' => 'e-Polisi MBAS logo',
     'Pengakuan Polisi Digital' => 'Digital Policy Acknowledgement',
     'Sistem Pengakuan Polisi Digital' => 'Digital Policy Acknowledgement System',
     'Utama' => 'Main',
@@ -113,9 +113,12 @@ return [
     'Kembali' => 'Back',
     'Pilih <b>“Save as PDF”</b> dalam dialog cetak untuk menyimpan laporan sebagai PDF.' => 'Choose <b>“Save as PDF”</b> in the print dialog to save the report as a PDF.',
     'Cetak / Simpan PDF' => 'Print / Save PDF',
-    'Adakah anda pasti mahu log keluar daripada ePolisi?' => 'Are you sure you want to log out of ePolisi?',
+    'Adakah anda pasti mahu log keluar daripada e-Polisi MBAS?' => 'Are you sure you want to log out of e-Polisi MBAS?',
     'Kosongkan semua penapis' => 'Clear all filters',
     'Maklumat akaun, bahasa & kata laluan' => 'Account details, language & password',
     'Tiada notifikasi baharu' => 'No new notifications',
     'Syarikat' => 'Company',
+    'Profil' => 'Profile',
+    'nama@organisasi.gov.my' => 'name@organisation.gov.my',
+    'Notifikasi dipadam secara automatik selepas {n} hari.' => 'Notifications are deleted automatically after {n} days.',
 ];

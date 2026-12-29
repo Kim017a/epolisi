@@ -28,7 +28,7 @@ $me = current_user();
     </div>
   </div>
   <div class="meta-grid mt-3">
-    <div><small><?= te('Borang') ?></small><b><?= e($f['tpl_name']) ?></b></div>
+    <div><small><?= te('Borang') ?></small><b><?= tce($f['tpl_name']) ?></b></div>
     <div><small><?= te('No. rujukan') ?></small><b><?= e(forms_ref($f)) ?></b></div>
     <div><small><?= te('Dihantar oleh') ?></small><b><?= e($f['sender'] ?? '—') ?> · <?= fdate($f['sent_at']) ?></b></div>
     <div><small><?= te('Diisi & dihantar') ?></small><b><?= $f['submitted_at'] ? fdate($f['submitted_at'], 'd/m/Y H:i') : '—' ?></b></div>
@@ -48,7 +48,7 @@ $me = current_user();
     <?php if ($curLabel !== null): ?>
     <div class="card-x fm-decide mb-4">
       <div class="card-x-head"><h3><i class="fa-solid fa-stamp me-2 text-muted"></i><?= te('Keputusan') ?></h3><span class="small text-muted"><?= te('Peringkat {a}/{b}', ['a' => $cur + 1, 'b' => count($steps)]) ?></span></div>
-      <p class="fm-decide-step"><?= e($curLabel) ?></p>
+      <p class="fm-decide-step"><?= tce($curLabel) ?></p>
       <form method="post" action="<?= url('admin/forms/decide') ?>" data-fm-decide>
         <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $f['id'] ?>"><input type="hidden" name="step" value="<?= $cur ?>">
         <div class="fm-choice mb-3">

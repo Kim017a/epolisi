@@ -334,3 +334,22 @@ function temp_password(): string
     for ($i = 0; $i < 7; $i++) $p .= $chars[random_int(0, strlen($chars) - 1)];
     return $p . random_int(100, 999);
 }
+
+/**
+ * Padam notifikasi yang lebih lama daripada config('notification_keep_days') hari.
+ * Tiada cron diperlukan: dijalankan semasa sistem digunakan, paling kerap sekali sejam
+ * (masa terakhir disimpan dalam storage/notif_purge.txt).
+ */
+function purge_old_notifications(): void
+{
+    $days = (int) config('notification_keep_days', 0);
+    if ($days <= 0) return;
+    $stamp = BASE_PATH . '/storage/notif_purge.txt';
+    if (is_file($stamp) && time() - (int) @file_get_contents($stamp) < 3600) return;
+    @file_put_contents($stamp, (string) time(), LOCK_EX);
+    try {
+        db()->prepare('DELETE FROM notifications WHERE created_at < (NOW() - INTERVAL ? DAY)')->execute([$days]);
+    } catch (PDOException $ex) {
+        error_log('[e-Polisi MBAS] Purge notifikasi: ' . $ex->getMessage());
+    }
+}

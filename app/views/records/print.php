@@ -1,5 +1,5 @@
 <header class="print-head">
-  <div class="d-flex align-items-center gap-3"><span class="logo-lg"><img src="assets/img/logo.png" alt="<?= te('Logo ePolisi') ?>"></span><div><h1 class="h4 mb-0"><?= te('Laporan Pematuhan Polisi') ?></h1><small>ePolisi · <?= te('Sistem Pengakuan Polisi Digital') ?></small></div></div>
+  <div class="d-flex align-items-center gap-3"><span class="logo-lg"><img src="assets/img/logo.png" alt="<?= te('Logo e-Polisi MBAS') ?>"></span><div><h1 class="h4 mb-0"><?= te('Laporan Pematuhan Polisi') ?></h1><small>e-Polisi MBAS · <?= te('Sistem Pengakuan Polisi Digital') ?></small></div></div>
   <div class="text-end small"><?= te('Dijana:') ?> <?= date('d/m/Y H:i') ?><br><?= te('Oleh:') ?> <?= e(current_user()['name']) ?><br><?= te('Tempoh:') ?> <?= fdate($from) ?> – <?= fdate($to) ?></div>
 </header>
 
@@ -23,4 +23,4 @@
   <tbody><?php foreach ($depts as $d): ?><tr><td><?= e($d['name']) ?></td><td class="text-end"><?= (int) $d['staff'] ?></td><td class="text-end"><?= (int) $d['total'] ?></td><td class="text-end"><?= (int) $d['done'] ?></td><td class="text-end"><?= (int) $d['total'] - (int) $d['done'] ?></td><td class="text-end"><?= pct($d['done'], $d['total']) ?>%</td></tr><?php endforeach; ?></tbody>
 </table>
 
-<p class="small text-muted mt-4"><?= te('Laporan ini dijana secara automatik oleh sistem ePolisi. Rekod pengakuan dilindungi daripada pengubahsuaian dan disahkan dengan cap integriti HMAC-SHA256.') ?></p>
+<p class="small text-muted mt-4"><?= te('Laporan ini dijana secara automatik oleh sistem e-Polisi MBAS. Rekod pengakuan dilindungi daripada pengubahsuaian dan disahkan dengan cap integriti HMAC-SHA256.') ?></p>

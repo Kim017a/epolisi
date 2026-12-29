@@ -5,7 +5,7 @@ $tabs = ['all' => ['Semua', array_sum($counts)]];
 foreach ($tiles as $k => $x) $tabs[$k] = [$x[0], $counts[$k]];
 $link = fn(array $over) => url('admin/forms', array_filter(array_merge(['tab' => $tab === 'all' ? null : $tab, 't' => $tc ?: null, 'role' => $rl ?: null, 'q' => $q !== '' ? $q : null], $over), fn($v) => $v !== null && $v !== ''));
 $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor')];
-$tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => $t['name']], $tpls);
+$tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name'])], $tpls);
 ?>
 <!-- Ringkasan status -->
 <div class="row g-3 mb-4">
@@ -31,7 +31,7 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => $t['name']]
       <div class="fm-tpl-head">
         <span class="fm-tpl-ic"><i class="fa-solid <?= e($t['icon']) ?>"></i></span>
         <div class="min-w-0 flex-grow-1">
-          <a class="fm-tpl-name" href="<?= e($link(['t' => $on ? null : $code])) ?>" title="<?= te('Tapis senarai mengikut borang ini') ?>"><?= e($t['name']) ?></a>
+          <a class="fm-tpl-name" href="<?= e($link(['t' => $on ? null : $code])) ?>" title="<?= te('Tapis senarai mengikut borang ini') ?>"><?= tce($t['name']) ?></a>
           <div class="fm-tpl-meta">
             <span class="fm-tpl-flag <?= $t['mandatory'] ? 'req' : '' ?>"><?= $t['mandatory'] ? te('Wajib') : te('Pilihan') ?></span>
             <span class="fm-tpl-ref"><?= e($t['ref_prefix']) ?></span>
@@ -79,7 +79,7 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => $t['name']]
       </select>
       <select class="form-select fm-tsel" name="t" aria-label="<?= te('Borang') ?>" data-autosubmit>
         <option value=""><?= te('Semua borang') ?></option>
-        <?php foreach ($tpls as $code => $t): ?><option value="<?= e($code) ?>" <?= $tc === $code ? 'selected' : '' ?>><?= e($t['name']) ?></option><?php endforeach; ?>
+        <?php foreach ($tpls as $code => $t): ?><option value="<?= e($code) ?>" <?= $tc === $code ? 'selected' : '' ?>><?= tce($t['name']) ?></option><?php endforeach; ?>
       </select>
       <select class="form-select fm-rsel" name="role" aria-label="<?= te('Peranan') ?>" data-autosubmit>
         <option value=""><?= te('Semua peranan') ?></option>
@@ -118,7 +118,7 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => $t['name']]
           <td>
             <a class="fm-doc" href="<?= e($view) ?>">
               <span class="fm-doc-ic"><i class="fa-solid <?= e($r['tpl_icon']) ?>"></i></span>
-              <span class="min-w-0"><b><?= e($r['tpl_name']) ?></b><code><?= e(forms_ref($r)) ?></code></span>
+              <span class="min-w-0"><b><?= tce($r['tpl_name']) ?></b><code><?= e(forms_ref($r)) ?></code></span>
             </a>
           </td>
           <td>
@@ -180,7 +180,7 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => $t['name']]
                 <label class="fm-pick-item">
                   <input type="radio" name="template" value="<?= e($code) ?>" <?= $sendCode === $code ? 'checked' : '' ?> data-fm-tpl>
                   <span class="fm-pick-ic"><i class="fa-solid <?= e($t['icon']) ?>"></i></span>
-                  <span class="min-w-0 flex-grow-1"><b><?= e($t['name']) ?></b><small><?= implode(' · ', array_map(fn($r) => e($roleLbl[$r]), $t['roles_list'])) ?></small></span>
+                  <span class="min-w-0 flex-grow-1"><b><?= tce($t['name']) ?></b><small><?= implode(' · ', array_map(fn($r) => e($roleLbl[$r]), $t['roles_list'])) ?></small></span>
                   <?php if ($t['mandatory']): ?><span class="bdg bdg-bad"><?= te('Wajib') ?></span><?php endif; ?>
                 </label>
               <?php endforeach; ?>

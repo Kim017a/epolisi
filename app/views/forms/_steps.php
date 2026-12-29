@@ -16,7 +16,7 @@ $rejected = $f['status'] === 'rejected';
   <li class="<?= $cls ?>">
     <span class="fm-dot"><i class="fa-solid <?= $ic ?>"></i></span>
     <div>
-      <b><?= e($label) ?></b>
+      <b><?= tce($label) ?></b>
       <?php if ($a): ?>
         <small><span class="fm-dec"><?= $a['decision'] === 'approved' ? ($i === count($steps) - 1 ? te('Diluluskan') : te('Disokong')) : te('Ditolak') ?></span> · <?= e($a['officer_name'] ?: $a['actor']) ?> · <?= fdate($a['acted_at'], 'd/m/Y H:i') ?></small>
         <?php if ($a['remarks']): ?><p class="fm-remark"><i class="fa-solid fa-quote-left"></i><?= nl2br(e($a['remarks'])) ?></p><?php endif; ?>
