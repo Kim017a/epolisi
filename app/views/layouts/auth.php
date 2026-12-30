@@ -19,11 +19,26 @@
     <div class="auth-copy">
       <h2><?= te('Baca. Fahami. Akui.') ?></h2>
       <p><?= te('Platform berpusat untuk membaca dokumen polisi rasmi organisasi dan merekod pengakuan anda secara digital, selamat dan boleh diaudit.') ?></p>
-      <ul>
-        <li><i class="fa-solid fa-file-shield"></i><?= te('Semua polisi rasmi di satu tempat') ?></li>
-        <li><i class="fa-solid fa-signature"></i><?= te('Pengakuan digital dengan cap masa') ?></li>
-        <li><i class="fa-solid fa-chart-line"></i><?= te('Pemantauan pematuhan masa nyata') ?></li>
-      </ul>
+      <?php $feats = [
+          ['fa-file-shield', 'Semua polisi rasmi di satu tempat', 'Cari dan baca dokumen polisi terkini bila-bila masa.'],
+          ['fa-signature', 'Pengakuan digital dengan cap masa', 'Setiap pengakuan direkod dengan tarikh dan masa yang tepat.'],
+          ['fa-chart-line', 'Pemantauan pematuhan masa nyata', 'Pentadbir memantau kadar pematuhan setiap jabatan serta-merta.'],
+      ]; ?>
+      <div class="af-rot" data-feat-rot>
+        <ul class="af-list" aria-live="polite">
+          <?php foreach ($feats as $i => [$fi, $ft, $fd]): ?>
+            <li class="af-item<?= $i === 0 ? ' on' : '' ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?>>
+              <i class="fa-solid <?= $fi ?>"></i>
+              <span><b><?= te($ft) ?></b><small><?= te($fd) ?></small></span>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+        <div class="af-dots">
+          <?php foreach ($feats as $i => [, $ft]): ?>
+            <button type="button" class="af-dot<?= $i === 0 ? ' on' : '' ?>" aria-label="<?= te($ft) ?>"><i></i></button>
+          <?php endforeach; ?>
+        </div>
+      </div>
     </div>
     <small class="opacity-50">© <?= date('Y') ?> e-Polisi MBAS</small>
   </section>

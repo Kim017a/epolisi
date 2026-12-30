@@ -137,4 +137,7 @@ return [
     'Pengakuan Tertunggak' => 'Outstanding Acknowledgements',
     '{n} lewat' => '{n} overdue',
     'Staf Kadar Terendah' => 'Lowest Completion Staff',
+    'Cari dan baca dokumen polisi terkini bila-bila masa.' => 'Find and read the latest policy documents anytime.',
+    'Setiap pengakuan direkod dengan tarikh dan masa yang tepat.' => 'Every acknowledgement is recorded with the exact date and time.',
+    'Pentadbir memantau kadar pematuhan setiap jabatan serta-merta.' => 'Administrators track each department\'s compliance instantly.',
 ];

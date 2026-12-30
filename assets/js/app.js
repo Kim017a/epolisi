@@ -542,4 +542,26 @@
       } catch (err) { console.error('Carta gagal', err); }
     });
   }
+
+  // Log masuk: ciri bertukar automatik satu persatu (berhenti seketika bila tetikus di atas)
+  const rot = document.querySelector('[data-feat-rot]');
+  if (rot) {
+    const items = rot.querySelectorAll('.af-item'), dots = rot.querySelectorAll('.af-dot');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, timer = null;
+    const show = i => {
+      cur = (i + items.length) % items.length;
+      items.forEach((el, k) => { el.classList.toggle('on', k === cur); el.setAttribute('aria-hidden', k === cur ? 'false' : 'true'); });
+      dots.forEach((d, k) => d.classList.toggle('on', k === cur));
+      if (still) { clearTimeout(timer); timer = setTimeout(() => show(cur + 1), 6000); }
+    };
+    // Bar emas pada titik aktif menentukan masa; bila penuh, tukar ke ciri seterusnya
+    dots.forEach((d, k) => {
+      d.addEventListener('click', () => show(k));
+      d.firstElementChild.addEventListener('animationend', () => { if (k === cur) show(cur + 1); });
+    });
+    rot.addEventListener('mouseenter', () => rot.classList.add('paused'));
+    rot.addEventListener('mouseleave', () => rot.classList.remove('paused'));
+    if (still) show(0);
+  }
 })();

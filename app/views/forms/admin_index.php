@@ -28,16 +28,21 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
     $elig = (int) $t['eligible']; $got = max(0, $elig - (int) $t['missing']); $pct = $elig ? (int) round($got / $elig * 100) : 0;
     $stats = [['pending', 'Belum diisi', 'fa-hourglass-half', 'o'], ['submitted', 'Menunggu', 'fa-stamp', 'b'], ['approved', 'Diluluskan', 'fa-circle-check', 'g']]; ?>
     <div class="card-x fm-tpl fm-c<?= $ci++ % 4 ?><?= $on ? ' on' : '' ?>">
-      <div class="fm-tpl-head">
+      <div class="fm-tpl-top">
         <span class="fm-tpl-ic"><i class="fa-solid <?= e($t['icon']) ?>"></i></span>
-        <div class="min-w-0 flex-grow-1">
-          <a class="fm-tpl-name" href="<?= e($link(['t' => $on ? null : $code])) ?>" title="<?= te('Tapis senarai mengikut borang ini') ?>"><?= tce($t['name']) ?></a>
-          <div class="fm-tpl-meta">
+        <div class="fm-tpl-tt">
+          <div class="fm-tpl-tags">
             <span class="fm-tpl-flag <?= $t['mandatory'] ? 'req' : '' ?>"><?= $t['mandatory'] ? te('Wajib') : te('Pilihan') ?></span>
             <span class="fm-tpl-ref"><?= e($t['ref_prefix']) ?></span>
-            <span><i class="fa-solid fa-users"></i><?= e(implode(', ', array_map(fn($r) => $roleLbl[$r], $t['roles_list']))) ?></span>
           </div>
+          <a class="fm-tpl-name" href="<?= e($link(['t' => $on ? null : $code])) ?>" title="<?= te('Tapis senarai mengikut borang ini') ?>"><?= tce($t['name']) ?></a>
+          <div class="fm-tpl-who"><i class="fa-solid fa-users"></i><?= e(implode(', ', array_map(fn($r) => $roleLbl[$r], $t['roles_list']))) ?></div>
         </div>
+        <?php if ($t['mandatory']): ?>
+          <div class="fm-ring" style="--p: <?= $pct ?>" title="<?= te('Liputan penerima') ?>"><span><b><?= $pct ?>%</b><small><?= $got ?>/<?= $elig ?></small></span></div>
+        <?php else: ?>
+          <div class="fm-ring fm-ring-opt" title="<?= te('Borang tidak wajib, hantar mengikut keperluan') ?>"><span><i class="fa-solid fa-hand-pointer"></i><small><?= te('Pilihan') ?></small></span></div>
+        <?php endif; ?>
       </div>
 
       <div class="fm-tpl-nums">
@@ -48,24 +53,14 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
         <?php endforeach; ?>
       </div>
 
-      <div class="fm-tpl-cov">
-        <?php if ($t['mandatory']): ?>
-          <div class="fm-cov-top"><span><?= te('Liputan penerima') ?></span><b><?= $got ?> / <?= $elig ?></b></div>
-          <div class="fm-cov-bar"><i style="width: <?= $pct ?>%"></i></div>
-          <small class="<?= $t['missing'] ? 'text-danger' : 'text-success' ?>">
-            <?php if ($t['missing']): ?><i class="fa-solid fa-user-clock me-1"></i><?= te('{n} penerima belum menerima borang wajib ini', ['n' => $t['missing']]) ?>
-            <?php else: ?><i class="fa-solid fa-circle-check me-1"></i><?= te('Semua penerima layak telah menerima borang ini') ?><?php endif; ?>
-          </small>
-        <?php else: ?>
-          <div class="fm-cov-opt"><i class="fa-solid fa-circle-info"></i><span><?= te('Borang tidak wajib, hantar mengikut keperluan') ?></span></div>
-        <?php endif; ?>
-      </div>
-
-      <div class="fm-tpl-acts">
+      <div class="fm-tpl-foot">
+        <small class="fm-tpl-note <?= $t['mandatory'] ? ($t['missing'] ? 'warn' : 'ok') : '' ?>">
+          <?php if (!$t['mandatory']): ?><i class="fa-solid fa-circle-info"></i><?= te('Borang tidak wajib, hantar mengikut keperluan') ?>
+          <?php elseif ($t['missing']): ?><i class="fa-solid fa-user-clock"></i><?= te('{n} penerima belum menerima borang wajib ini', ['n' => $t['missing']]) ?>
+          <?php else: ?><i class="fa-solid fa-circle-check"></i><?= te('Semua penerima layak telah menerima borang ini') ?><?php endif; ?>
+        </small>
         <a class="fm-edit" href="<?= e(url('admin/forms/settings', ['t' => $code])) ?>">
-          <span class="fm-edit-ic"><i class="fa-solid fa-pen-to-square"></i></span>
-          <span class="fm-edit-t"><b><?= te('Edit Borang') ?></b><small><?= te('Soalan, teks & aliran kelulusan') ?></small></span>
-          <i class="fa-solid fa-arrow-right fm-edit-go"></i>
+          <i class="fa-solid fa-pen-to-square"></i><span><?= te('Edit Borang') ?></span><i class="fa-solid fa-arrow-right fm-edit-go"></i>
         </a>
       </div>
     </div>

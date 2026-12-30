@@ -439,4 +439,10 @@ return [
     'Liputan penerima' => 'Recipient coverage',
     'Soalan, teks & aliran kelulusan' => 'Questions, text & approval flow',
     'Pilih borang, tetapkan arahan dan pilih penerima.' => 'Choose a form, set instructions and choose recipients.',
+    'Tukar borang' => 'Switch form',
+    'Bahagian untuk diedit' => 'Sections to edit',
+    'Tambah, susun & edit soalan' => 'Add, arrange & edit questions',
+    'Nama, tajuk & arahan pengisi' => 'Name, title & instructions',
+    'Perkara yang perlu dipersetujui' => 'Items to be agreed to',
+    'Peranan & peringkat kelulusan' => 'Roles & approval stages',
 ];

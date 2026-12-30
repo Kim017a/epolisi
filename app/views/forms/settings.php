@@ -8,26 +8,60 @@ $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor
 ?>
 <a class="btn-back mb-3" href="<?= url('admin/forms') ?>"><span class="btn-back-ic"><i class="fa-solid fa-arrow-left"></i></span><?= te('Senarai borang') ?></a>
 
-<div class="fm-tswitch mb-4">
-  <?php foreach ($tpls as $tk => $tt): ?>
-    <a class="fm-tswitch-item<?= $tk === $code ? ' on' : '' ?>" href="<?= e(url('admin/forms/settings', ['t' => $tk])) ?>"><i class="fa-solid <?= e($tt['icon']) ?>"></i><span><?= tce($tt['name']) ?></span></a>
-  <?php endforeach; ?>
-</div>
-
 <?php if ($errors): ?><div class="alert alert-danger"><i class="fa-solid fa-circle-xmark me-1"></i><?= te('Sila betulkan {n} ralat pada borang di bawah.', ['n' => count($errors)]) ?></div><?php endif; ?>
 
 <form method="post" action="<?= e(url('admin/forms/settings', ['t' => $code])) ?>" novalidate data-fb-form>
   <?= csrf_field() ?>
-  <div class="row g-4">
-    <div class="col-xl-8">
+  <div class="fbx">
+    <aside class="fbx-side">
+      <div class="fbx-nav">
+        <div class="fbx-id">
+          <span class="fbx-id-ic"><i class="fa-solid <?= e($cur['icon']) ?>"></i></span>
+          <div class="min-w-0">
+            <div class="fbx-id-tags"><span class="fbx-flag<?= $cur['mandatory'] ? ' req' : '' ?>"><?= $cur['mandatory'] ? te('Wajib') : te('Pilihan') ?></span><span class="fbx-ref"><?= e($cur['ref_prefix']) ?></span></div>
+            <b><?= tce($cur['name']) ?></b>
+          </div>
+        </div>
 
-      <!-- Tab -->
-      <div class="fb-tabs" role="tablist">
-        <button type="button" class="fb-tab<?= $tab === 'fields' ? ' on' : '' ?>" data-fb-tab="fields"><i class="fa-solid fa-list-check"></i><span><?= te('Soalan Borang') ?></span><b data-fb-count><?= count($fields) ?></b></button>
-        <button type="button" class="fb-tab<?= $tab === 'info' ? ' on' : '' ?>" data-fb-tab="info"><i class="fa-solid fa-heading"></i><span><?= te('Tajuk & Arahan') ?></span></button>
-        <button type="button" class="fb-tab<?= $tab === 'terms' ? ' on' : '' ?>" data-fb-tab="terms"><i class="fa-solid fa-file-signature"></i><span><?= te('Akuan & Undang-undang') ?></span></button>
-        <button type="button" class="fb-tab<?= $tab === 'flow' ? ' on' : '' ?>" data-fb-tab="flow"><i class="fa-solid fa-route"></i><span><?= te('Penerima & Kelulusan') ?></span></button>
+        <div class="fbx-label"><?= te('Tukar borang') ?></div>
+        <div class="fbx-forms">
+          <?php foreach ($tpls as $tk => $tt): $isOn = $tk === $code; ?>
+            <a class="fbx-form<?= $isOn ? ' on' : '' ?>" href="<?= e(url('admin/forms/settings', ['t' => $tk])) ?>"<?= $isOn ? ' aria-current="page"' : '' ?>><i class="fa-solid <?= e($tt['icon']) ?>"></i><span><?= tce($tt['name']) ?></span><?php if ($isOn): ?><i class="fa-solid fa-check fbx-form-on"></i><?php endif; ?></a>
+          <?php endforeach; ?>
+        </div>
+
+        <div class="fbx-label"><?= te('Bahagian untuk diedit') ?></div>
+        <div class="fbx-tabs" role="tablist">
+          <?php foreach ([
+              ['fields', 'fa-list-check', 'Soalan Borang', 'Tambah, susun & edit soalan'],
+              ['info', 'fa-heading', 'Tajuk & Arahan', 'Nama, tajuk & arahan pengisi'],
+              ['terms', 'fa-file-signature', 'Akuan & Undang-undang', 'Perkara yang perlu dipersetujui'],
+              ['flow', 'fa-route', 'Penerima & Kelulusan', 'Peranan & peringkat kelulusan'],
+          ] as [$tk, $ti, $tl, $td]): ?>
+            <button type="button" class="fbx-tab<?= $tab === $tk ? ' on' : '' ?>" data-fb-tab="<?= $tk ?>">
+              <span class="fbx-tab-ic"><i class="fa-solid <?= $ti ?>"></i></span>
+              <span class="fbx-tab-t"><b><?= te($tl) ?></b><small><?= te($td) ?></small></span>
+              <?php if ($tk === 'fields'): ?><em data-fb-count><?= count($fields) ?></em><?php endif; ?>
+            </button>
+          <?php endforeach; ?>
+        </div>
+
+        <button class="fbx-save" data-loading><i class="fa-solid fa-floppy-disk"></i><?= te('Simpan Perubahan') ?></button>
+        <p class="fbx-upd"><i class="fa-regular fa-clock"></i><?= te('Kemas kini terakhir: {date} oleh {by}', ['date' => fdate($cur['updated_at'], 'd/m/Y H:i'), 'by' => $cur['updated_name'] ?? t('sistem')]) ?></p>
       </div>
+
+      <details class="card-x fbx-tips">
+        <summary><i class="fa-regular fa-lightbulb"></i><?= te('Panduan Ringkas') ?><i class="fa-solid fa-chevron-down fbx-tips-car"></i></summary>
+        <ul class="fb-tips">
+          <li><i class="fa-solid fa-hand-pointer"></i><span><?= te('Klik soalan untuk buka dan edit. Klik "Siap" untuk tutup.') ?></span></li>
+          <li><i class="fa-solid fa-arrows-up-down"></i><span><?= te('Guna anak panah untuk menyusun semula soalan.') ?></span></li>
+          <li><i class="fa-solid fa-layer-group"></i><span><?= te('Taip nama bahagian yang sama untuk kumpulkan soalan.') ?></span></li>
+          <li><i class="fa-solid fa-shield-halved"></i><span><?= te('Borang yang telah dihantar tidak berubah. Perubahan hanya untuk borang yang diisi selepas ini.') ?></span></li>
+        </ul>
+      </details>
+    </aside>
+
+    <div class="fbx-main">
 
       <!-- 1. Soalan borang -->
       <section class="card-x fb-panel" data-fb-panel="fields" <?= $tab === 'fields' ? '' : 'hidden' ?> data-fb data-del-msg="<?= te('Buang soalan "{label}" daripada borang?') ?>" data-types="<?= e(json_encode($typeMeta, JSON_UNESCAPED_UNICODE)) ?>"
@@ -50,7 +84,7 @@ $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor
                 <span class="fb-ic"><i class="fa-solid <?= $ti ?>" data-fb-ic></i></span>
                 <span class="fb-txt">
                   <b data-fb-title><?= $fd['label'] !== '' ? e($fd['label']) : te('(soalan tanpa label)') ?></b>
-                  <small><span data-fb-tl><?= te($tl) ?></span> · <span class="fb-req<?= $fd['required'] ? ' on' : '' ?>" data-fb-rq><?= $fd['required'] ? te('Wajib') : te('Pilihan') ?></span></small>
+                  <small><span data-fb-tl><?= te($tl) ?></span><span class="fb-req<?= $fd['required'] ? ' on' : '' ?>" data-fb-rq><?= $fd['required'] ? te('Wajib') : te('Pilihan') ?></span></small>
                 </span>
                 <span class="fb-acts">
                   <button class="fb-ab" type="button" data-fb-up title="<?= te('Naik') ?>"><i class="fa-solid fa-chevron-up"></i></button>
@@ -145,24 +179,6 @@ $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor
         <?= $err('steps') ?>
         <small class="text-muted d-block mt-2"><i class="fa-solid fa-circle-info me-1"></i><?= te('Keputusan setiap peringkat direkod oleh pentadbir yang mempunyai akses Pengurusan Borang.') ?></small>
       </section>
-    </div>
-
-    <div class="col-xl-4">
-      <div class="pf-side">
-        <div class="card-x">
-          <button class="btn btn-navy w-100" data-loading><i class="fa-solid fa-floppy-disk me-1"></i><?= te('Simpan Perubahan') ?></button>
-          <p class="small text-muted text-center mt-2 mb-0"><?= te('Kemas kini terakhir: {date} oleh {by}', ['date' => fdate($cur['updated_at'], 'd/m/Y H:i'), 'by' => $cur['updated_name'] ?? t('sistem')]) ?></p>
-        </div>
-        <div class="card-x mt-3">
-          <div class="card-x-head"><h3><i class="fa-regular fa-lightbulb me-2 text-muted"></i><?= te('Panduan Ringkas') ?></h3></div>
-          <ul class="fb-tips">
-            <li><i class="fa-solid fa-hand-pointer"></i><span><?= te('Klik soalan untuk buka dan edit. Klik "Siap" untuk tutup.') ?></span></li>
-            <li><i class="fa-solid fa-arrows-up-down"></i><span><?= te('Guna anak panah untuk menyusun semula soalan.') ?></span></li>
-            <li><i class="fa-solid fa-layer-group"></i><span><?= te('Taip nama bahagian yang sama untuk kumpulkan soalan.') ?></span></li>
-            <li><i class="fa-solid fa-shield-halved"></i><span><?= te('Borang yang telah dihantar tidak berubah. Perubahan hanya untuk borang yang diisi selepas ini.') ?></span></li>
-          </ul>
-        </div>
-      </div>
     </div>
   </div>
 </form>

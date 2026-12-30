@@ -81,12 +81,17 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
     $heroIcons = ['admin/policies' => 'fa-file-shield', 'admin/policy/form' => 'fa-file-pen', 'admin/categories' => 'fa-tags',
         'admin/staff' => 'fa-users', 'admin/staff/form' => 'fa-user-pen', 'admin/departments' => 'fa-sitemap', 'admin/access' => 'fa-key',
         'admin/records' => 'fa-list-check', 'admin/reports' => 'fa-chart-pie', 'admin/logs' => 'fa-clock-rotate-left',
-        'admin/forms' => 'fa-file-signature', 'admin/forms/settings' => 'fa-sliders'];
+        'admin/forms' => 'fa-file-signature', 'admin/forms/settings' => 'fa-sliders',
+        'admin/policy/show' => 'fa-file-lines', 'admin/forms/view' => 'fa-file-circle-check',
+        'staff/policies' => 'fa-file-shield', 'staff/policy' => 'fa-file-lines', 'staff/history' => 'fa-clock-rotate-left',
+        'forms/my' => 'fa-file-signature', 'forms/fill' => 'fa-pen-to-square', 'notifications' => 'fa-bell', 'profile' => 'fa-user-gear'];
+    $isHome = ($_GET['r'] ?? '') === home_route($me);
+    $crumbOnly = in_array($_GET['r'] ?? '', ['admin/policy/show', 'admin/forms/view', 'staff/policy', 'forms/fill'], true); // halaman butiran: tajuk sudah ada dalam kad
     $heroIc = $heroIcons[$_GET['r'] ?? ''] ?? null;
     ?>
     <div class="tb-title">
       <?php if ($heroIc): ?>
-        <nav class="tb-crumb" aria-label="<?= te('Laluan halaman') ?>"><a href="<?= url(home_route($me)) ?>"><i class="fa-solid fa-house"></i><?= te('Dashboard') ?></a><i class="fa-solid fa-chevron-right"></i><span><?= e($title ?? '') ?></span></nav>
+        <nav class="tb-crumb" aria-label="<?= te('Laluan halaman') ?>"><?php if ($isHome): ?><i class="fa-solid fa-house tb-crumb-home"></i><?php else: ?><a href="<?= url(home_route($me)) ?>"><i class="fa-solid fa-house"></i><?= te('Dashboard') ?></a><i class="fa-solid fa-chevron-right"></i><?php endif; ?><span><?= e($title ?? '') ?></span></nav>
       <?php else: ?>
         <h1><?= e($title ?? '') ?></h1>
         <?php if (!empty($subtitle)): ?><small><?= e($subtitle) ?></small><?php endif; ?>
@@ -157,7 +162,7 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
   </header>
 
   <main class="content">
-    <?php if ($heroIc): ?>
+    <?php if ($heroIc && !$crumbOnly): ?>
     <section class="pg-hero">
       <span class="pg-hero-ic"><i class="fa-solid <?= $heroIc ?>"></i></span>
       <div class="pg-hero-txt"><h1><?= e($title ?? '') ?></h1><?php if (!empty($subtitle)): ?><p><?= e($subtitle) ?></p><?php endif; ?></div>
