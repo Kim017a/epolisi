@@ -28,6 +28,7 @@ $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor
           <?php foreach ($tpls as $tk => $tt): $isOn = $tk === $code; ?>
             <a class="fbx-form<?= $isOn ? ' on' : '' ?>" href="<?= e(url('admin/forms/settings', ['t' => $tk])) ?>"<?= $isOn ? ' aria-current="page"' : '' ?>><i class="fa-solid <?= e($tt['icon']) ?>"></i><span><?= tce($tt['name']) ?></span><?php if ($isOn): ?><i class="fa-solid fa-check fbx-form-on"></i><?php endif; ?></a>
           <?php endforeach; ?>
+          <a class="fbx-form fbx-form-add" href="<?= url('admin/forms/new') ?>"><i class="fa-solid fa-plus"></i><span><?= te('Tambah borang baharu') ?></span></a>
         </div>
 
         <div class="fbx-label"><?= te('Bahagian untuk diedit') ?></div>
@@ -48,6 +49,15 @@ $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor
 
         <button class="fbx-save" data-loading><i class="fa-solid fa-floppy-disk"></i><?= te('Simpan Perubahan') ?></button>
         <p class="fbx-upd"><i class="fa-regular fa-clock"></i><?= te('Kemas kini terakhir: {date} oleh {by}', ['date' => fdate($cur['updated_at'], 'd/m/Y H:i'), 'by' => $cur['updated_name'] ?? t('sistem')]) ?></p>
+      </div>
+
+      <div class="card-x fbx-more">
+        <a class="fbx-more-a" href="<?= e(url('admin/forms/new', ['copy' => $code])) ?>"><i class="fa-regular fa-copy"></i><span><b><?= te('Salin borang ini') ?></b><small><?= te('Cipta borang baharu dengan soalan yang sama') ?></small></span></a>
+        <?php if ($used): ?>
+          <div class="fbx-more-a is-off" title="<?= te('Borang yang telah dihantar tidak boleh dipadam.') ?>"><i class="fa-solid fa-lock"></i><span><b><?= te('Padam borang ini') ?></b><small><?= te('Tidak boleh dipadam: telah dihantar kepada {n} penerima', ['n' => $used]) ?></small></span></div>
+        <?php else: ?>
+          <button class="fbx-more-a is-del" type="submit" form="fbxDel"><i class="fa-regular fa-trash-can"></i><span><b><?= te('Padam borang ini') ?></b><small><?= te('Belum pernah dihantar, boleh dipadam') ?></small></span></button>
+        <?php endif; ?>
       </div>
 
       <details class="card-x fbx-tips">
@@ -182,3 +192,8 @@ $roleLbl = ['staff' => t('Staf'), 'intern' => t('Intern'), 'vendor' => t('Vendor
     </div>
   </div>
 </form>
+<?php if (!$used): ?>
+<form id="fbxDel" method="post" action="<?= e(url('admin/forms/tdelete')) ?>" data-confirm="<?= te('Padam borang "{form}"? Tindakan ini tidak boleh dibatalkan.', ['form' => tc($cur['name'])]) ?>" hidden>
+  <?= csrf_field() ?><input type="hidden" name="t" value="<?= e($code) ?>">
+</form>
+<?php endif; ?>

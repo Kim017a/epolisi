@@ -7,6 +7,8 @@
   // Terjemahan teks JS (ikut <html lang>); kunci = teks BM, {n} = pemegang tempat
   const EN = {
     'Tidak sepadan': 'Does not match',
+    'Cari…': 'Search…',
+    'Tiada padanan': 'No matches',
     'Hanya fail PDF dibenarkan.': 'Only PDF files are allowed.',
     'Hanya fail PDF, JPG atau PNG dibenarkan.': 'Only PDF, JPG or PNG files are allowed.',
     'Saiz fail melebihi had {n} MB.': 'File size exceeds the {n} MB limit.',
@@ -563,5 +565,213 @@
     rot.addEventListener('mouseenter', () => rot.classList.add('paused'));
     rot.addEventListener('mouseleave', () => rot.classList.remove('paused'));
     if (still) show(0);
+  }
+
+  // Tambah borang baharu: pratonton kad dikemas kini semasa menaip
+  const fnew = document.querySelector('[data-fnew]');
+  if (fnew) {
+    const q = s => fnew.querySelector(s), qa = s => fnew.querySelectorAll(s);
+    const upd = () => {
+      const ref = q('[data-fnew-ref]').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+      q('[data-fnew-pname]').textContent = q('[data-fnew-name]').value.trim() || fnew.dataset.noname;
+      q('[data-fnew-pref]').textContent = ref || 'PAS';
+      q('[data-fnew-refx]').textContent = ref || 'PAS';
+      const ic = q('[data-fnew-icon]:checked'); if (ic) q('[data-fnew-pic]').className = 'fa-solid ' + ic.value;
+      const req = q('[data-fnew-req]').checked, fl = q('[data-fnew-pflag]');
+      fl.textContent = req ? fnew.dataset.req : fnew.dataset.opt; fl.classList.toggle('req', req);
+      const roles = [...qa('[data-fnew-role]:checked')].map(x => x.dataset.fnewRole);
+      q('[data-fnew-proles]').textContent = roles.length ? roles.join(', ') : fnew.dataset.norole;
+    };
+    fnew.addEventListener('input', upd);
+    fnew.addEventListener('change', upd);
+  }
+
+  // Senarai pilihan (select) bergaya: butang + menu tersuai; <select> asal kekal tersembunyi untuk borang
+  const XSEL_SEARCH_MIN = 8;
+  let xselOpen = null;
+  const xselClose = (focusBtn) => {
+    if (!xselOpen) return;
+    const o = xselOpen; xselOpen = null;
+    o.menu.parentNode.removeChild(o.menu); o.btn.setAttribute('aria-expanded', 'false'); o.wrap.classList.remove('open');
+    if (focusBtn) o.btn.focus();
+  };
+  const xselLabel = sel => { const o = sel.options[sel.selectedIndex]; return o ? o.textContent.trim() : ''; };
+  const xselEnhance = sel => {
+    if (sel.dataset.xsel || sel.multiple || sel.matches('[data-native]') || +sel.size > 1) return;
+    sel.dataset.xsel = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'xsel ' + [...sel.classList].filter(c => c !== 'form-select' && c !== 'form-select-sm' && c !== 'is-invalid').join(' ');
+    if (sel.getAttribute('style')) wrap.setAttribute('style', sel.getAttribute('style'));
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'form-select xsel-btn' + (sel.classList.contains('form-select-sm') ? ' form-select-sm' : '');
+    btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+    const lab = sel.id && document.querySelector('label[for="' + sel.id + '"]');
+    btn.setAttribute('aria-label', sel.getAttribute('aria-label') || (lab ? lab.textContent.trim() : '') || sel.name);
+    const txt = document.createElement('span'); txt.className = 'xsel-txt'; btn.appendChild(txt);
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(btn); wrap.appendChild(sel);
+    sel.classList.add('xsel-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    const sync = () => { txt.textContent = xselLabel(sel); btn.classList.toggle('is-invalid', sel.classList.contains('is-invalid')); btn.disabled = sel.disabled; };
+    sync();
+    sel.addEventListener('change', sync);
+    if (lab) lab.addEventListener('click', e => { e.preventDefault(); btn.focus(); });
+
+    const open = () => {
+      if (xselOpen && xselOpen.sel === sel) return;
+      xselClose(false);
+      const menu = document.createElement('div'); menu.className = 'xsel-menu';
+      const opts = [...sel.options].filter(o => !o.hidden);
+      let search = null;
+      if (opts.length > XSEL_SEARCH_MIN) {
+        const sw = document.createElement('div'); sw.className = 'xsel-search';
+        sw.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i>';
+        search = document.createElement('input'); search.type = 'text'; search.placeholder = L('Cari…'); search.setAttribute('aria-label', L('Cari…'));
+        sw.appendChild(search); menu.appendChild(sw);
+      }
+      const list = document.createElement('ul'); list.className = 'xsel-list'; list.setAttribute('role', 'listbox'); list.tabIndex = -1;
+      const items = opts.map(o => {
+        const li = document.createElement('li'); li.className = 'xsel-opt'; li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', o.selected ? 'true' : 'false');
+        if (o.value === '') li.classList.add('xsel-all');
+        if (o.disabled) li.setAttribute('aria-disabled', 'true');
+        li.innerHTML = '<span></span><i class="fa-solid fa-check"></i>'; li.firstChild.textContent = o.textContent.trim();
+        li._opt = o; list.appendChild(li); return li;
+      });
+      const empty = document.createElement('li'); empty.className = 'xsel-empty'; empty.textContent = L('Tiada padanan'); empty.hidden = true; list.appendChild(empty);
+      menu.appendChild(list); document.body.appendChild(menu);
+      xselOpen = { sel, btn, wrap, menu }; btn.setAttribute('aria-expanded', 'true'); wrap.classList.add('open');
+
+      const place = () => {
+        const r = btn.getBoundingClientRect(), vh = window.innerHeight;
+        menu.style.minWidth = r.width + 'px';
+        menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+        const below = vh - r.bottom, up = below < Math.min(menu.offsetHeight, 320) + 12 && r.top > below;
+        menu.classList.toggle('up', up);
+        menu.style.top = up ? '' : (r.bottom + 6) + 'px';
+        menu.style.bottom = up ? (vh - r.top + 6) + 'px' : '';
+      };
+      place();
+      xselOpen.place = place;
+
+      const visible = () => items.filter(li => !li.hidden && li.getAttribute('aria-disabled') !== 'true');
+      let act = null;
+      const setAct = li => { items.forEach(x => x.classList.toggle('act', x === li)); act = li; if (li) li.scrollIntoView({ block: 'nearest' }); };
+      setAct(items.find(li => li._opt.selected) || visible()[0]);
+      const choose = li => {
+        if (!li || li.getAttribute('aria-disabled') === 'true') return;
+        const changed = sel.value !== li._opt.value;
+        sel.value = li._opt.value; sync(); xselClose(true);
+        if (changed) { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      };
+      list.addEventListener('mousemove', e => { const li = e.target.closest('.xsel-opt'); if (li && li !== act) setAct(li); });
+      list.addEventListener('click', e => choose(e.target.closest('.xsel-opt')));
+      let typed = '', typedAt = 0;
+      const key = e => {
+        const v = visible(), i = v.indexOf(act);
+        if (e.key === 'ArrowDown') { e.preventDefault(); setAct(v[Math.min(v.length - 1, i + 1)] || v[0]); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(v[Math.max(0, i - 1)] || v[0]); }
+        else if (e.key === 'Home') { e.preventDefault(); setAct(v[0]); }
+        else if (e.key === 'End') { e.preventDefault(); setAct(v[v.length - 1]); }
+        else if (e.key === 'Enter') { e.preventDefault(); choose(act); }
+        else if (e.key === 'Escape') { e.preventDefault(); xselClose(true); }
+        else if (e.key === 'Tab') { xselClose(false); }
+        else if (!search && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+          const now = Date.now(); typed = (now - typedAt > 700 ? '' : typed) + e.key.toLowerCase(); typedAt = now;
+          const hit = v.find(li => li.textContent.trim().toLowerCase().startsWith(typed)); if (hit) setAct(hit);
+        }
+      };
+      if (search) {
+        search.addEventListener('input', () => {
+          const q = search.value.trim().toLowerCase();
+          items.forEach(li => { li.hidden = q !== '' && !li.textContent.toLowerCase().includes(q); });
+          empty.hidden = items.some(li => !li.hidden);
+          setAct(visible()[0]);
+        });
+        search.addEventListener('keydown', key);
+        search.focus();
+      } else {
+        list.addEventListener('keydown', key);
+        list.focus();
+      }
+    };
+    btn.addEventListener('click', () => (xselOpen && xselOpen.sel === sel) ? xselClose(true) : open());
+    btn.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } });
+  };
+  // Telefon / tablet: kekalkan pemilih asal peranti yang lebih mudah disentuh
+  if (!window.matchMedia('(pointer: coarse)').matches) {
+    $$('select.form-select').forEach(xselEnhance);
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.matches('select.form-select')) xselEnhance(n);
+      if (n.querySelectorAll) n.querySelectorAll('select.form-select').forEach(xselEnhance);
+    }))).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('mousedown', e => { if (xselOpen && !xselOpen.menu.contains(e.target) && !xselOpen.wrap.contains(e.target)) xselClose(false); });
+    window.addEventListener('resize', () => xselClose(false));
+    document.addEventListener('scroll', e => { if (xselOpen && !xselOpen.menu.contains(e.target)) xselOpen.place(); }, true);
+  }
+
+  // Jenis borang: slaid ke tepi (butang anak panah, titik, seret dengan tetikus)
+  $$('[data-slider]').forEach(sl => {
+    const track = $('[data-sl-track]', sl), prev = $('[data-sl-prev]', sl), next = $('[data-sl-next]', sl), dotsEl = $('[data-sl-dots]', sl);
+    const items = () => Array.from(track.children);
+    const step = () => { const it = items(); return it.length > 1 ? it[1].offsetLeft - it[0].offsetLeft : track.clientWidth; };
+    const maxScroll = () => track.scrollWidth - track.clientWidth;
+    const positions = () => Math.max(1, Math.round(maxScroll() / step()) + 1);
+    let dots = [];
+    const buildDots = () => {
+      if (!dotsEl) return;
+      dotsEl.innerHTML = '';
+      dots = Array.from({ length: positions() }, (_, i) => {
+        const d = document.createElement('button'); d.type = 'button'; d.tabIndex = -1;
+        d.addEventListener('click', () => track.scrollTo({ left: i * step() }));
+        dotsEl.appendChild(d); return d;
+      });
+    };
+    const update = () => {
+      const max = maxScroll();
+      sl.classList.toggle('no-scroll', max <= 2);
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+      const i = Math.round(track.scrollLeft / step());
+      dots.forEach((d, k) => d.classList.toggle('on', k === Math.min(i, dots.length - 1)));
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() }));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', () => { buildDots(); update(); });
+
+    // Seret dengan tetikus (tidak menghalang klik pautan jika tidak diseret)
+    let down = null, moved = false;
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = { x: e.clientX, left: track.scrollLeft }; moved = false;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - down.x;
+      if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('dragging'); }
+      if (moved) track.scrollLeft = down.left - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = null;
+      if (moved) { track.classList.remove('dragging'); track.scrollTo({ left: Math.round(track.scrollLeft / step()) * step() }); }
+    });
+    track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    track.addEventListener('dragstart', e => e.preventDefault());
+
+    buildDots(); update();
+    // Borang yang sedang ditapis: pastikan kelihatan
+    const on = $('.fm-tpl.on', track);
+    if (on) { track.style.scrollBehavior = 'auto'; track.scrollLeft = Math.min(on.offsetLeft - items()[0].offsetLeft, maxScroll()); track.style.scrollBehavior = ''; update(); }
+  });
+
+  // Modal padam jenis borang: butang aktif selepas memilih borang
+  const fdel = $('[data-fdel]');
+  if (fdel) {
+    const go = $('[data-fdel-go]', fdel);
+    fdel.addEventListener('change', () => { go.disabled = !$('input[name="t"]:checked', fdel); });
+    const modal = document.getElementById('fmDelModal');
+    if (modal) modal.addEventListener('hidden.bs.modal', () => { fdel.reset(); go.disabled = true; });
   }
 })();

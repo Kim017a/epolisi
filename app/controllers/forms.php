@@ -501,7 +501,95 @@ function forms_settings_edit(): void
     view('forms/settings', [
         'title' => t('Edit Borang'), 'subtitle' => tc($cur['name']),
         'tpls' => $tpls, 'code' => $code, 'cur' => $cur, 'data' => $data, 'fields' => $fields, 'errors' => $errors,
+        'used' => (int) val('SELECT COUNT(*) FROM form_submissions WHERE template_code = ?', [$code]),
     ]);
+}
+
+/** Ikon yang boleh dipilih untuk jenis borang baharu. */
+const FORM_ICONS = ['fa-file-lines', 'fa-file-signature', 'fa-file-contract', 'fa-file-circle-check', 'fa-file-circle-exclamation', 'fa-clipboard-list',
+    'fa-laptop', 'fa-mobile-screen', 'fa-key', 'fa-shield-halved', 'fa-user-shield', 'fa-id-card', 'fa-car', 'fa-building', 'fa-handshake', 'fa-briefcase'];
+
+/** Soalan permulaan untuk borang kosong (boleh diubah dalam Edit Borang). */
+function forms_starter_fields(): array
+{
+    return [
+        ['key' => 'nama', 'section' => 'Maklumat Pemohon', 'label' => 'Nama', 'type' => 'text', 'required' => true, 'placeholder' => '', 'upper' => true, 'options' => []],
+        ['key' => 'no_kp', 'section' => 'Maklumat Pemohon', 'label' => 'No. kad pengenalan', 'type' => 'ic', 'required' => true, 'placeholder' => '', 'upper' => false, 'options' => []],
+        ['key' => 'no_telefon', 'section' => 'Maklumat Pemohon', 'label' => 'No. telefon', 'type' => 'text', 'required' => true, 'placeholder' => '012-3456789', 'upper' => false, 'options' => []],
+    ];
+}
+
+/** Tambah jenis borang baharu: kosong atau salinan borang sedia ada. */
+function forms_template_new(): void
+{
+    forms_guard_admin();
+    $tpls = forms_templates();
+    $data = ['name' => '', 'ref' => '', 'icon' => FORM_ICONS[0], 'roles' => ['staff'], 'mandatory' => false,
+        'copy' => isset($tpls[$_GET['copy'] ?? '']) ? $_GET['copy'] : ''];
+    if ($data['copy'] !== '') {
+        $src = $tpls[$data['copy']];
+        $data = array_merge($data, ['icon' => $src['icon'], 'roles' => $src['roles_list'], 'mandatory' => (bool) $src['mandatory']]);
+    }
+    $errors = [];
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $data = [
+            'name' => mb_substr(trim(preg_replace('/\s+/u', ' ', input('name'))), 0, 120),
+            'ref' => strtoupper(trim(input('ref'))),
+            'icon' => in_array(input('icon'), FORM_ICONS, true) ? input('icon') : FORM_ICONS[0],
+            'roles' => array_values(array_intersect(MEMBER_ROLES, is_array($_POST['roles'] ?? null) ? $_POST['roles'] : [])),
+            'mandatory' => !empty($_POST['mandatory']),
+            'copy' => isset($tpls[input('copy')]) ? input('copy') : '',
+        ];
+        if (mb_strlen($data['name']) < 3) $errors['name'] = t('Nama borang terlalu pendek.');
+        elseif (val('SELECT COUNT(*) FROM form_templates WHERE name = ?', [$data['name']])) $errors['name'] = t('Nama borang ini telah digunakan.');
+        if (!preg_match('/^[A-Z][A-Z0-9]{1,9}$/', $data['ref'])) $errors['ref'] = t('Kod rujukan mesti 2 hingga 10 huruf atau nombor, bermula dengan huruf (cth: SKP).');
+        elseif (val('SELECT COUNT(*) FROM form_templates WHERE ref_prefix = ?', [$data['ref']])) $errors['ref'] = t('Kod rujukan ini telah digunakan oleh borang lain.');
+        if (!$data['roles']) $errors['roles'] = t('Pilih sekurang-kurangnya satu peranan penerima.');
+        if (!$errors) {
+            $base = substr('f_' . strtolower($data['ref']), 0, 26); $code = $base; $k = 2;
+            while (val('SELECT COUNT(*) FROM form_templates WHERE code = ?', [$code])) $code = $base . '_' . $k++;
+            $src = $data['copy'] !== '' ? $tpls[$data['copy']] : null;
+            q('INSERT INTO form_templates (code, ref_prefix, name, icon, roles, mandatory, sort_order, title, intro, consent_title, consent, law_title, law, fields, steps, updated_by)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+                $code, $data['ref'], $data['name'], $data['icon'], implode(',', $data['roles']), $data['mandatory'] ? 1 : 0,
+                (int) val('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM form_templates'), $data['name'],
+                $src['intro'] ?? null, $src['consent_title'] ?? 'Borang Persetujuan', $src['consent'] ?? null,
+                $src['law_title'] ?? 'Undang-undang & Peraturan', $src['law'] ?? null,
+                $src ? $src['fields'] : json_encode(forms_starter_fields(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                json_encode($src['steps_list'] ?? [], JSON_UNESCAPED_UNICODE), current_user()['id'],
+            ]);
+            log_activity('FORM_TEMPLATE_CREATE', 'forms', $src ? "Cipta templat borang {$data['name']} ({$data['ref']}) daripada {$src['name']}" : "Cipta templat borang {$data['name']} ({$data['ref']})");
+            flash('success', t('Borang "{form}" dicipta. Tambah atau ubah soalan dan kandungan borang di bawah, kemudian simpan.', ['form' => $data['name']]));
+            redirect('admin/forms/settings', ['t' => $code]);
+        }
+    }
+    view('forms/new', [
+        'title' => t('Tambah Borang Baharu'), 'subtitle' => t('Cipta jenis borang baharu, kosong atau salinan borang sedia ada'),
+        'tpls' => $tpls, 'data' => $data, 'errors' => $errors,
+    ]);
+}
+
+/** Padam jenis borang yang belum pernah dihantar kepada sesiapa. */
+function forms_template_delete(): void
+{
+    forms_guard_admin();
+    $t = forms_template(input('t'));
+    if (!$t) abort(404);
+    // Kembali ke halaman asal jika gagal: senarai borang atau Edit Borang
+    $back = fn() => input('back') === 'list' ? redirect('admin/forms') : redirect('admin/forms/settings', ['t' => $t['code']]);
+    $used = (int) val('SELECT COUNT(*) FROM form_submissions WHERE template_code = ?', [$t['code']]);
+    if ($used) {
+        flash('danger', t('Borang "{form}" tidak boleh dipadam kerana telah dihantar kepada {n} penerima. Rekod borang tersebut perlu dikekalkan.', ['form' => $t['name'], 'n' => $used]));
+        $back();
+    }
+    if ((int) val('SELECT COUNT(*) FROM form_templates') <= 1) {
+        flash('danger', t('Sekurang-kurangnya satu jenis borang perlu ada dalam sistem.'));
+        $back();
+    }
+    q('DELETE FROM form_templates WHERE code = ?', [$t['code']]);
+    log_activity('FORM_TEMPLATE_DELETE', 'forms', "Padam templat borang {$t['name']} ({$t['ref_prefix']})");
+    flash('success', t('Borang "{form}" telah dipadam.', ['form' => $t['name']]));
+    redirect('admin/forms');
 }
 
 function forms_cancel(): void

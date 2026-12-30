@@ -70,6 +70,8 @@ return [
     'admin/forms/cancel'    => ['forms', 'forms_cancel', 'admin', 'POST'],
     'admin/forms/delete'    => ['forms', 'forms_bulk_delete', 'admin', 'POST'],
     'admin/forms/settings'  => ['forms', 'forms_settings_edit', 'admin'],
+    'admin/forms/new'       => ['forms', 'forms_template_new', 'admin'],
+    'admin/forms/tdelete'   => ['forms', 'forms_template_delete', 'admin', 'POST'],
     'admin/byod'            => ['forms', 'forms_legacy', 'any'],      // pautan lama
     'admin/byod/view'       => ['forms', 'forms_legacy', 'any'],
 

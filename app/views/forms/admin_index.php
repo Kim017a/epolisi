@@ -21,9 +21,15 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
 <!-- Jenis borang -->
 <div class="fm-sechead">
   <div><h2><?= te('Jenis Borang') ?></h2><small><?= te('Klik nama borang atau angka status untuk menapis senarai di bawah') ?></small></div>
-  <button class="btn btn-navy" type="button" data-bs-toggle="modal" data-bs-target="#fmSendModal" data-fm-open=""><i class="fa-solid fa-paper-plane me-1"></i><?= te('Hantar kepada Penerima') ?></button>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="fm-act fm-act-add" href="<?= url('admin/forms/new') ?>"><span class="fm-act-ic"><i class="fa-solid fa-plus"></i></span><?= te('Tambah Borang Baharu') ?></a>
+    <button class="fm-act fm-act-del" type="button" data-bs-toggle="modal" data-bs-target="#fmDelModal"><span class="fm-act-ic"><i class="fa-regular fa-trash-can"></i></span><?= te('Padam Borang') ?></button>
+    <button class="btn btn-navy" type="button" data-bs-toggle="modal" data-bs-target="#fmSendModal" data-fm-open=""><i class="fa-solid fa-paper-plane me-1"></i><?= te('Hantar kepada Penerima') ?></button>
+  </div>
 </div>
-<div class="fm-tpls mb-4">
+<div class="fm-slider mb-4" data-slider>
+<button class="fm-sl-btn prev" type="button" data-sl-prev aria-label="<?= te('Borang sebelumnya') ?>"><i class="fa-solid fa-chevron-left"></i></button>
+<div class="fm-tpls" data-sl-track>
   <?php $ci = 0; foreach ($tpls as $code => $t): $n = $perTpl[$code] ?? []; $on = $tc === $code;
     $elig = (int) $t['eligible']; $got = max(0, $elig - (int) $t['missing']); $pct = $elig ? (int) round($got / $elig * 100) : 0;
     $stats = [['pending', 'Belum diisi', 'fa-hourglass-half', 'o'], ['submitted', 'Menunggu', 'fa-stamp', 'b'], ['approved', 'Diluluskan', 'fa-circle-check', 'g']]; ?>
@@ -65,6 +71,9 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
       </div>
     </div>
   <?php endforeach; ?>
+</div>
+<button class="fm-sl-btn next" type="button" data-sl-next aria-label="<?= te('Borang seterusnya') ?>"><i class="fa-solid fa-chevron-right"></i></button>
+<div class="fm-sl-dots" data-sl-dots aria-hidden="true"></div>
 </div>
 
 <!-- Senarai borang -->
@@ -226,6 +235,40 @@ $tplJs = array_map(fn($t) => ['roles' => $t['roles_list'], 'name' => tc($t['name
           <button type="button" class="btn btn-light" data-bs-dismiss="modal"><?= te('Batal') ?></button>
           <button class="btn btn-navy" data-loading data-fm-submit><i class="fa-solid fa-paper-plane me-1"></i><?= te('Hantar kepada Penerima') ?></button>
         </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: padam jenis borang -->
+<div class="modal fade" id="fmDelModal" tabindex="-1" aria-labelledby="fmDelTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content fm-modal fdl" method="post" action="<?= url('admin/forms/tdelete') ?>" data-fdel>
+      <?= csrf_field() ?>
+      <input type="hidden" name="back" value="list">
+      <div class="modal-header fm-mhead fdl-head">
+        <span class="fm-mhead-ic"><i class="fa-regular fa-trash-can"></i></span>
+        <div class="flex-grow-1 min-w-0"><h5 class="modal-title" id="fmDelTitle"><?= te('Padam Borang') ?></h5><small><?= te('Pilih jenis borang yang hendak dipadam.') ?></small></div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= te('Tutup') ?>"></button>
+      </div>
+      <div class="modal-body">
+        <div class="fdl-list">
+          <?php foreach ($tpls as $code => $t): $used = array_sum($perTpl[$code] ?? []); ?>
+            <label class="fdl-item<?= $used ? ' is-off' : '' ?>">
+              <input class="form-check-input" type="radio" name="t" value="<?= e($code) ?>" <?= $used ? 'disabled' : '' ?>>
+              <span class="fdl-ic"><i class="fa-solid <?= e($t['icon']) ?>"></i></span>
+              <span class="fdl-t"><b><?= tce($t['name']) ?></b>
+                <small><?php if ($used): ?><i class="fa-solid fa-lock me-1"></i><?= te('Telah dihantar kepada {n} penerima, tidak boleh dipadam', ['n' => $used]) ?><?php else: ?><i class="fa-solid fa-circle-check me-1"></i><?= te('Belum pernah dihantar, boleh dipadam') ?><?php endif; ?></small>
+              </span>
+              <span class="fdl-ref"><?= e($t['ref_prefix']) ?></span>
+            </label>
+          <?php endforeach; ?>
+        </div>
+        <div class="fdl-warn"><i class="fa-solid fa-triangle-exclamation"></i><span><?= te('Borang yang dipadam tidak boleh dikembalikan. Borang yang telah dihantar kepada penerima dikunci supaya rekodnya kekal.') ?></span></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal"><?= te('Batal') ?></button>
+        <button class="btn btn-danger" disabled data-fdel-go data-loading="<?= te('Memadam…') ?>"><i class="fa-regular fa-trash-can me-1"></i><?= te('Padam Borang') ?></button>
       </div>
     </form>
   </div>

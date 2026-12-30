@@ -87,4 +87,7 @@ return [
     'pelajar intern' => 'interns',
     'tiada' => 'none',
     'jabatan {names}' => 'department {names}',
+    'Cipta templat borang {form} ({ref}) daripada {src}' => 'Created form template {form} ({ref}) from {src}',
+    'Cipta templat borang {form} ({ref})' => 'Created form template {form} ({ref})',
+    'Padam templat borang {form} ({ref})' => 'Deleted form template {form} ({ref})',
 ];

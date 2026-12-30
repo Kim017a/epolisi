@@ -81,7 +81,7 @@ $initials = mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), a
     $heroIcons = ['admin/policies' => 'fa-file-shield', 'admin/policy/form' => 'fa-file-pen', 'admin/categories' => 'fa-tags',
         'admin/staff' => 'fa-users', 'admin/staff/form' => 'fa-user-pen', 'admin/departments' => 'fa-sitemap', 'admin/access' => 'fa-key',
         'admin/records' => 'fa-list-check', 'admin/reports' => 'fa-chart-pie', 'admin/logs' => 'fa-clock-rotate-left',
-        'admin/forms' => 'fa-file-signature', 'admin/forms/settings' => 'fa-sliders',
+        'admin/forms' => 'fa-file-signature', 'admin/forms/settings' => 'fa-sliders', 'admin/forms/new' => 'fa-file-circle-plus',
         'admin/policy/show' => 'fa-file-lines', 'admin/forms/view' => 'fa-file-circle-check',
         'staff/policies' => 'fa-file-shield', 'staff/policy' => 'fa-file-lines', 'staff/history' => 'fa-clock-rotate-left',
         'forms/my' => 'fa-file-signature', 'forms/fill' => 'fa-pen-to-square', 'notifications' => 'fa-bell', 'profile' => 'fa-user-gear'];
