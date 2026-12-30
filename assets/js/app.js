@@ -266,6 +266,13 @@
       const n = boxes.filter(b => b.checked).length;
       all.checked = n === boxes.length && n > 0;
       all.indeterminate = n > 0 && n < boxes.length;
+      const nEl = $("[data-perm-n]", scope);
+      if (nEl) {
+        const tot = n + $$(".acx-mod.is-auto", scope).length, max = $$(".acx-mod", scope).length;
+        nEl.textContent = tot;
+        const bar = $("[data-perm-bar]", scope); if (bar) bar.style.width = (max ? tot / max * 100 : 0) + "%";
+        const none = $("[data-perm-none]", scope); if (none) none.hidden = tot > 0;
+      }
     };
     all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; }); sync(); });
     boxes.forEach(b => b.addEventListener('change', sync));
